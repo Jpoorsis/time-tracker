@@ -665,6 +665,15 @@ function toggleSettings() {
 document.getElementById('settings-panel')?.addEventListener('click', function(e) {
   if (e.target === this) this.style.display = 'none';
 });
+function updateGearBtn() {
+  const btn = document.querySelector('button[onclick="toggleSettings()"]');
+  if (!btn) return;
+  const ok = GIST_TOKEN() && GIST_ID();
+  btn.style.opacity = ok ? '0.35' : '1';
+  btn.style.pointerEvents = ok ? 'none' : '';
+  btn.style.cursor = ok ? 'default' : '';
+  btn.title = ok ? 'Sync connected' : 'Set up sync';
+}
 function saveGistSettings() {
   const token = document.getElementById('inp-token').value.trim();
   const id    = document.getElementById('inp-gist-id').value.trim();
@@ -672,6 +681,7 @@ function saveGistSettings() {
   localStorage.setItem('gist_token', token);
   localStorage.setItem('gist_id', id);
   document.getElementById('settings-panel').style.display = 'none';
+  updateGearBtn();
   gistLoad();
 }
 const GIST_TOKEN = () => localStorage.getItem('gist_token') || '';
@@ -1211,6 +1221,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('inp-date').value=today();
   ensureDefaultProject();
   render();
+  updateGearBtn();
   gistLoad();
   window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); });
 });
