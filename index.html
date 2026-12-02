@@ -167,16 +167,16 @@
     <button class="secondary" onclick="saveData()">Save data</button>
     <button class="secondary" onclick="loadData()">Load data</button>
     <button class="secondary" onclick="exportCSV()">Export CSV</button>
-    <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
   </div>
 </div>
 
 <!-- SETTINGS PANEL -->
 <div id="settings-panel" style="display:none;background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:14px;margin-bottom:12px;gap:8px;flex-direction:column;">
-  <div style="font-size:13px;color:#aaa;margin-bottom:4px;">GitHub Gist Sync — credentials stored locally in your browser only</div>
+  <div style="font-size:13px;color:#aaa;margin-bottom:4px;">First-time setup: enter your GitHub Gist credentials to enable auto-sync.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <input type="password" id="inp-token" placeholder="GitHub token (ghp_...)" style="flex:2;min-width:200px;" oninput="saveGistSettings()">
-    <input type="text" id="inp-gist-id" placeholder="Gist ID" style="flex:1;min-width:160px;" oninput="saveGistSettings()">
+    <input type="password" id="inp-token" placeholder="GitHub token (ghp_...)" style="flex:2;min-width:200px;">
+    <input type="text" id="inp-gist-id" placeholder="Gist ID" style="flex:1;min-width:160px;">
+    <button class="primary" onclick="saveGistSettings()">Connect</button>
   </div>
   <div style="font-size:11px;color:#555;">Generate a token at github.com → Settings → Developer settings → Tokens (classic) with <b style="color:#777">gist</b> scope.</div>
 </div>
@@ -664,8 +664,11 @@ function toggleSettings() {
 function saveGistSettings() {
   const token = document.getElementById('inp-token').value.trim();
   const id    = document.getElementById('inp-gist-id').value.trim();
+  if (!token || !id) { alert('Enter both token and gist ID.'); return; }
   localStorage.setItem('gist_token', token);
   localStorage.setItem('gist_id', id);
+  document.getElementById('settings-panel').style.display = 'none';
+  gistLoad();
 }
 const GIST_TOKEN = () => localStorage.getItem('gist_token') || '';
 const GIST_ID    = () => localStorage.getItem('gist_id') || '';
@@ -1204,6 +1207,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('inp-date').value=today();
   document.getElementById('inp-token').value = localStorage.getItem('gist_token') || '';
   document.getElementById('inp-gist-id').value = localStorage.getItem('gist_id') || '';
+  if (!GIST_TOKEN() || !GIST_ID()) {
+    document.getElementById('settings-panel').style.display = 'flex';
+  }
   ensureDefaultProject();
   render();
   gistLoad();
