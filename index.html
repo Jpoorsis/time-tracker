@@ -167,6 +167,7 @@
     <button class="secondary" onclick="saveData()">Save data</button>
     <button class="secondary" onclick="loadData()">Load data</button>
     <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
   </div>
 </div>
 
@@ -176,7 +177,7 @@
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <input type="password" id="inp-token" placeholder="GitHub token (ghp_...)" style="flex:2;min-width:200px;">
     <input type="text" id="inp-gist-id" placeholder="Gist ID" style="flex:1;min-width:160px;">
-    <button class="primary" onclick="saveGistSettings()">Connect</button>
+    <button class="primary" onclick="saveGistSettings()">Connect & Load</button>
   </div>
   <div style="font-size:11px;color:#555;">Generate a token at github.com → Settings → Developer settings → Tokens (classic) with <b style="color:#777">gist</b> scope.</div>
 </div>
