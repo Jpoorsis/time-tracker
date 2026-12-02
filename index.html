@@ -1206,12 +1206,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('inp-date').value=today();
   document.getElementById('inp-token').value = localStorage.getItem('gist_token') || '';
   document.getElementById('inp-gist-id').value = localStorage.getItem('gist_id') || '';
-  if (!GIST_TOKEN() || !GIST_ID()) {
-    document.getElementById('settings-panel').style.display = 'flex';
-  }
   ensureDefaultProject();
   render();
-  gistLoad();
+  if (!GIST_TOKEN() || !GIST_ID()) {
+    document.getElementById('settings-panel').style.display = 'flex';
+  } else {
+    gistLoad();
+  }
   window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); });
 });
 </script>
