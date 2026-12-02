@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Time Tracker</title>
+<title>Study Tracker</title>
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -171,12 +171,15 @@
   </div>
 </div>
 
-<!-- SETTINGS PANEL -->
-<div id="settings-panel" style="display:none;background:#1e1e1e;border:1px solid #2e2e2e;border-radius:6px;padding:10px 12px;margin-bottom:10px;gap:6px;flex-direction:column;">
-  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-    <input type="password" id="inp-token" placeholder="Token" style="flex:2;min-width:140px;font-size:0.78rem;padding:4px 7px;">
-    <input type="text" id="inp-gist-id" placeholder="Gist ID" style="flex:1;min-width:120px;font-size:0.78rem;padding:4px 7px;">
-    <button class="primary" onclick="saveGistSettings()" style="font-size:0.78rem;padding:4px 10px;">Connect</button>
+<!-- SETTINGS POPUP -->
+<div id="settings-panel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:20px;width:320px;display:flex;flex-direction:column;gap:10px;">
+    <input type="password" id="inp-token" placeholder="GitHub token (ghp_...)" style="width:100%;font-size:0.85rem;padding:6px 9px;">
+    <input type="text" id="inp-gist-id" placeholder="Gist ID" style="width:100%;font-size:0.85rem;padding:6px 9px;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="secondary" onclick="toggleSettings()">Cancel</button>
+      <button class="primary" onclick="saveGistSettings()">Connect</button>
+    </div>
   </div>
 </div>
 
@@ -659,6 +662,9 @@ function toggleSettings() {
   const p = document.getElementById('settings-panel');
   p.style.display = p.style.display === 'none' ? 'flex' : 'none';
 }
+document.getElementById('settings-panel')?.addEventListener('click', function(e) {
+  if (e.target === this) this.style.display = 'none';
+});
 function saveGistSettings() {
   const token = document.getElementById('inp-token').value.trim();
   const id    = document.getElementById('inp-gist-id').value.trim();
