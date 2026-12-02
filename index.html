@@ -22,6 +22,11 @@
   }
   input[type=date]   { width: 138px; }
   input[type=number] { width: 48px; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  @keyframes flash-success { 0%,100% { background:#404040; color:#fff; } 40% { background:#2d6a2d; color:#90e890; } }
+  .flash-ok { animation: flash-success 0.6s ease; }
   input[type=text]   { width: 68px; }
   input:focus { border-color: #777; }
   input::placeholder { color: #555; }
@@ -137,7 +142,7 @@
   .pm-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
   .pm-card { background: #2a2a2a; border: 1px solid #333; border-radius: 7px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pm-card-header { display: flex; align-items: center; gap: 6px; min-width: 160px; }
-  .pm-name { font-size: 0.88rem; font-weight: 700; color: #e8e8e8; flex: 1; cursor: pointer; border-bottom: 1px dashed transparent; }
+  .pm-name { font-size: 0.88rem; font-weight: 700; color: #e8e8e8; width: 140px; cursor: pointer; border-bottom: 1px dashed transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pm-name:hover { border-bottom-color: #555; }
   .pm-name-input { background: #1a1a1a; border: 1px solid #555; border-radius: 4px; color: #e8e8e8; padding: 2px 6px; font-size: 0.88rem; font-weight: 700; outline: none; width: 100%; }
   .pm-subcats { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; min-height: 24px; }
@@ -150,6 +155,7 @@
   .pm-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
   .pm-new { display: flex; gap: 8px; align-items: center; }
   .pm-new input { width: 150px; }
+  .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 6px; border-radius:3px; color:#aaa; background:#333; letter-spacing:.03em; }
 </style>
 </head>
 <body>
@@ -189,51 +195,97 @@
   <select id="log-project" onchange="updateSubcatList()"></select>
   <select id="inp-subcat"></select>
   <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" onkeydown="hoursKey(event)">
+  <input type="number" id="inp-measure" placeholder="value" step="any" style="display:none;width:80px;" onkeydown="if(event.key==='Enter') logSession()">
+  <input type="text" id="inp-note" placeholder="note" maxlength="200" style="display:none;flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logSession()">
+  <select id="inp-bool" style="display:none;width:90px;">
+    <option value="1">✓ Done</option>
+    <option value="0">✗ Not done</option>
+  </select>
   <button class="primary" onclick="logSession()">Add</button>
 </div>
 
-<!-- Charts: project bar (top) + hours bar (bottom), both full width -->
-<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;">
-  <div class="section" style="width:100%;padding:14px 16px;">
-    <div id="proj-chart" style="width:100%;height:220px;"></div>
+<!-- Hours container -->
+<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#1e2020;border:1px solid #2c3030;border-radius:10px;padding:12px;">
+  <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div class="section" style="width:100%;padding:14px 16px;">
+      <div id="proj-chart" style="width:100%;height:220px;"></div>
+    </div>
+    <div class="section" style="width:100%;padding:14px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Hours</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <button class="range-btn"        onclick="setRange(30,this)">1m</button>
+        <button class="range-btn active" onclick="setRange(60,this)">2m</button>
+        <button class="range-btn"        onclick="setRange(90,this)">3m</button>
+        <button class="range-btn"        onclick="setRange(180,this)">6m</button>
+        <button class="range-btn"        onclick="setRange(365,this)">1y</button>
+        <button class="range-btn"        onclick="setRange(0,this)">All</button>
+        <div style="width:1px;height:14px;background:#3a3a3a;"></div>
+        <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
+          <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#333;color:#e8e8e8;">Daily</span>
+          <span id="gran-weekly" style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Weekly</span>
+        </div>
+        </div>
+      </div>
+      <div id="hours-chart" style="width:100%;height:380px;"></div>
+    </div>
   </div>
-  <div class="section" style="width:100%;padding:14px 16px;">
-    <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-      <button class="range-btn"        onclick="setRange(30,this)">1m</button>
-      <button class="range-btn active" onclick="setRange(60,this)">2m</button>
-      <button class="range-btn"        onclick="setRange(90,this)">3m</button>
-      <button class="range-btn"        onclick="setRange(180,this)">6m</button>
-      <button class="range-btn"        onclick="setRange(365,this)">1y</button>
-      <button class="range-btn"        onclick="setRange(0,this)">All</button>
-      <div style="width:1px;height:14px;background:#3a3a3a;"></div>
-      <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
-        <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#333;color:#e8e8e8;">Daily</span>
-        <span id="gran-weekly" style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Weekly</span>
+  <!-- All sessions -->
+  <div class="section">
+    <div id="log-table"></div>
+    <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
+    </div>
+  </div>
+</div>
+
+<!-- Measures container -->
+<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#1e1e22;border:1px solid #2c2c38;border-radius:10px;padding:12px;">
+  <!-- Measures chart -->
+  <div class="section" id="measures-section" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <button class="range-btn" onclick="setMeasureRange(30,this)">1m</button>
+        <button class="range-btn active" onclick="setMeasureRange(60,this)">2m</button>
+        <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
+        <button class="range-btn" onclick="setMeasureRange(180,this)">6m</button>
+        <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
+        <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
       </div>
     </div>
-    <div id="hours-chart" style="width:100%;height:380px;"></div>
+    <div id="measures-chart" style="width:100%;height:300px;"></div>
   </div>
-<!-- All sessions -->
-<div class="section">
-  <div id="log-table"></div>
-  <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
-    <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
+  <!-- Measures table -->
+  <div class="section" id="measures-table-section" style="display:none;">
+    <div id="measures-table"></div>
+    <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
+    </div>
   </div>
 </div>
 
 <!-- Project manager -->
 <div class="section" id="pm-section">
   <div class="section-header">
-    <span class="section-title">Projects</span>
-    <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▲ hide</button>
+    <span class="section-title">Subjects</span>
+    <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▼ show</button>
   </div>
-  <div id="pm-body">
+  <div id="pm-body" style="display:none;">
     <div class="pm-grid" id="pm-grid"></div>
     <div class="pm-new" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
       <span id="pm-new-color-swatch" onclick="pickNewColor(this)" title="Pick a color" style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#555;cursor:pointer;flex-shrink:0;border:2px solid #777;"></span>
       <input type="hidden" id="pm-new-color" value="">
-      <input type="text" id="pm-new-name" placeholder="Project name" style="flex:1;min-width:100px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
-      <input type="text" id="pm-new-subcat" placeholder="Sub-cat" style="flex:1;min-width:100px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
+      <input type="text" id="pm-new-name" placeholder="Subject name" style="flex:1;min-width:100px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
+      <select id="pm-new-type" style="flex-shrink:0;">
+        <option value="Hours">Hours</option>
+        <option value="Measure">Measure</option>
+        <option value="Boolean">Boolean</option>
+      </select>
+      <input type="text" id="pm-new-subcat" placeholder="Sub-category" style="flex:1;min-width:100px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
       <button id="pm-add-btn" onclick="addProjectFromInput()" disabled style="opacity:0.4;cursor:not-allowed;">+ Add project</button>
     </div>
   </div>
@@ -299,6 +351,10 @@ function projectName(pid) {
   const p = getProjects().find(p => p.id === pid);
   return p ? p.name : pid;
 }
+function projectType(pid) {
+  const p = getProjects().find(p => p.id === pid);
+  return p ? (p.type || 'Hours') : 'Hours';
+}
 
 // ── Utilities ──
 function toHMM(dec) {
@@ -307,8 +363,20 @@ function toHMM(dec) {
   return `${h}:${String(m).padStart(2,'0')}`;
 }
 function fmtValue(val, pid) {
+  const type = projectType(pid);
+  if (type === 'Boolean') return val ? '<span class="green">✓</span>' : '<span class="red">✗</span>';
+  if (type === 'Measure') return String(val);
   return toHMM(val);
 }
+function flashAddBtn() {
+  const btn = document.querySelector('.log-row button.primary');
+  if (!btn) return;
+  btn.classList.remove('flash-ok');
+  void btn.offsetWidth;
+  btn.classList.add('flash-ok');
+  setTimeout(() => btn.classList.remove('flash-ok'), 650);
+}
+
 function hoursKey(e) {
   if (e.key === 'Enter') { logSession(); return; }
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -374,6 +442,10 @@ function migrate(data, projects) {
   let changed = false;
   data.forEach(r => { if (!r.project) { r.project = defaultId; changed = true; } });
   if (changed) save(data);
+  // ensure all projects have a type
+  let projChanged = false;
+  projects.forEach(p => { if (!p.type) { p.type = 'Hours'; projChanged = true; } });
+  if (projChanged) saveProjects(projects);
 }
 
 function newProjectObj(name, projects) {
@@ -382,7 +454,7 @@ function newProjectObj(name, projects) {
   // ensure unique id
   let n=1, base=id;
   while (projects.find(p=>p.id===id)) { id=base+'-'+(n++); }
-  return { id, name, color, subcats:[] };
+  return { id, name, color, type: 'Hours', subcats:[] };
 }
 
 function promptNewProject() {
@@ -393,7 +465,7 @@ function promptNewProject() {
 
 function addProject(name) {
   const projects = getProjects();
-  if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Project already exists.'); return; }
+  if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Subject already exists.'); return; }
   projects.push(newProjectObj(name, projects));
   saveProjects(projects);
   render();
@@ -442,12 +514,14 @@ function pickNewColor(swatchEl) {
 function addProjectFromInput() {
   const name = document.getElementById('pm-new-name').value.trim();
   const color = document.getElementById('pm-new-color').value;
+  const type = document.getElementById('pm-new-type').value;
   const subcat = document.getElementById('pm-new-subcat').value.trim();
-  if (!name) { alert('Enter a project name.'); return; }
+  if (!name) { alert('Enter a subject name.'); return; }
   const projects = getProjects();
-  if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Project already exists.'); return; }
+  if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Subject already exists.'); return; }
   const obj = newProjectObj(name, projects);
   obj.color = color;
+  obj.type = type;
   obj.subcats = subcat ? [subcat] : [];
   projects.push(obj);
   saveProjects(projects);
@@ -455,6 +529,7 @@ function addProjectFromInput() {
   document.getElementById('pm-new-subcat').value = '';
   document.getElementById('pm-new-color').value = '';
   document.getElementById('pm-new-color-swatch').style.background = '#555';
+  document.getElementById('pm-new-type').value = 'Hours';
   updateAddBtn();
   render();
 }
@@ -561,7 +636,7 @@ function rebuildLogProjectDropdown() {
   const projects = getProjects();
   const cur = sel.value;
   const matched = projects.some(p => p.id === cur);
-  sel.innerHTML = '<option value="" disabled selected hidden>Project</option>' + projects.map(p =>
+  sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' + projects.map(p =>
     `<option value="${p.id}"${p.id===cur?' selected':''}>${p.name}</option>`
   ).join('');
   if (matched && cur) sel.value = cur;
@@ -574,8 +649,17 @@ function updateSubcatList() {
   const p = projects.find(p=>p.id===pid);
   const sel = document.getElementById('inp-subcat');
   const subcats = p?.subcats || [];
-  sel.innerHTML = '<option value="" disabled selected hidden>Sub-cat</option>' + subcats.map(s=>`<option value="${s}">${s}</option>`).join('');
-  sel.style.display = '';
+  sel.innerHTML = '<option value="" disabled selected hidden>Sub-category</option>' + subcats.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+  const type = p ? (p.type || 'Hours') : 'Hours';
+  const sel2 = document.getElementById('inp-subcat');
+  sel2.style.display = '';
+  sel2.disabled = type === 'Measure';
+  sel2.style.opacity = type === 'Measure' ? '0.35' : '';
+  document.getElementById('inp-hours').style.display   = type === 'Hours'   ? '' : 'none';
+  document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
+  document.getElementById('inp-note').style.display    = (type === 'Measure' || type === 'Hours') ? '' : 'none';
+  document.getElementById('inp-bool').style.display    = type === 'Boolean' ? '' : 'none';
 }
 
 // ── Log session ──
@@ -588,9 +672,20 @@ function logSession() {
 
   const projects = getProjects();
   const p = projects.find(p=>p.id===project);
+  const type = p ? (p.type || 'Hours') : 'Hours';
 
-  const hours = parseHMM(document.getElementById('inp-hours').value);
-  if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
+  let hours;
+  if (type === 'Hours') {
+    hours = parseHMM(document.getElementById('inp-hours').value);
+    if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
+  } else if (type === 'Measure') {
+    hours = parseFloat(document.getElementById('inp-measure').value);
+    if (isNaN(hours)) { alert('Enter a numeric value.'); return; }
+  } else {
+    hours = parseInt(document.getElementById('inp-bool').value, 10);
+  }
+
+  const note = (type === 'Measure' || type === 'Hours') ? document.getElementById('inp-note').value.trim() : '';
 
   // auto-add subcat to project if new
   if (subcat && p && !p.subcats.includes(subcat)) { p.subcats.push(subcat); saveProjects(projects); }
@@ -598,15 +693,23 @@ function logSession() {
   const data = load();
   const ex = data.find(r=>r.date===date && r.project===project);
   if (ex) {
-    ex.hours = Math.round((ex.hours+hours)*10000)/10000;
+    if (type === 'Hours') {
+      ex.hours = Math.round((ex.hours+hours)*10000)/10000;
+    } else {
+      ex.hours = hours;
+    }
     if (subcat && !ex.subcat) ex.subcat = subcat;
+    if (note) ex.note = note;
   } else {
-    data.push({date, hours, project, subcat});
+    data.push({date, hours, project, subcat, ...(note ? {note} : {})});
   }
   data.sort((a,b)=>a.date.localeCompare(b.date)||(a.project||'').localeCompare(b.project||''));
   save(data);
   document.getElementById('inp-hours').value='';
+  document.getElementById('inp-measure').value='';
+  document.getElementById('inp-note').value='';
   document.getElementById('inp-subcat').value='';
+  flashAddBtn();
   render();
   autoBackup();
 }
@@ -618,32 +721,57 @@ function deleteSession(date, project) {
   autoBackup();
 }
 
-function startEdit(date, project, curH, curSub) {
+function startEdit(date, project, curH, curSub, curNote) {
   const rowId = `row-${date}-${project}`;
   const row = document.getElementById(rowId);
   if (!row) return;
   const subcats = getProjects().find(p=>p.id===project)?.subcats||[];
   const subcatOpts = subcats.map(s=>`<option value="${s}"${s===curSub?' selected':''}>`).join('');
+  const type = projectType(project);
+  let valueInput;
+  if (type === 'Boolean') {
+    valueInput = `<select class="edit-sel" id="eh-${date}-${project}">
+      <option value="1"${curH?'selected':''}>✓ Done</option>
+      <option value="0"${!curH?'selected':''}>✗ Not done</option>
+    </select>`;
+  } else if (type === 'Measure') {
+    valueInput = `<input class="edit-input" id="eh-${date}-${project}" type="number" step="any" value="${curH}" onkeydown="editKey(event,'${date}','${project}')">`;
+  } else {
+    valueInput = `<input class="edit-input" id="eh-${date}-${project}" value="${toHMM(curH)}" onkeydown="editKey(event,'${date}','${project}')">`;
+  }
   row.querySelector('.hours-cell').innerHTML=
-    `<input class="edit-input" id="eh-${date}-${project}" value="${toHMM(curH)}" onkeydown="editKey(event,'${date}','${project}')">
+    `${valueInput}
      <button class="action-btn save" onclick="saveEdit('${date}','${project}')">✓</button>
      <button class="action-btn" onclick="render()">✕</button>`;
   row.querySelector('.subcat-cell').innerHTML=
     `<input list="edit-subcat-list-${date}" class="edit-sel" id="es-${date}-${project}" value="${curSub||''}">
      <datalist id="edit-subcat-list-${date}">${subcatOpts}</datalist>`;
+  row.querySelector('.note-cell').innerHTML=
+    `<input class="edit-note" id="en-${date}-${project}" value="${curNote||''}" placeholder="note" onkeydown="editKey(event,'${date}','${project}')">`;
   row.querySelector('.edit-btn').style.display='none';
   document.getElementById(`eh-${date}-${project}`).focus();
 }
 function editKey(e,date,project) { if(e.key==='Enter') saveEdit(date,project); if(e.key==='Escape') render(); }
 function saveEdit(date, project) {
-  const hours = parseHMM(document.getElementById(`eh-${date}-${project}`).value);
-  if (isNaN(hours)||hours<0) { alert('Use h:mm e.g. 2:30'); return; }
+  const type = projectType(project);
+  let hours;
+  if (type === 'Boolean') {
+    hours = parseInt(document.getElementById(`eh-${date}-${project}`).value, 10);
+  } else if (type === 'Measure') {
+    hours = parseFloat(document.getElementById(`eh-${date}-${project}`).value);
+    if (isNaN(hours)) { alert('Enter a numeric value.'); return; }
+  } else {
+    hours = parseHMM(document.getElementById(`eh-${date}-${project}`).value);
+    if (isNaN(hours)||hours<0) { alert('Use h:mm e.g. 2:30'); return; }
+  }
   const subcat = document.getElementById(`es-${date}-${project}`).value.trim();
+  const noteEl = document.getElementById(`en-${date}-${project}`);
+  const note = noteEl ? noteEl.value.trim() : '';
   const data   = load();
   const rec    = data.find(r=>r.date===date && r.project===project);
   if (rec) {
-    if (hours===0) save(data.filter(r=>!(r.date===date && r.project===project)));
-    else { rec.hours=Math.round(hours*10000)/10000; rec.subcat=subcat; save(data); }
+    if (type === 'Hours' && hours === 0) save(data.filter(r=>!(r.date===date && r.project===project)));
+    else { rec.hours=type==='Hours'?Math.round(hours*10000)/10000:hours; rec.subcat=subcat; rec.note=note; save(data); }
   }
   render();
   autoBackup();
@@ -773,7 +901,7 @@ function handleLoad(e) {
 }
 function exportCSV() {
   const data=load(); if(!data.length){alert('No data.');return;}
-  const rows=['Date,Project,Subcat,Hours,HMM',
+  const rows=['Date,Subject,Sub-category,Hours,HMM',
     ...data.map(r=>`${r.date},${projectName(r.project)||''},${r.subcat||''},${r.hours},${toHMM(r.hours)}`)];
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
@@ -795,7 +923,7 @@ function render() {
   // remove projects that no longer exist from selection
   for (const id of selectedProjects) { if (!projects.find(p=>p.id===id)) selectedProjects.delete(id); }
   const hoursProjects = projects;
-  sel.innerHTML = `<option value="all">All projects</option>`
+  sel.innerHTML = `<option value="all">All</option>`
     + projects.map(p=>`<option value="${p.id}"${selectedProjects.has(p.id)?' selected':''}>${p.name}</option>`).join('');
   if (selectedProjects.size===1) sel.value=[...selectedProjects][0];
   else sel.value='all';
@@ -807,15 +935,19 @@ function render() {
   renderProjChart(data, projects);
   renderHoursChart(fdata, projects);
   logVisible = 10;
+  measuresLogVisible = 10;
   renderLogTable(fdata);
+  renderMeasuresChart();
   renderProjectManager();
 }
 
 function buildProjBar(data, projects) {
-  const total = data.reduce((s,r)=>s+r.hours,0);
+  const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
+  const hoursData = data.filter(r => hoursProjects.some(p => p.id === r.project));
+  const total = hoursData.reduce((s,r)=>s+r.hours,0);
   if (!total) return '';
-  const segs = projects.map(p=>{
-    const h = data.filter(r=>r.project===p.id).reduce((s,r)=>s+r.hours,0);
+  const segs = hoursProjects.map(p=>{
+    const h = hoursData.filter(r=>r.project===p.id).reduce((s,r)=>s+r.hours,0);
     const pct = Math.max(1,(h/total*100)).toFixed(1);
     return `<div class="proj-bar-seg" style="width:${pct}%;background:${p.color}" title="${p.name}: ${Math.round(h)}h"></div>`;
   }).join('');
@@ -854,10 +986,12 @@ function toggleGranularity() {
 
 // ── Project bar chart (left) ──
 function renderProjChart(allData, projects) {
+  const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
+  const hoursData = allData.filter(r => hoursProjects.some(p => p.id === r.project));
   // sort highest to lowest
-  const withHours = projects.map(p => ({
+  const withHours = hoursProjects.map(p => ({
     ...p,
-    hours: allData.filter(r => r.project === p.id).reduce((s, r) => s + r.hours, 0)
+    hours: hoursData.filter(r => r.project === p.id).reduce((s, r) => s + r.hours, 0)
   })).sort((a, b) => a.hours - b.hours); // ascending so highest is at top in horizontal bar
 
   const trace = {
@@ -878,7 +1012,7 @@ function renderProjChart(allData, projects) {
 
   const layout = {
     ...PLOTLY_DARK,
-    title: { text: '<b>Projects</b>', font: { color: '#e8e8e8', size: 13 }, x: 0, xanchor: 'left', pad: { b: 6 } },
+    title: { text: '<b>Subjects</b>', font: { color: '#e8e8e8', size: 13 }, x: 0, xanchor: 'left', pad: { b: 6 } },
     margin: { t: 36, r: 55, b: 10, l: 10 },
     height: 220,
     xaxis: { visible: false, fixedrange: true },
@@ -909,6 +1043,10 @@ function renderProjChart(allData, projects) {
 
 // ── Hours bar chart (right) ──
 function renderHoursChart(data, projects) {
+  const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
+  const hoursData = data.filter(r => hoursProjects.some(p => p.id === r.project));
+  projects = hoursProjects;
+  data = hoursData;
   // build buckets
   let buckets = [];
   if (chartWeekly) {
@@ -1022,8 +1160,7 @@ function renderHoursChart(data, projects) {
   const layout = {
     ...PLOTLY_DARK,
     height: 380,
-    title: { text: '<b>Hours</b>', font: { color: '#e8e8e8', size: 13 }, x: 0, xanchor: 'left', pad: { b: 6 } },
-    margin: { t: 36, r: 16, b: 55, l: 42 },
+    margin: { t: 10, r: 120, b: 55, l: 42 },
     barmode: 'stack',
     bargap: 0.15,
     hovermode: 'x unified',
@@ -1036,8 +1173,12 @@ function renderHoursChart(data, projects) {
       fixedrange: true,
       automargin: false,
       showspikes: false,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
     },
     yaxis: {
+      title: { text: '' },
       gridcolor: '#2e2e2e',
       tickfont: { size: 12, color: '#e8e8e8' },
       fixedrange: true,
@@ -1046,7 +1187,7 @@ function renderHoursChart(data, projects) {
       linewidth: 1,
     },
     showlegend: traces.length > 1,
-    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'h', x: 0.5, xanchor: 'center', y: -0.25 },
+    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
   };
 
   const config = { displayModeBar: false, responsive: true };
@@ -1098,6 +1239,8 @@ function showMoreLog() {
 
 function renderLogTable(data) {
   logVisible = logVisible || 10;
+  const hoursProjects = getProjects().filter(p => (p.type || 'Hours') === 'Hours');
+  data = data.filter(r => hoursProjects.some(p => p.id === r.project));
   let tableData = data;
   let barLabel = '';
   if (selectedBarRange) {
@@ -1111,6 +1254,7 @@ function renderLogTable(data) {
   const slice=sorted.slice(0,logVisible);
   const rows=slice.map(r=>{
     const safeSub=(r.subcat||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const safeNote=(r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     const rowId=`row-${r.date}-${r.project}`;
     const color=projectColor(r.project);
     return `<tr id="${rowId}">
@@ -1118,8 +1262,9 @@ function renderLogTable(data) {
       <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
       <td class="dt-subcat subcat-cell">${r.subcat||''}</td>
       <td class="dt-hours hours-cell">${fmtValue(r.hours, r.project)}</td>
+      <td style="color:#aaa;font-size:0.78rem;" class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startEdit('${r.date}','${r.project}',${r.hours},'${safeSub}')">edit</button>
+        <button class="action-btn edit-btn" onclick="startEdit('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}')">edit</button>
         <button class="action-btn del" onclick="deleteSession('${r.date}','${r.project}')">✕</button>
       </td>
     </tr>`;
@@ -1131,9 +1276,10 @@ function renderLogTable(data) {
     <table>
       <thead><tr>
         <th class="dt-date">Date</th>
-        <th class="dt-proj">Project</th>
-        <th class="dt-subcat">Sub-cat</th>
+        <th class="dt-proj">Subject</th>
+        <th class="dt-subcat">Sub-category</th>
         <th class="dt-hours">Value</th>
+        <th>Note</th>
         <th class="dt-acts"></th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -1143,7 +1289,7 @@ function renderLogTable(data) {
 }
 
 // ── Project manager ──
-let pmVisible = true;
+let pmVisible = false;
 function togglePM() {
   pmVisible = !pmVisible;
   document.getElementById('pm-body').style.display = pmVisible ? '' : 'none';
@@ -1152,11 +1298,18 @@ function togglePM() {
 
 function renderProjectManager() {
   const projects = getProjects();
-  document.getElementById('pm-grid').innerHTML = projects.map(p => `
+  document.getElementById('pm-grid').innerHTML = projects.map(p => {
+    const type = p.type || 'Hours';
+    return `
     <div class="pm-card">
       <div class="pm-card-header">
         <span class="swatch" style="background:${p.color};cursor:pointer;width:14px;height:14px;border-radius:4px;" title="Click to change color" onclick="pickColor('${p.id}',this)"></span>
         <span class="pm-name" title="Click to rename" onclick="startRenameProject('${p.id}',this)">${p.name}</span>
+        <select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;" onchange="changeProjectType('${p.id}',this.value)">
+          <option value="Hours"${type==='Hours'?' selected':''}>Hours</option>
+          <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
+          <option value="Boolean"${type==='Boolean'?' selected':''}>Boolean</option>
+        </select>
         <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
       </div>
       <div class="pm-subcats" id="pm-subcats-${p.id}" style="flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
@@ -1165,13 +1318,23 @@ function renderProjectManager() {
             <span class="pm-tag-label" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)" style="cursor:pointer;">${s}</span>
             <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
           </span>`).join('')}
-        ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">No sub-cats</span>':''}
+        ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">No sub-categories</span>':''}
       </div>
       <div class="pm-add-subcat" style="display:flex;gap:4px;align-items:center;">
-        <input type="text" id="pm-sc-${p.id}" placeholder="Add sub-cat" style="width:110px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">
+        <input type="text" id="pm-sc-${p.id}" placeholder="Add sub-category" style="width:110px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">
         <button onclick="const i=document.getElementById('pm-sc-${p.id}');addSubcat('${p.id}',i.value);i.value='';">+</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+}
+
+function changeProjectType(id, type) {
+  const projects = getProjects();
+  const p = projects.find(p=>p.id===id);
+  if (!p) return;
+  p.type = type;
+  saveProjects(projects);
+  updateSubcatList();
 }
 
 function startRenameSubcat(pid, oldName, el) {
@@ -1190,7 +1353,7 @@ function startRenameSubcat(pid, oldName, el) {
     const projects = getProjects();
     const p = projects.find(p => p.id === pid);
     if (!p) return;
-    if (p.subcats.filter(s => s !== oldName).includes(newName)) { alert('Sub-cat already exists.'); renderProjectManager(); return; }
+    if (p.subcats.filter(s => s !== oldName).includes(newName)) { alert('Sub-category already exists.'); renderProjectManager(); return; }
     p.subcats = p.subcats.map(s => s === oldName ? newName : s);
     const data = load();
     data.forEach(r => { if (r.project === pid && r.subcat === oldName) r.subcat = newName; });
@@ -1200,6 +1363,37 @@ function startRenameSubcat(pid, oldName, el) {
   };
   inp.addEventListener('blur', done);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { inp.blur(); } if (e.key === 'Escape') { saved = true; renderProjectManager(); } });
+}
+
+function startMeasureEdit(date, project, curH, curSub, curNote) {
+  const rowId = `mrow-${date}-${project}`;
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  const subcats = getProjects().find(p=>p.id===project)?.subcats||[];
+  const subcatOpts = subcats.map(s=>`<option value="${s}"${s===curSub?' selected':''}>`).join('');
+  row.querySelector('.hours-cell').innerHTML =
+    `<input class="edit-input" id="meh-${date}-${project}" type="number" step="any" value="${curH}" onkeydown="if(event.key==='Enter') saveMeasureEdit('${date}','${project}')">
+     <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}')">✓</button>
+     <button class="action-btn" onclick="renderMeasuresChart()">✕</button>`;
+  row.querySelector('.subcat-cell').innerHTML =
+    `<input list="medit-sub-${date}" class="edit-sel" id="mes-${date}-${project}" value="${curSub||''}">
+     <datalist id="medit-sub-${date}">${subcatOpts}</datalist>`;
+  row.querySelector('.note-cell').innerHTML =
+    `<input class="edit-note" id="men-${date}-${project}" value="${curNote||''}" placeholder="note" onkeydown="if(event.key==='Enter') saveMeasureEdit('${date}','${project}')">`;
+  row.querySelector('.edit-btn').style.display = 'none';
+  document.getElementById(`meh-${date}-${project}`).focus();
+}
+
+function saveMeasureEdit(date, project) {
+  const hours = parseFloat(document.getElementById(`meh-${date}-${project}`).value);
+  if (isNaN(hours)) { alert('Enter a numeric value.'); return; }
+  const subcat = document.getElementById(`mes-${date}-${project}`).value.trim();
+  const note   = document.getElementById(`men-${date}-${project}`).value.trim();
+  const data   = load();
+  const rec    = data.find(r=>r.date===date && r.project===project);
+  if (rec) { rec.hours = hours; rec.subcat = subcat; rec.note = note; save(data); }
+  renderMeasuresChart();
+  autoBackup();
 }
 
 function startRenameProject(id, el) {
@@ -1215,6 +1409,224 @@ function startRenameProject(id, el) {
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter') done(); if(e.key==='Escape'){ inp.value=cur; done(); } });
 }
 
+// ── Measures chart ──
+let measureChartRange = 60;
+
+function setMeasureRange(n, btn) {
+  measureChartRange = n;
+  selectedMeasureDate = null;
+  document.querySelectorAll('#measures-section .range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMeasuresChart();
+}
+
+function renderMeasuresChart() {
+  const projects = getProjects();
+  const measProjects = projects.filter(p => (p.type || 'Hours') === 'Measure');
+  const section = document.getElementById('measures-section');
+  const tableSection = document.getElementById('measures-table-section');
+  if (!measProjects.length) { section.style.display = 'none'; tableSection.style.display = 'none'; return; }
+  section.style.display = '';
+  tableSection.style.display = '';
+
+  const visProjects = measProjects;
+  const allData = load();
+
+  // build full daily buckets for the selected range (same approach as hours chart)
+  const allRecs = allData.filter(r => visProjects.some(p => p.id === r.project));
+  const startDate = measureChartRange === 0 && allRecs.length
+    ? allRecs.reduce((m, r) => r.date < m ? r.date : m, allRecs[0].date)
+    : addDays(today(), -(measureChartRange || 60));
+  const nDays = daysBetween(startDate, today()) + 1;
+  const dates = Array.from({length: nDays}, (_, i) => addDays(today(), -(nDays - 1 - i)));
+
+  // build tick labels matching hours chart style but without year
+  const tickvals = [], ticktext = [];
+  dates.forEach(d => {
+    const dt = new Date(d + 'T00:00:00');
+    let show = false;
+    if (measureChartRange === 30 || measureChartRange === 60 || measureChartRange === 90) show = true;
+    else if (measureChartRange === 180) show = dt.getDay() === 1;
+    else show = d.slice(8) === '01';
+    if (show) {
+      tickvals.push(d);
+      ticktext.push(MONTHS[dt.getMonth()] + ' ' + String(dt.getDate()).padStart(2, '0') + ' ' + dt.getFullYear());
+    }
+  });
+
+  const traces = visProjects.map(p => {
+    const recMap = {};
+    allData.filter(r => r.project === p.id).forEach(r => { recMap[r.date] = r.hours; });
+    const xs = [], ys = [];
+    dates.forEach(d => {
+      if (recMap[d] !== undefined) { xs.push(d); ys.push(recMap[d]); }
+    });
+
+    // normalize: scale by avg(ref) / avg(this series) so values sit on the reference's scale
+    let finalYs = ys;
+
+    const dimmed = selectedMeasureProject && selectedMeasureProject !== p.id;
+    return {
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: p.name,
+      x: xs,
+      y: finalYs,
+      opacity: dimmed ? 0.2 : 1,
+      line: { color: p.color, width: dimmed ? 1 : 2 },
+      marker: { color: p.color, size: dimmed ? 4 : 6 },
+      hovertemplate: p.name + ': <b>%{y}</b><extra></extra>',
+    };
+  });
+
+  // compute y range from active (non-dimmed) normalized traces only
+  const activeTraces = selectedMeasureProject
+    ? traces.filter((_, i) => visProjects[i].id === selectedMeasureProject)
+    : traces;
+  const activeVals = activeTraces.flatMap(t => t.y).filter(v => v !== null && v !== undefined);
+  const yMin = activeVals.length ? Math.min(...activeVals) : 0;
+  const yMax = activeVals.length ? Math.max(...activeVals) : 1;
+  const padding = (yMax - yMin) || yMax * 0.1 || 1;
+  const yRange = [yMin - padding * 0.3, yMax + padding * 0.3];
+
+  const layout = {
+    ...PLOTLY_DARK,
+    height: 300,
+    margin: { t: 10, r: visProjects.length > 1 ? 120 : 16, b: 55, l: 42 },
+    xaxis: {
+      range: [startDate, today()],
+      tickvals, ticktext,
+      tickangle: -45,
+      tickfont: { size: 10, color: '#aaa' },
+      gridcolor: '#2e2e2e',
+      fixedrange: true,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
+    },
+    yaxis: {
+      title: { text: '' },
+      range: yRange,
+      gridcolor: '#2e2e2e',
+      tickfont: { size: 12, color: '#e8e8e8' },
+      fixedrange: true,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
+    },
+    showlegend: visProjects.length > 1,
+    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+    hovermode: 'x unified',
+    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+  };
+
+  const config = { displayModeBar: false, responsive: true };
+  const el = document.getElementById('measures-chart');
+  if (el._hasPlotly) {
+    Plotly.react('measures-chart', traces, layout, config);
+  } else {
+    Plotly.newPlot('measures-chart', traces, layout, config);
+    el._hasPlotly = true;
+  }
+  // re-attach legend click every render so visProjects/allData are current
+  el.removeAllListeners('plotly_legendclick');
+  el.removeAllListeners('plotly_legenddoubleclick');
+  el.on('plotly_legendclick', function(eventData) {
+    const name = eventData.data[eventData.curveNumber]?.name;
+    const p = getProjects().find(p => p.name === name);
+    if (!p) return false;
+    selectedMeasureProject = selectedMeasureProject === p.id ? null : p.id;
+    selectedMeasureDate = null;
+    renderMeasuresChart();
+    return false;
+  });
+  el.on('plotly_legenddoubleclick', function() { return false; });
+  el.removeAllListeners('plotly_click');
+  el.on('plotly_click', function(eventData) {
+    if (!eventData.points.length) return;
+    const date = eventData.points[0].x;
+    if (selectedMeasureDate === date) {
+      selectedMeasureDate = null;
+    } else {
+      selectedMeasureDate = date;
+    }
+    const tableProjs2 = selectedMeasureProject
+      ? visProjects.filter(p => p.id === selectedMeasureProject)
+      : visProjects;
+    renderMeasuresTable(tableProjs2, allData);
+  });
+
+  const tableProjs = selectedMeasureProject
+    ? visProjects.filter(p => p.id === selectedMeasureProject)
+    : visProjects;
+  renderMeasuresTable(tableProjs, allData);
+}
+
+let selectedMeasureProject = null;
+let selectedMeasureDate = null;
+
+function showMoreMeasures() {
+  measuresLogVisible += 10;
+  const projects = getProjects();
+  const measProjects = projects.filter(p => (p.type || 'Hours') === 'Measure');
+  const visProjects = measProjects;
+  renderMeasuresTable(visProjects, load());
+}
+
+function renderMeasuresTable(visProjects, data) {
+  measuresLogVisible = measuresLogVisible || 10;
+  const ids = new Set(visProjects.map(p => p.id));
+  let tableData = data.filter(r => ids.has(r.project));
+  if (selectedMeasureDate) {
+    tableData = tableData.filter(r => r.date === selectedMeasureDate);
+  }
+  const rows = tableData.sort((a,b) => b.date.localeCompare(a.date) || (a.project||'').localeCompare(b.project||''));
+  const slice = rows.slice(0, measuresLogVisible);
+
+  const banner = selectedMeasureDate
+    ? `<div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Showing: <b style="color:#e8e8e8">${fmtDay(selectedMeasureDate)}</b> <a href="#" onclick="selectedMeasureDate=null;renderMeasuresChart();return false" style="color:#c87070;margin-left:8px;">✕ clear</a></div>`
+    : '';
+
+  if (!slice.length) {
+    document.getElementById('measures-table').innerHTML = banner + '<div class="empty">No entries yet.</div>';
+    document.getElementById('measures-more-wrap').style.display = 'none';
+    return;
+  }
+
+  const tableRows = slice.map(r => {
+    const color = projectColor(r.project);
+    const safeSub = (r.subcat||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const safeNote = (r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const rowId = `mrow-${r.date}-${r.project}`;
+    return `<tr id="${rowId}">
+      <td class="dt-date">${fmtDay(r.date)}</td>
+      <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
+      <td class="dt-subcat subcat-cell">${r.subcat||''}</td>
+      <td class="dt-hours hours-cell">${r.hours}</td>
+      <td style="color:#aaa;font-size:0.78rem;" class="note-cell">${r.note||''}</td>
+      <td class="dt-acts">
+        <button class="action-btn edit-btn" onclick="startMeasureEdit('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}')">edit</button>
+        <button class="action-btn del" onclick="deleteSession('${r.date}','${r.project}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('measures-table').innerHTML = banner + `
+    <table>
+      <thead><tr>
+        <th class="dt-date">Date</th>
+        <th class="dt-proj">Subject</th>
+        <th class="dt-subcat">Sub-category</th>
+        <th class="dt-hours">Value</th>
+        <th>Note</th>
+        <th class="dt-acts"></th>
+      </tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>`;
+
+  document.getElementById('measures-more-wrap').style.display = rows.length > measuresLogVisible ? 'block' : 'none';
+}
+
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
@@ -1223,7 +1635,7 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
   updateGearBtn();
   gistLoad();
-  window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); });
+  window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); renderMeasuresChart(); });
 });
 </script>
 </body>
