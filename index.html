@@ -167,6 +167,17 @@
     <button class="secondary" onclick="saveData()">Save data</button>
     <button class="secondary" onclick="loadData()">Load data</button>
     <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel" style="display:none;background:#1a1a1a;border:1px solid #333;border-radius:8px;padding:14px;margin-bottom:12px;gap:8px;flex-direction:column;">
+  <div style="font-size:13px;color:#aaa;margin-bottom:4px;">GitHub Gist sync — enter once per device, stored in your browser only.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="password" id="inp-token" placeholder="GitHub token (ghp_...)" style="flex:2;min-width:200px;">
+    <input type="text" id="inp-gist-id" placeholder="Gist ID" style="flex:1;min-width:160px;">
+    <button class="primary" onclick="saveGistSettings()">Connect & Load</button>
   </div>
 </div>
 
