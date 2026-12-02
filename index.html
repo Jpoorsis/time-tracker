@@ -658,7 +658,8 @@ function saveGistSettings() {
   document.getElementById('settings-panel').style.display = 'none';
   gistLoad();
 }
-const GIST_TOKEN = () => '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';
+const GIST_TOKEN = () => localStorage.getItem('gist_token') || '';
+const GIST_ID    = () => localStorage.getItem('gist_id') || '';
 const GIST_ID    = () => 'e577b6e8bbcff8d38535a70f3f4d64ba';
 const GIST_FILE  = 'study_data.json';
 
