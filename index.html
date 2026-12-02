@@ -604,7 +604,6 @@ function logSession() {
   data.sort((a,b)=>a.date.localeCompare(b.date)||(a.project||'').localeCompare(b.project||''));
   save(data);
   document.getElementById('inp-hours').value='';
-  document.getElementById('inp-notes').value='';
   document.getElementById('inp-subcat').value='';
   render();
   autoBackup();
