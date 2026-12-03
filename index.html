@@ -2166,6 +2166,10 @@ function renderMoneyChart() {
   const moneyProjects = projects.filter(p => p.type === 'Money');
   if (!moneyProjects.length) return;
 
+  // ensure container is visible before Plotly measures width
+  const container = document.getElementById('money-container');
+  if (moneyProjects.length) container.style.display = 'flex';
+
   const allData = load().filter(r => moneyProjects.some(p => p.id === r.project));
 
   // collect all subcats across money projects
