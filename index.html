@@ -1261,6 +1261,7 @@ function render() {
   if (!moneyLogVisible || moneyLogVisible < 10) moneyLogVisible = 10;
   renderLogTable(fdata);
   renderMeasuresChart();
+  renderMoneyChart();
   renderMoneyTable();
   renderProjectManager();
 }
@@ -1393,6 +1394,7 @@ function renderProjChart(allData, projects) {
   } else {
     Plotly.newPlot('proj-chart', [trace], layout, config);
     el._hasPlotly = true;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
     el.on('plotly_click', function(eventData) {
       if (!eventData.points.length) return;
       const name = eventData.points[0].y.trim();
@@ -1552,6 +1554,7 @@ function renderHoursChart(data, projects) {
   } else {
     Plotly.newPlot('hours-chart', traces, layout, config);
     el._hasPlotly = true;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
   }
   el._buckets = buckets;
   if (!el._clickBound) {
@@ -2001,6 +2004,7 @@ function renderMeasuresChart() {
   } else {
     Plotly.newPlot('measures-chart', allTraces, layout, config);
     el._hasPlotly = true;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
   }
   el.removeAllListeners('plotly_legendclick');
   el.removeAllListeners('plotly_legenddoubleclick');
@@ -2113,12 +2117,10 @@ function deleteMeasureSession(date, project, time) {
 let moneyChartRange = 60;
 let moneyChartWly = 'monthly'; // 'daily' | 'weekly' | 'monthly'
 let moneySelectedBarRange = null;
-let moneySelectedSubcat = null;
 
 function setMoneyRange(n, btn) {
   moneyChartRange = n;
   moneySelectedBarRange = null;
-  moneySelectedSubcat = null;
   moneyLogVisible = 10;
   document.querySelectorAll('#money-chart-section .range-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -2128,7 +2130,6 @@ function setMoneyRange(n, btn) {
 function setMoneyGranularity(mode) {
   moneyChartWly = mode;
   moneySelectedBarRange = null;
-  moneySelectedSubcat = null;
   const active = '#e8a428', inactive = '#555';
   ['daily','weekly','monthly'].forEach(m => {
     [document.getElementById('money-gran-' + m), document.getElementById('money-gran-' + m + '-m')].forEach(el => {
@@ -2275,14 +2276,20 @@ function renderMoneyChart() {
   } else {
     Plotly.newPlot('money-chart', traces, layout, config);
     el._hasPlotly = true;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
   }
   el._buckets = buckets;
   if (!el._clickBound) {
     el._clickBound = true;
     el.on('plotly_click', function(eventData) {
       if (!eventData.points.length) return;
-      const xi = eventData.points[0].pointIndex;
-      const b = el._buckets[xi];
+      const pt = eventData.points[0];
+      const clickedX = pt.x;
+      // find bucket by matching x value (weekly uses end-of-week date as x)
+      const b = el._buckets.find(b => {
+        const bx = moneyChartWly === 'weekly' ? addDays(b.date, 6) : b.date;
+        return bx === clickedX;
+      });
       if (!b) return;
       const from = b.date;
       const to = moneyChartWly === 'weekly' ? addDays(b.date, 6)
@@ -2292,14 +2299,8 @@ function renderMoneyChart() {
       moneyLogVisible = 10;
       renderMoneyTable();
     });
-    el.on('plotly_legendclick', function(eventData) {
-      const name = eventData.data[eventData.curveNumber]?.name;
-      if (!name || name === 'Total') return false;
-      const sc = name === '(none)' ? '' : name;
-      moneySelectedSubcat = (moneySelectedSubcat === sc) ? null : sc;
-      moneyLogVisible = 10;
-      renderMoneyTable();
-      return false; // prevent Plotly default hide/show behaviour
+    el.on('plotly_legendclick', function() {
+      setTimeout(() => Plotly.relayout('money-chart', { 'yaxis.autorange': true }), 0);
     });
   }
 }
@@ -2319,11 +2320,9 @@ function renderMoneyTable() {
   const container = document.getElementById('money-container');
   if (!moneyProjects.length) { container.style.display = 'none'; return; }
   container.style.display = 'flex';
-  renderMoneyChart();
 
   const allData = load();
   const ids = new Set(moneyProjects.map(p => p.id));
-  // attach global index so edit/delete can find exact record
   const indexedData = allData.map((r, i) => ({ ...r, _idx: i })).filter(r => ids.has(r.project));
   if (moneySelectedBarRange) {
     indexedData.splice(0, indexedData.length, ...indexedData.filter(r => r.date >= moneySelectedBarRange.from && r.date <= moneySelectedBarRange.to));
@@ -2331,14 +2330,15 @@ function renderMoneyTable() {
     const tableStart = addDays(today(), -60);
     indexedData.splice(0, indexedData.length, ...indexedData.filter(r => r.date >= tableStart));
   }
-  if (moneySelectedSubcat !== null) {
-    indexedData.splice(0, indexedData.length, ...indexedData.filter(r => (r.subcat || '') === moneySelectedSubcat));
-  }
   const sorted = [...indexedData].sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
   const slice = sorted.slice(0, moneyLogVisible);
 
+  const banner = moneySelectedBarRange
+    ? `<div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Showing: <b style="color:#e8e8e8">${fmtDay(moneySelectedBarRange.from)}${moneySelectedBarRange.from !== moneySelectedBarRange.to ? ' – ' + fmtDay(moneySelectedBarRange.to) : ''}</b> <a href="#" onclick="moneySelectedBarRange=null;moneyLogVisible=10;renderMoneyTable();return false" style="color:#c87070;margin-left:8px;">✕ clear</a></div>`
+    : '';
+
   if (!slice.length) {
-    document.getElementById('money-table').innerHTML = '<div class="empty">No money entries yet.</div>';
+    document.getElementById('money-table').innerHTML = banner + '<div class="empty">No money entries yet.</div>';
     document.getElementById('money-more-wrap').style.display = 'none';
     return;
   }
@@ -2361,7 +2361,7 @@ function renderMoneyTable() {
     </tr>`;
   }).join('');
 
-  document.getElementById('money-table').innerHTML = `
+  document.getElementById('money-table').innerHTML = banner + `
     <table>
       <thead><tr>
         <th class="dt-date">Date</th>
