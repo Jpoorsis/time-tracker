@@ -67,7 +67,9 @@
   /* ── Log row ── */
   .log-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
   .log-row input[type=date] { flex: 1; min-width: 110px; flex-shrink: 0; }
-  .log-row input[type=text] { width: 68px; flex-shrink: 0; }
+  #inp-time-m { width: 68px; flex-shrink: 0; }
+  #inp-measure { width: 88px; flex-shrink: 0; }
+  #inp-bool { width: 90px; flex-shrink: 0; }
   .log-row input, .log-row select { flex: 1; min-width: 60px; }
   .log-row select { flex-shrink: 0; }
   .log-row button { flex-shrink: 0; }
@@ -78,10 +80,11 @@
   @media (max-width: 760px) {
     #log-type-toggle { flex-direction: row; width: 100%; }
     #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
-    .log-row { flex-direction: column; align-items: stretch; gap: 10px; }
-    .log-row input, .log-row select { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; height: 46px; font-size: 1rem; padding: 0 12px; }
-    .log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
-    .log-row button.primary { min-width: 0 !important; width: 100%; padding: 14px; font-size: 1rem; }
+    #log-entry-row.log-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    #log-entry-row.log-row input,
+    #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 48px; font-size: 1rem; padding: 0 14px; border-radius: 6px; }
+    #log-entry-row.log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
+    #log-entry-row.log-row button.primary { min-width: 0 !important; width: 100%; padding: 14px; font-size: 1rem; border-radius: 6px; }
     .note-cell, .note-th { display: none; }
   }
 
@@ -229,11 +232,11 @@
       <option value="" disabled selected hidden>Subject</option>
     </select>
     <input type="date" id="inp-date">
-    <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" style="width:68px;" onkeydown="timeKey(event)">
+    <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" onkeydown="timeKey(event)">
     <select id="inp-subcat"></select>
     <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
-    <input type="number" id="inp-measure" placeholder="value" step="0.1" style="width:88px;" onkeydown="measureKey(event)">
-    <select id="inp-bool" style="display:none;width:90px;">
+    <input type="number" id="inp-measure" placeholder="value" step="0.1" onkeydown="measureKey(event)">
+    <select id="inp-bool" style="display:none;">
       <option value="1">✓ Done</option>
       <option value="0">✗ Not done</option>
     </select>
