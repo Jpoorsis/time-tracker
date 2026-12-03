@@ -92,6 +92,8 @@
     #inp-value-row #inp-hours { flex: 1 !important; width: auto !important; }
     #inp-value-row #inp-share-wrap { flex: 0 0 auto !important; width: auto !important; padding: 0 16px; }
     .note-cell, .note-th { display: none; }
+    td.dt-acts .del-btn, td.dt-acts .action-btn.cancel, td.dt-acts .action-btn.save { display: none !important; }
+    .pm-card .action-btn.del, .pm-card .action-btn.cancel, .pm-card .action-btn.save { display: none !important; }
     #money-gran-toggle { display: none !important; }
     #money-ctrl-divider { display: none; }
     #money-gran-row { display: flex; }
@@ -124,7 +126,7 @@
   .dt-proj  { width: 14%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dt-subcat{ width: 14%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dt-hours { width: 10%; white-space: nowrap; }
-  .dt-acts  { width: 10%; white-space: nowrap; }
+  .dt-acts  { width: 13%; white-space: nowrap; }
 
   .edit-input { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 6px; font-size: 0.82rem; outline: none; width: 62px; height: 22px; box-sizing: border-box; }
   .edit-input:focus { border-color: #888; }
@@ -184,7 +186,10 @@
   .measure-pill .pill-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 
   /* ── Project manager ── */
-  .pm-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .pm-edit-left { display: grid; grid-template-columns: 20px auto; grid-template-rows: auto auto; column-gap: 6px; row-gap: 4px; flex-shrink: 0; }
+  .pm-edit-swatch { grid-column: 1; grid-row: 1; align-self: center; }
+  .pm-edit-name   { grid-column: 2; grid-row: 1; }
+  .pm-type-sel    { grid-column: 2; grid-row: 2; width: 120px; margin-left: 0; }
   .pm-card { background: #2a2a2a; border: 1px solid #333; border-radius: 7px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pm-card-header { display: flex; align-items: flex-start; gap: 6px; min-width: 160px; flex-wrap: wrap; }
   .pm-name { font-size: 0.88rem; font-weight: 700; color: #e8e8e8; width: 140px; cursor: pointer; border-bottom: 1px dashed transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -230,9 +235,16 @@
     <input id="confirm-input" type="text" placeholder="Type DELETE to confirm" style="display:none;"/>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="secondary" id="confirm-cancel-btn">Cancel</button>
-      <button class="primary" id="confirm-ok-btn">Delete</button>
+      <button class="secondary" id="confirm-ok-btn">Delete</button>
     </div>
   </div>
+</div>
+
+<!-- Mobile edit action bar -->
+<div id="mobile-edit-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;background:#2a2a2a;border-top:1px solid #444;padding:10px 16px;gap:10px;flex-direction:row;">
+  <button class="action-btn del"    id="mobile-edit-del"    style="flex:1;height:44px;font-size:0.9rem;" onclick="mobileDeleteEdit()">🗑 Delete</button>
+  <button class="action-btn cancel" id="mobile-edit-cancel" style="flex:1;height:44px;font-size:0.9rem;" onclick="mobileCancelEdit()">✕ Cancel</button>
+  <button class="action-btn save"   id="mobile-edit-save"   style="flex:1;height:44px;font-size:0.9rem;" onclick="mobileSaveEdit()">✓ Save</button>
 </div>
 
 <!-- Log row -->
@@ -962,8 +974,8 @@ function updateLogFields() {
   // time — always shown, grayed out for Hours only
   const timeEl = document.getElementById('inp-time-m');
   timeEl.style.display = '';
-  timeEl.disabled = (type === 'Hours');
-  timeEl.style.opacity = (type === 'Hours') ? '0.35' : '';
+  timeEl.disabled = (type === 'Hours' || type === 'Money');
+  timeEl.style.opacity = (type === 'Hours' || type === 'Money') ? '0.35' : '';
 
   // value fields — Money uses same hours input as Hours
   document.getElementById('inp-hours').style.display   = (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
@@ -1093,8 +1105,28 @@ function startEdit(date, project, curH, curSub, curNote) {
      <button class="action-btn cancel" onclick="render()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveEdit('${date}','${project}')" title="Save">✓</button>`;
   row.onkeydown = e => editKey(e, date, project);
+  showMobileEditBar(() => saveEdit(date, project), () => render(), () => deleteSession(date, project));
 }
+
 function editKey(e,date,project) { if(e.key==='Enter') saveEdit(date,project); if(e.key==='Escape') render(); }
+
+let _mobileEditFn = null, _mobileCancelFn = null, _mobileDeleteFn = null;
+function showMobileEditBar(saveFn, cancelFn, deleteFn) {
+  if (!isMobile()) return;
+  _mobileEditFn = saveFn; _mobileCancelFn = cancelFn; _mobileDeleteFn = deleteFn;
+  const bar = document.getElementById('mobile-edit-bar');
+  bar.style.display = 'flex';
+  document.body.style.paddingBottom = '70px';
+}
+function hideMobileEditBar() {
+  _mobileEditFn = null; _mobileCancelFn = null; _mobileDeleteFn = null;
+  const bar = document.getElementById('mobile-edit-bar');
+  bar.style.display = 'none';
+  document.body.style.paddingBottom = '';
+}
+function mobileSaveEdit()   { if (_mobileEditFn)   { _mobileEditFn();   hideMobileEditBar(); } }
+function mobileCancelEdit() { if (_mobileCancelFn) { _mobileCancelFn(); hideMobileEditBar(); } }
+function mobileDeleteEdit() { if (_mobileDeleteFn) { _mobileDeleteFn(); hideMobileEditBar(); } }
 function measureEditKey(e,date,project,time) { if(e.key==='Enter') saveMeasureEdit(date,project,time); if(e.key==='Escape') renderMeasuresChart(); }
 function saveEdit(date, project) {
   const type = projectType(project);
@@ -1256,6 +1288,7 @@ function exportCSV() {
 
 // ── Render ──
 function render() {
+  hideMobileEditBar();
   const projects = ensureDefaultProject();
   const data     = load();
   migrate(data, projects);
@@ -1721,46 +1754,57 @@ function renderProjectManager() {
     return `
     <div class="pm-card">
       <div class="pm-card-header" style="flex:1;">
-        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0;${editing?'cursor:pointer;border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
-        ${editing
-          ? `<input class="pm-name-input" id="pm-name-${p.id}" value="${p.name}" style="width:120px;flex-shrink:0;" onkeydown="pmNameKey(event,'${p.id}')" onchange="renameProjectDirect('${p.id}',this.value)">`
-          : `<span class="pm-name">${p.name}</span>`}
-        ${editing
-          ? `<select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;" onchange="changeProjectType('${p.id}',this.value)">
-               <option value="Hours"${type==='Hours'?' selected':''}>Hours</option>
-               <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
-               <option value="Boolean"${type==='Boolean'?' selected':''}>Boolean</option>
-               <option value="Money"${type==='Money'?' selected':''}>Money</option>
-             </select>`
-          : `<span class="type-badge">${type}</span>`}
-        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
-          ${editing
-            ? p.subcats.map(s=>`
-                <span class="pm-tag">
-                  <span class="pm-tag-label" style="cursor:pointer;" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)">${s}</span>
-                  <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
-                </span>`).join('') +
-              `<input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:2px 6px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}if(event.key==='Escape')pmCancel('${p.id}');">`
-            : p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('') +
-              (!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':'')}
+        ${editing ? `
+        <div class="pm-edit-left">
+          <span class="swatch pm-edit-swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;cursor:pointer;border:1px solid #555;" title="Pick a color" onclick="pickColor('${p.id}',this)"></span>
+          <input class="pm-name-input pm-edit-name" id="pm-name-${p.id}" value="${p.name}" style="width:120px;" onkeydown="pmNameKey(event,'${p.id}')" onchange="renameProjectDirect('${p.id}',this.value)">
+          <select class="edit-sel pm-type-sel" onchange="changeProjectType('${p.id}',this.value)">
+            <option value="Hours"${type==='Hours'?' selected':''}>Hours</option>
+            <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
+            <option value="Boolean"${type==='Boolean'?' selected':''}>Boolean</option>
+            <option value="Money"${type==='Money'?' selected':''}>Money</option>
+          </select>
         </div>
-        ${editing
-          ? `<div style="display:flex;flex-shrink:0;align-self:flex-start;margin-left:4px;">
-               <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
-               <button class="action-btn cancel" onclick="pmCancel('${p.id}')" title="Cancel">✕</button>
-               <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓</button>
-             </div>`
-          : `<button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';pmEditingOrigName=getProjects().find(p=>p.id==='${p.id}')?.name||null;renderProjectManager()" title="Edit">✏️</button>`}
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
+          ${p.subcats.map(s=>`
+              <span class="pm-tag">
+                <span class="pm-tag-label" style="cursor:pointer;" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)">${s}</span>
+                <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
+              </span>`).join('') +
+          `<input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:2px 6px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}if(event.key==='Escape')pmCancel('${p.id}');">`}
+        </div>
+        <div style="display:flex;flex-shrink:0;align-self:flex-start;margin-left:4px;">
+          <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">🗑</button>
+          <button class="action-btn cancel" onclick="pmCancel('${p.id}')" title="Cancel">✕</button>
+          <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓</button>
+        </div>
+        ` : `
+        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0;"></span>
+        <span class="pm-name">${p.name}</span>
+        <span class="type-badge">${type}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
+          ${p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('') +
+            (!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':'')}
+        </div>
+        <button class="action-btn edit-btn" onclick="pmStartEdit('${p.id}')" title="Edit">✏️</button>
+        `}
       </div>
     </div>`;
   }).join('');
 }
 
+function pmStartEdit(id) {
+  pmEditingId = id;
+  pmEditingOrigName = getProjects().find(p => p.id === id)?.name || null;
+  renderProjectManager();
+  showMobileEditBar(() => pmSaveDone(id, null), () => pmCancel(id), () => deleteProject(id));
+}
+
 function pmSaveDone(id, btn) {
   pmEditingId = null;
   pmEditingOrigName = null;
-  btn.textContent = '✓ saved';
-  btn.style.color = '#90c890';
+  hideMobileEditBar();
+  if (btn) { btn.textContent = '✓ saved'; btn.style.color = '#90c890'; }
   setTimeout(() => renderProjectManager(), 500);
 }
 
@@ -1777,6 +1821,7 @@ function pmCancel(id) {
   }
   pmEditingId = null;
   pmEditingOrigName = null;
+  hideMobileEditBar();
   renderProjectManager();
 }
 
@@ -1835,6 +1880,7 @@ function startMeasureEdit(date, project, time, curH, curNote) {
      <button class="action-btn cancel" onclick="renderMeasuresChart()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}','${safeTime}')" title="Save">✓</button>`;
   row.onkeydown = e => measureEditKey(e, date, project, safeTime);
+  showMobileEditBar(() => saveMeasureEdit(date, project, safeTime), () => renderMeasuresChart(), () => deleteMeasureSession(date, project, safeTime));
   document.getElementById(`meh-${k}`).focus();
 }
 
@@ -1879,6 +1925,7 @@ function setMeasureRange(n, btn) {
 }
 
 function renderMeasuresChart() {
+  hideMobileEditBar();
   const projects = getProjects();
   const measProjects = projects.filter(p => (p.type || 'Hours') === 'Measure');
   const section = document.getElementById('measures-section');
@@ -2422,6 +2469,7 @@ function showMoreMoney() {
 }
 
 function renderMoneyTable() {
+  hideMobileEditBar();
   moneyLogVisible = moneyLogVisible || 10;
   const projects = getProjects();
   const moneyProjects = projects.filter(p => p.type === 'Money');
@@ -2531,6 +2579,7 @@ function startMoneyEdit(idx, date, project, time, curH, curSub, curNote, curShar
      <button class="action-btn cancel" onclick="renderMoneyTable()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveMoneyEdit(${k})" title="Save">✓</button>`;
   row.onkeydown = e => moneyEditKey(e, k);
+  showMobileEditBar(() => saveMoneyEdit(k), () => renderMoneyTable(), () => deleteMoneySession(k));
 }
 
 function moneyEditKey(e, idx) {
@@ -2571,6 +2620,8 @@ document.addEventListener('DOMContentLoaded', () => {
     measureChartRange = 'week';
     document.querySelectorAll('.range-btn.active').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.range-btn[onclick*="\'week\'"]').forEach(b => b.classList.add('active'));
+    document.querySelectorAll('#money-range-btns .range-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('#money-range-btns .range-btn[onclick*="60"]').classList.add('active');
   }
   document.getElementById('inp-date').value=today();
   logVisible = 10;
