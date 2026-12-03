@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo/Time_tracker_logo.jpg">
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #2b2b2b; color: #d4d4d4; min-height: 100vh; padding: 16px; font-size: 14px; }
+
+  /* ── Row 1 ── */
+  .row1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 1.15rem; font-weight: 700; color: #f0f0f0; white-space: nowrap; margin-right: 4px; }
+  .row1-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .vdiv { width: 1px; height: 20px; background: #3a3a3a; margin: 0 4px; }
+  .setting-label { font-size: 0.75rem; color: #aaa; white-space: nowrap; }
+
+  input[type=date], input[type=number], input[type=text] {
+    background: #2e2e2e; border: 1px solid #3d3d3d; border-radius: 5px;
+    color: #d4d4d4; padding: 5px 8px; font-size: 0.82rem; outline: none; font-family: inherit;
+  }
+  input[type=date]   { width: 138px; }
+  input[type=number] { width: 48px; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  @keyframes flash-success { 0%,100% { background:#404040; color:#fff; } 40% { background:#2d6a2d; color:#90e890; } }
+  .flash-ok { animation: flash-success 1.4s ease; }
+  input[type=text]   { width: 68px; }
+  input:focus { border-color: #777; }
+  input::placeholder { color: #888; }
+  select:disabled { cursor: default; }
+
+  select {
+    background: #2e2e2e; border: 1px solid #3d3d3d; border-radius: 5px;
+    color: #d4d4d4; padding: 5px 8px; font-size: 0.82rem; outline: none; font-family: inherit; cursor: pointer;
+  }
+  select:focus { border-color: #777; }
+
+  button {
+    background: #2e2e2e; color: #bbb; border: 1px solid #3d3d3d; border-radius: 5px;
+    padding: 5px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: background .12s; white-space: nowrap;
+  }
+  button:hover { background: #3a3a3a; }
+  button.primary { background: #404040; color: #fff; border-color: #525252; }
+  button.primary:hover { background: #4e4e4e; }
+  button.secondary { background: #222; color: #777; border-color: #2a2a2a; font-size: 0.75rem; padding: 4px 10px; }
+  button.secondary:hover { background: #2a2a2a; color: #aaa; }
+  button.danger { background: #2d1f1f; color: #c87070; border-color: #3d2a2a; font-size: 0.75rem; padding: 4px 10px; }
+  button.danger:hover { background: #3a2525; }
+
+  /* ── KPI row ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; margin-bottom: 12px; }
+  @media(max-width:760px){ .kpi-row { grid-template-columns: repeat(3,1fr); } }
+  .kpi { background: #252525; border: 1px solid #2e2e2e; border-radius: 8px; padding: 12px 14px; }
+  .kpi-label { font-size: 0.78rem; color: #fff; font-weight: 700; letter-spacing: .01em; margin-bottom: 6px; }
+  .kpi-main  { display: flex; align-items: baseline; gap: 5px; }
+  .kpi-value { font-size: 1.4rem; font-weight: 700; color: #e8a428; line-height: 1; }
+  .kpi-unit  { font-size: 0.78rem; color: #aaa; white-space: nowrap; }
+
+  /* Project breakdown bar in KPI */
+  .proj-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; margin-top: 8px; gap: 1px; }
+  .proj-bar-seg { height: 100%; border-radius: 999px; min-width: 3px; }
+
+  /* ── Log row ── */
+  .log-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .log-row input[type=date] { flex: 1; min-width: 110px; flex-shrink: 0; }
+  #inp-time-m { width: 68px; flex-shrink: 0; }
+  #inp-measure { width: 88px; flex-shrink: 0; }
+  #inp-bool { width: 90px; flex-shrink: 0; }
+  .log-row input, .log-row select { flex: 1; min-width: 60px; }
+  .log-row select { flex-shrink: 0; }
+  .log-row button { flex-shrink: 0; }
+  #log-project { flex: 1; min-width: 70px; }
+  #inp-subcat  { flex: 1; min-width: 60px; }
+  #inp-hours   { flex: 1; min-width: 44px; }
+
+  @media (max-width: 760px) {
+    #log-type-toggle { flex-direction: row; width: 100%; }
+    #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
+    #log-entry-row.log-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    #log-entry-row.log-row input,
+    #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 48px; font-size: 1rem; padding: 0 14px; border-radius: 6px; }
+    #log-entry-row.log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
+    #log-entry-row.log-row button.primary { min-width: 0 !important; width: 100%; padding: 14px; font-size: 1rem; border-radius: 6px; }
+    .note-cell, .note-th { display: none; }
+  }
+
+  /* ── Sections ── */
+  .section { background: #252525; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .section-title { font-size: 0.82rem; font-weight: 700; color: #bbb; }
+  .collapse-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.82rem; padding: 2px 6px; }
+  .collapse-btn:hover { color: #aaa; background: none; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: fixed; }
+  th { text-align: left; padding: 5px 10px; color: #e8e8e8; font-weight: 600; font-size: 0.82rem; border-bottom: 1px solid #2e2e2e; }
+  td { padding: 4px 10px; border-bottom: 1px solid #222; vertical-align: middle; color: #e8e8e8; font-size: 0.82rem; height: 32px; max-height: 32px; overflow: hidden; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #2a2a2a; }
+
+  /* Weekly table col widths */
+  .wt-date  { width: 28%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wt-hours { width: 10%; white-space: nowrap; }
+  .wt-proj  { width: 20%; }
+  .wt-prog  { width: 25%; }
+  .wt-vs    { width: 17%; white-space: nowrap; }
+
+  /* Daily table col widths */
+  .dt-date  { width: 18%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dt-proj  { width: 14%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dt-subcat{ width: 14%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dt-hours { width: 10%; white-space: nowrap; }
+  .dt-acts  { width: 10%; white-space: nowrap; }
+
+  .edit-input { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 6px; font-size: 0.82rem; outline: none; width: 62px; height: 22px; box-sizing: border-box; }
+  .edit-input:focus { border-color: #888; }
+  .edit-note  { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 6px; font-size: 0.78rem; outline: none; width: 100%; height: 22px; box-sizing: border-box; font-family: inherit; }
+  .edit-sel   { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 4px; font-size: 0.78rem; outline: none; max-width: 90px; height: 22px; box-sizing: border-box; }
+  .action-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.85rem; padding: 6px 8px; border-radius: 3px; min-height: 32px; }
+  .action-btn:hover { color: #aaa; background: #2e2e2e; }
+  .action-btn.del { color: #c87070; }
+  .action-btn.del:hover { color: #e88080; background: #2d1f1f; }
+  .action-btn.save { color: #70a870; }
+  .action-btn.save:hover { color: #90c890; background: #1f2d1f; }
+  .action-btn.cancel { color: #c8a070; }
+  .action-btn.cancel:hover { color: #e8c090; background: #2d2318; }
+
+  /* Color swatch */
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; flex-shrink: 0; }
+
+  /* Progress bar */
+  .bar-wrap { background: #333; border-radius: 999px; height: 6px; overflow: visible; position: relative; }
+  .bar-fill { height: 6px; border-radius: 999px; transition: width .4s; position: absolute; top: 0; left: 0; }
+  .bar-target { position: absolute; top: -3px; width: 2px; height: 12px; background: #666; border-radius: 1px; }
+
+  canvas { display: block; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .slider-row input[type=range] {
+    flex: 1; accent-color: #e8a428; height: 3px; cursor: pointer;
+    background: #333; border-radius: 99px; outline: none; border: none; padding: 0;
+  }
+  .slider-label { font-size: 0.75rem; color: #aaa; white-space: nowrap; min-width: 56px; text-align: right; }
+  #chart-tooltip {
+    position: fixed; background: #222; border: 1px solid #3d3d3d; border-radius: 6px;
+    padding: 7px 11px; font-size: 0.78rem; color: #d4d4d4; pointer-events: none;
+    display: none; z-index: 100; white-space: nowrap; line-height: 1.6;
+  }
+  .empty { color: #aaa; font-size: 0.82rem; text-align: center; padding: 14px; }
+  .green { color: #7dc87d; } .red { color: #c87070; }
+  .range-btn { background:#1e1e1e; border:1px solid #333; border-radius:4px; color:#777; padding:4px 6px; font-size:0.75rem; cursor:pointer; }
+  .range-btn:hover { background:#2a2a2a; color:#bbb; }
+  .range-btn.active { background:#1e1e1e; color:#e8a428; border-color:#e8a428; font-weight:700; }
+
+  /* ── Measure sidebar ── */
+  .measure-sidebar { display: flex; flex-direction: column; gap: 5px; min-width: 110px; flex-shrink: 0; align-self: flex-start; }
+  .measure-chart-wrap { display: flex; gap: 12px; align-items: flex-start; }
+  @media (max-width: 760px) {
+    .measure-chart-wrap { flex-direction: column; }
+    .measure-sidebar { flex-direction: row; flex-wrap: wrap; min-width: 0; width: 100%; }
+    #measures-chart { width: 100% !important; min-width: 0 !important; }
+  }
+  .measure-pill {
+    background: #2a2a2a; border: 1px solid #333; border-radius: 6px;
+    padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    color: #aaa; display: flex; align-items: center; gap: 7px;
+    transition: background .1s, border-color .1s; white-space: nowrap;
+  }
+  .measure-pill:hover { background: #333; color: #e8e8e8; }
+  .measure-pill.active { background: #333; border-color: #555; color: #e8e8e8; }
+  .measure-pill .pill-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Project manager ── */
+  .pm-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .pm-card { background: #2a2a2a; border: 1px solid #333; border-radius: 7px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pm-card-header { display: flex; align-items: center; gap: 6px; min-width: 160px; }
+  .pm-name { font-size: 0.88rem; font-weight: 700; color: #e8e8e8; width: 140px; cursor: pointer; border-bottom: 1px dashed transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pm-name:hover { border-bottom-color: #555; }
+  .pm-name-input { background: #1a1a1a; border: 1px solid #555; border-radius: 4px; color: #e8e8e8; padding: 2px 6px; font-size: 0.88rem; font-weight: 700; outline: none; width: 100%; }
+  .pm-subcats { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; min-height: 24px; }
+  .pm-tag { display: inline-flex; align-items: center; gap: 3px; background: #333; border-radius: 4px; padding: 2px 7px; font-size: 0.75rem; color: #ccc; }
+  .pm-tag-x { background: none; border: none; color: #666; cursor: pointer; font-size: 0.72rem; padding: 0 2px; line-height: 1; }
+  .pm-tag-x:hover { color: #c87070; }
+  .pm-add-subcat { display: flex; gap: 5px; }
+  .pm-add-subcat input { flex: 1; font-size: 0.75rem; padding: 3px 7px; }
+  .pm-add-subcat button { font-size: 0.75rem; padding: 3px 8px; }
+  .pm-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .pm-new input { width: 150px; }
+  .pm-new .pm-card-header { flex:1; gap:8px; }
+  .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 6px; border-radius:3px; color:#aaa; background:#333; letter-spacing:.03em; }
+</style>
+</head>
+<body>
+
+<!-- localStorage warning -->
+<div id="ls-warn" style="display:none;background:#3a2000;border:1px solid #7a4a00;border-radius:6px;padding:9px 14px;margin-bottom:10px;font-size:0.82rem;color:#e8c070;">
+  <b>Note:</b> Edge is blocking local storage for this file. Use <b>Save data</b> / <b>Load data</b> to keep your sessions.
+</div>
+
+
+<!-- SETTINGS POPUP -->
+<div id="settings-panel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:20px;width:320px;display:flex;flex-direction:column;gap:10px;">
+    <input type="password" id="inp-token" placeholder="GitHub token (ghp_...)" style="width:100%;font-size:0.85rem;padding:6px 9px;">
+    <input type="text" id="inp-gist-id" placeholder="Gist ID" style="width:100%;font-size:0.85rem;padding:6px 9px;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="secondary" onclick="toggleSettings()">Cancel</button>
+      <button class="primary" onclick="saveGistSettings()">Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom confirm modal -->
+<div id="confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:none;align-items:center;justify-content:center;">
+  <div style="background:#2a2a2a;border:1px solid #444;border-radius:10px;padding:24px 28px;min-width:300px;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:14px;">
+    <div id="confirm-msg" style="font-size:0.9rem;color:#e8e8e8;line-height:1.5;white-space:pre-wrap;"></div>
+    <input id="confirm-input" type="text" placeholder="Type DELETE to confirm" style="display:none;"/>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="secondary" id="confirm-cancel-btn">Cancel</button>
+      <button class="primary" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log row -->
+<div style="margin-bottom:10px;background:#383838;border:1px solid #484848;border-radius:8px;padding:10px 12px;">
+  <div id="log-entry-row" class="log-row" style="margin-bottom:0;">
+    <select id="log-project" onchange="updateLogFields()">
+      <option value="" disabled selected hidden>Subject</option>
+    </select>
+    <select id="inp-subcat"></select>
+    <input type="date" id="inp-date">
+    <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" onkeydown="timeKey(event)">
+    <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
+    <input type="number" id="inp-measure" placeholder="value" step="0.1" onkeydown="measureKey(event)">
+    <select id="inp-bool" style="display:none;">
+      <option value="1">✓ Done</option>
+      <option value="0">✗ Not done</option>
+    </select>
+    <input type="text" id="inp-note" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logEntry()">
+    <button class="primary" onclick="logEntry()" style="min-width:120px;">Add</button>
+  </div>
+</div>
+
+<!-- Hours container -->
+<!-- Hours container -->
+<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+  <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
+  <div style="display:flex;flex-direction:column;gap:10px;">
+    <div class="section" style="width:100%;padding:14px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
+        <div id="proj-range-btns" style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
+          <button class="range-btn" onclick="setProjRange('week',this)">Week</button>
+          <button class="range-btn" onclick="setProjRange(30,this)">1m</button>
+          <button class="range-btn active" onclick="setProjRange(60,this)">2m</button>
+          <button class="range-btn" onclick="setProjRange(90,this)">3m</button>
+          <button class="range-btn" onclick="setProjRange(365,this)">1y</button>
+          <button class="range-btn" onclick="setProjRange(0,this)">All</button>
+        </div>
+      </div>
+      <div id="proj-chart" style="width:100%;height:220px;"></div>
+    </div>
+    <div class="section" style="width:100%;padding:14px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Hours</span>
+        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
+        <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
+          <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;">Daily</span>
+          <span id="gran-weekly" style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Weekly</span>
+        </div>
+        <div style="width:1px;height:14px;background:#3a3a3a;"></div>
+        <button class="range-btn"        onclick="setRange('week',this)">Week</button>
+        <button class="range-btn"        onclick="setRange(30,this)">1m</button>
+        <button class="range-btn active" onclick="setRange(60,this)">2m</button>
+        <button class="range-btn"        onclick="setRange(90,this)">3m</button>
+        <button class="range-btn"        onclick="setRange(365,this)">1y</button>
+        <button class="range-btn"        onclick="setRange(0,this)">All</button>
+        </div>
+      </div>
+      <div id="hours-chart" style="width:100%;height:380px;"></div>
+    </div>
+  </div>
+  <!-- All sessions -->
+  <div class="section">
+    <div id="log-table" style="overflow-x:auto;"></div>
+    <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
+    </div>
+  </div>
+</div>
+
+<!-- Measures container -->
+<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+  <!-- Measures chart -->
+  <div class="section" id="measures-section" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+      <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
+      <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
+        <button class="range-btn" onclick="setMeasureRange('week',this)">Week</button>
+        <button class="range-btn" onclick="setMeasureRange(30,this)">1m</button>
+        <button class="range-btn active" onclick="setMeasureRange(60,this)">2m</button>
+        <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
+        <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
+        <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
+      </div>
+    </div>
+    <div class="measure-chart-wrap">
+      <div class="measure-sidebar" id="measure-sidebar"></div>
+      <div id="measures-chart" style="flex:1;min-width:0;height:380px;"></div>
+    </div>
+  </div>
+  <!-- Measures table -->
+  <div class="section" id="measures-table-section" style="display:none;">
+    <div id="measures-table" style="overflow-x:auto;"></div>
+    <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
+    </div>
+  </div>
+</div>
+
+<!-- Money container -->
+<div id="money-container" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+  <div class="section" id="money-table-section">
+    <div id="money-table" style="overflow-x:auto;"></div>
+    <div id="money-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreMoney()">Show 10 more</button>
+    </div>
+  </div>
+</div>
+
+<!-- Project manager -->
+<div class="section" id="pm-section" style="background:#383838;border-color:#484848;margin-bottom:14px;">
+  <div class="section-header">
+    <span class="section-title">Subjects</span>
+    <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▼ show</button>
+  </div>
+  <div id="pm-body" style="display:none;">
+    <div class="pm-grid" id="pm-grid"></div>
+    <div class="pm-card pm-new" style="margin-top:4px;">
+      <div class="pm-card-header" style="flex:1;min-width:0;">
+        <span id="pm-new-color-swatch" onclick="pickNewColor(this)" title="Pick a color" style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#555;cursor:pointer;flex-shrink:0;border:1px solid #555;"></span>
+        <input type="hidden" id="pm-new-color" value="">
+        <input type="text" id="pm-new-name" placeholder="Subject name" style="width:140px;flex-shrink:0;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
+        <select id="pm-new-type" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;">
+          <option value="Hours">Hours</option>
+          <option value="Measure">Measure</option>
+          <option value="Boolean">Boolean</option>
+          <option value="Money">Money</option>
+        </select>
+        <input type="text" id="pm-new-subcat" placeholder="Sub-category" style="flex:1;min-width:80px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
+        <button id="pm-add-btn" onclick="addProjectFromInput()" disabled style="opacity:0.4;cursor:not-allowed;flex-shrink:0;">+ Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden: settings (exam date + target) kept for data compatibility -->
+<input type="date" id="inp-exam" style="display:none" onchange="saveExam()">
+<input type="number" id="inp-target" style="display:none" min="1" max="80" step="1" onchange="saveTarget()">
+<select id="sel-project" style="display:none" onchange="setActiveProject(this.value)"></select>
+
+<!-- Data section -->
+<div class="section" style="background:#383838;border-color:#484848;margin-bottom:0;">
+  <div class="section-header">
+    <span class="section-title">Data</span>
+    <button class="collapse-btn" id="data-toggle" onclick="toggleData()">▼ show</button>
+  </div>
+  <div id="data-body" style="display:none;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;">
+      <span id="gist-status" style="font-size:0.75rem;color:#888;margin-right:auto;"></span>
+      <button class="secondary" onclick="saveData()">Save data</button>
+      <button class="secondary" onclick="loadData()">Load data</button>
+      <button class="secondary" onclick="exportCSV()">Export CSV</button>
+      <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="load-input" accept=".json" style="display:none" onchange="handleLoad(event)">
+
+<script>
+const DAYS  =['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// roundRect polyfill for older Edge
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    r = Math.min(r, w/2, h/2);
+    this.beginPath();
+    this.moveTo(x+r, y);
+    this.lineTo(x+w-r, y); this.quadraticCurveTo(x+w, y, x+w, y+r);
+    this.lineTo(x+w, y+h-r); this.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    this.lineTo(x+r, y+h); this.quadraticCurveTo(x, y+h, x, y+h-r);
+    this.lineTo(x, y+r); this.quadraticCurveTo(x, y, x+r, y);
+    this.closePath();
+    return this;
+  };
+}
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PALETTE=['#e85c5c','#c84040','#e84080','#e85ca0','#d040b0','#b06ae8','#8040e8','#4060e8','#5c78e8','#5aaee8','#30b8d0','#40d4d4','#40c870','#4fc87a','#90c840','#c8e840','#e8d040','#e8a428','#e86830','#e8784a','#a05030','#60a890','#888888','#aaaaaa'];
+
+// ── Storage (localStorage with in-memory fallback) ──
+let _mem = { study_sessions:'[]', study_projects:'[]', study_target:'20', study_exam:'' };
+let _hasLS = false;
+try { localStorage.setItem('_ls_test','1'); localStorage.removeItem('_ls_test'); _hasLS=true; } catch(e) {}
+function lsGet(k)    { return _hasLS ? (localStorage.getItem(k) ?? _mem[k] ?? null) : (_mem[k] ?? null); }
+function lsSet(k, v) { _mem[k]=v; if (_hasLS) localStorage.setItem(k, v); }
+
+const load         = () => JSON.parse(lsGet('study_sessions') || '[]');
+const save         = d  => lsSet('study_sessions', JSON.stringify(d));
+const getProjects  = () => JSON.parse(lsGet('study_projects') || '[]');
+const saveProjects = p  => lsSet('study_projects', JSON.stringify(p));
+const getTarget    = () => parseInt(lsGet('study_target') || '20', 10);
+const getExam      = () => lsGet('study_exam') || '';
+
+// ── Active project state — Set of selected ids, empty = all ──
+let selectedProjects = new Set();  // empty means "all"
+
+function isAll() { return selectedProjects.size === 0; }
+
+function filteredSessions() {
+  const data = load();
+  if (isAll()) return data;
+  return data.filter(r => selectedProjects.has(r.project));
+}
+
+function projectColor(pid) {
+  const p = getProjects().find(p => p.id === pid);
+  return p ? p.color : '#888';
+}
+function projectName(pid) {
+  const p = getProjects().find(p => p.id === pid);
+  return p ? p.name : pid;
+}
+function projectType(pid) {
+  const p = getProjects().find(p => p.id === pid);
+  return p ? (p.type || 'Hours') : 'Hours';
+}
+
+// ── Utilities ──
+function toHMM(dec) {
+  if (!dec||dec<=0) return '0:00';
+  const h=Math.floor(dec), m=Math.round((dec-h)*60);
+  return `${h}:${String(m).padStart(2,'0')}`;
+}
+function fmtValue(val, pid) {
+  const type = projectType(pid);
+  if (type === 'Boolean') return val ? '<span class="green">✓</span>' : '<span class="red">✗</span>';
+  if (type === 'Measure') return String(val);
+  if (type === 'Money') return '$' + Math.round(val);
+  return toHMM(val);
+}
+function flashAddBtn() {
+  const btn = document.querySelector('#log-entry-row button.primary');
+  if (!btn) return;
+  btn.classList.remove('flash-ok');
+  void btn.offsetWidth;
+  btn.classList.add('flash-ok');
+  setTimeout(() => btn.classList.remove('flash-ok'), 1400);
+}
+
+function hoursKey(e) {
+  if (e.key === 'Enter') { logEntry(); return; }
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const inp = document.getElementById('inp-hours');
+    const type = projectType(document.getElementById('log-project').value);
+    if (type === 'Money') {
+      const cur = parseInt(inp.value, 10);
+      inp.value = Math.max(0, (isNaN(cur) ? 0 : cur) + (e.key === 'ArrowUp' ? 10 : -10));
+    } else {
+      const cur = parseHMM(inp.value);
+      const base = isNaN(cur) || cur < 0 ? 0 : cur;
+      inp.value = toHMM(Math.max(0, base + (e.key === 'ArrowUp' ? 0.5 : -0.5)));
+    }
+  }
+}
+function parseHMM(s) {
+  if (!s) return NaN;
+  s=s.trim().replace(',','.');
+  if (s.includes(':')) {
+    const [h,m]=s.split(':').map(Number);
+    if (isNaN(h)||isNaN(m)||m>=60) return NaN;
+    return h+m/60;
+  }
+  return isNaN(+s)?NaN:+s;
+}
+const today=()=>new Date().toISOString().slice(0,10);
+function addDays(ds,n) {
+  const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()+n);
+  return d.toISOString().slice(0,10);
+}
+function weekStart(ds) {
+  const d=new Date(ds+'T00:00:00');
+  const diff=d.getDay()===0?-6:1-d.getDay();
+  d.setDate(d.getDate()+diff); return d.toISOString().slice(0,10);
+}
+// returns the start date string for a range value (number of days back, 0=all, 'week'=Mon of current week)
+function rangeStartDate(r, fallback) {
+  if (r === 'week') return weekStart(today());
+  if (r === 0) return null;
+  return addDays(today(), -(r || fallback || 60));
+}
+function daysBetween(a,b) {
+  return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
+}
+function fmtDay(ds) { return ds; }
+function fmtWeekRange(ws) { return `${ws} – ${addDays(ws,6)}`; }
+function slugify(s) { return s.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,''); }
+
+function calcStreak(data) {
+  const set=new Set(data.filter(r=>r.hours>0).map(r=>r.date));
+  let streak=0, d=today();
+  if (!set.has(d)) d=addDays(d,-1);
+  while (set.has(d)) { streak++; d=addDays(d,-1); }
+  return streak;
+}
+
+// ── Project management ──
+function ensureDefaultProject() {
+  let projects = getProjects();
+  if (!projects.length) {
+    projects = [{ id:'celpip', name:'CELPIP', color: PALETTE[0], subcats:[] }];
+    saveProjects(projects);
+  }
+  return projects;
+}
+
+function migrate(data, projects) {
+  // assign existing sessions to first project if no project field
+  const defaultId = projects[0]?.id || 'celpip';
+  let changed = false;
+  data.forEach(r => { if (!r.project) { r.project = defaultId; changed = true; } });
+  if (changed) save(data);
+  // ensure all projects have a type
+  let projChanged = false;
+  projects.forEach(p => { if (!p.type) { p.type = 'Hours'; projChanged = true; } });
+  if (projChanged) saveProjects(projects);
+}
+
+function newProjectObj(name, projects) {
+  const color = PALETTE[projects.length % PALETTE.length];
+  let id = slugify(name) || 'project';
+  // ensure unique id
+  let n=1, base=id;
+  while (projects.find(p=>p.id===id)) { id=base+'-'+(n++); }
+  return { id, name, color, type: 'Hours', subcats:[] };
+}
+
+function promptNewProject() {
+  const name = prompt('Project name:');
+  if (!name || !name.trim()) return;
+  addProject(name.trim());
+}
+
+function addProject(name) {
+  const projects = getProjects();
+  if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Subject already exists.'); return; }
+  projects.push(newProjectObj(name, projects));
+  saveProjects(projects);
+  render();
+}
+
+function updateAddBtn() {
+  const btn = document.getElementById('pm-add-btn');
+  const name = document.getElementById('pm-new-name').value.trim().length > 0;
+  const color = document.getElementById('pm-new-color').value.length > 0;
+  const ready = name && color;
+  btn.disabled = !ready;
+  btn.style.opacity = ready ? '1' : '0.4';
+  btn.style.cursor = ready ? '' : 'not-allowed';
+}
+
+function pickNewColor(swatchEl) {
+  document.querySelectorAll('.color-popover').forEach(el => el.remove());
+  const pop = document.createElement('div');
+  pop.className = 'color-popover';
+  pop.style.cssText = 'position:absolute;z-index:999;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;width:180px;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+  const cur = document.getElementById('pm-new-color').value;
+  PALETTE.forEach(c => {
+    const dot = document.createElement('div');
+    dot.style.cssText = `width:22px;height:22px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===cur?'#fff':'transparent'};box-sizing:border-box;`;
+    dot.addEventListener('mouseenter', () => dot.style.transform = 'scale(1.2)');
+    dot.addEventListener('mouseleave', () => dot.style.transform = '');
+    dot.addEventListener('click', () => {
+      document.getElementById('pm-new-color').value = c;
+      swatchEl.style.background = c;
+      updateAddBtn();
+      pop.remove();
+    });
+    pop.appendChild(dot);
+  });
+  const rect = swatchEl.getBoundingClientRect();
+  pop.style.top = (rect.bottom + window.scrollY + 4) + 'px';
+  pop.style.left = (rect.left + window.scrollX) + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => {
+    document.addEventListener('click', function outside(e) {
+      if (!pop.contains(e.target) && e.target !== swatchEl) { pop.remove(); document.removeEventListener('click', outside); }
+    });
+  }, 0);
+}
+
+function addProjectFromInput() {
+  const name = document.getElementById('pm-new-name').value.trim();
+  const color = document.getElementById('pm-new-color').value;
+  const type = document.getElementById('pm-new-type').value;
+  const subcat = document.getElementById('pm-new-subcat').value.trim();
+  if (!name) { alert('Enter a subject name.'); return; }
+  const projects = getProjects();
+  if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Subject already exists.'); return; }
+  const obj = newProjectObj(name, projects);
+  if (color) obj.color = color;
+  obj.type = type;
+  obj.subcats = subcat ? [subcat] : [];
+  projects.push(obj);
+  saveProjects(projects);
+  document.getElementById('pm-new-name').value = '';
+  document.getElementById('pm-new-subcat').value = '';
+  document.getElementById('pm-new-color').value = '';
+  document.getElementById('pm-new-color-swatch').style.background = '#555';
+  document.getElementById('pm-new-type').value = 'Hours';
+  updateAddBtn();
+  render();
+}
+
+function showModal(msg, requireTyping) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('confirm-overlay');
+    const msgEl   = document.getElementById('confirm-msg');
+    const inp     = document.getElementById('confirm-input');
+    const okBtn   = document.getElementById('confirm-ok-btn');
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+    msgEl.textContent = msg;
+    inp.style.display = requireTyping ? '' : 'none';
+    inp.value = '';
+    overlay.style.display = 'flex';
+    if (requireTyping) setTimeout(() => inp.focus(), 50);
+    else setTimeout(() => okBtn.focus(), 50);
+    function cleanup(result) {
+      overlay.style.display = 'none';
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      document.removeEventListener('keydown', onKey);
+      resolve(result);
+    }
+    function onOk() {
+      if (requireTyping && inp.value.trim() !== 'DELETE') { inp.style.borderColor='#c87070'; inp.focus(); return; }
+      cleanup(true);
+    }
+    function onCancel() { cleanup(false); }
+    function onKey(e) {
+      if (e.key === 'Escape') { cleanup(false); return; }
+      if (e.key === 'Enter') { onOk(); return; }
+    }
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    document.addEventListener('keydown', onKey);
+  });
+}
+function confirmDelete(msg) { return showModal(msg, true); }
+function confirmDeleteRow(msg) { return showModal(msg, false); }
+
+function deleteProject(id) {
+  const data = load();
+  const count = data.filter(r=>r.project===id).length;
+  const p = getProjects().find(p=>p.id===id);
+  confirmDelete(`Delete project "${p?.name}"?${count?' This will also delete '+count+' session(s).':''}`).then(ok => {
+    if (!ok) return;
+    save(data.filter(r=>r.project!==id));
+    saveProjects(getProjects().filter(p=>p.id!==id));
+    selectedProjects.delete(id);
+    render();
+  });
+}
+
+function pickColor(id, swatchEl) {
+  document.querySelectorAll('.color-popover').forEach(el => el.remove());
+  const projects = getProjects();
+  const p = projects.find(p=>p.id===id);
+  if (!p) return;
+  const pop = document.createElement('div');
+  pop.className = 'color-popover';
+  pop.style.cssText = 'position:absolute;z-index:999;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;width:180px;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+  PALETTE.forEach(c => {
+    const dot = document.createElement('div');
+    dot.style.cssText = `width:22px;height:22px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===p.color?'#fff':'transparent'};box-sizing:border-box;`;
+    dot.title = c;
+    dot.addEventListener('mouseenter', () => dot.style.transform = 'scale(1.2)');
+    dot.addEventListener('mouseleave', () => dot.style.transform = '');
+    dot.addEventListener('click', () => {
+      p.color = c;
+      saveProjects(projects);
+      pop.remove();
+      render();
+    });
+    pop.appendChild(dot);
+  });
+  const rect = swatchEl.getBoundingClientRect();
+  pop.style.top = (rect.bottom + window.scrollY + 4) + 'px';
+  pop.style.left = (rect.left + window.scrollX) + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => {
+    document.addEventListener('click', function outside(e) {
+      if (!pop.contains(e.target) && e.target !== swatchEl) { pop.remove(); document.removeEventListener('click', outside); }
+    });
+  }, 0);
+}
+
+function renameProject(id, newName) {
+  if (!newName.trim()) return;
+  const projects = getProjects();
+  const p = projects.find(p=>p.id===id);
+  if (!p) return;
+  p.name = newName.trim();
+  saveProjects(projects);
+  render();
+}
+function renameProjectDirect(id, newName) { renameProject(id, newName); }
+
+function addSubcat(id, subcat) {
+  if (!subcat.trim()) return;
+  const projects = getProjects();
+  const p = projects.find(p=>p.id===id);
+  if (!p || p.subcats.includes(subcat.trim())) return;
+  p.subcats.push(subcat.trim());
+  saveProjects(projects);
+  renderProjectManager();
+}
+
+function removeSubcat(id, subcat) {
+  const projects = getProjects();
+  const p = projects.find(p=>p.id===id);
+  if (!p) return;
+  confirmDelete(`Remove sub-category "${subcat}" from "${p.name}"?`).then(ok => {
+    if (!ok) return;
+    p.subcats = p.subcats.filter(s=>s!==subcat);
+    saveProjects(projects);
+    renderProjectManager();
+  });
+}
+
+// ── Settings ──
+function saveExam() {
+  const v=document.getElementById('inp-exam').value;
+  if (v) { lsSet('study_exam',v); render(); }
+}
+function saveTarget() {
+  const v=parseInt(document.getElementById('inp-target').value,10);
+  if (!isNaN(v)&&v>0) { lsSet('study_target',v); render(); }
+}
+
+function setActiveProject(val) {
+  // dropdown: 'all' clears, anything else sets exactly one
+  selectedProjects = val === 'all' ? new Set() : new Set([val]);
+  updateSubcatList();
+  render();
+}
+
+// ── Time picker helpers ──
+function setTimePicker(h24, min) {
+  document.getElementById('inp-time-m').value =
+    String(h24).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+}
+
+function getTimePicker24() {
+  return document.getElementById('inp-time-m').value.trim();
+}
+
+function timeKey(e) {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const el = document.getElementById('inp-time-m');
+    const match = el.value.match(/^(\d{1,2}):(\d{2})$/);
+    let h = match ? parseInt(match[1], 10) : 0;
+    let m = match ? parseInt(match[2], 10) : 0;
+    const delta = e.key === 'ArrowUp' ? 1 : -1;
+    // cursor before or on the colon (pos <= 2) → adjust hour
+    if (el.selectionStart <= 2) {
+      h = (h + delta + 24) % 24;
+    } else {
+      m += delta;
+      if (m >= 60) { m = 0;  h = (h + 1) % 24; }
+      if (m < 0)   { m = 59; h = (h - 1 + 24) % 24; }
+    }
+    const pos = el.selectionStart;
+    el.value = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    el.setSelectionRange(pos, pos);
+  }
+  if (e.key === 'Enter') logMeasure();
+}
+
+function padMinuteOnInput(el) {
+  el.value = el.value.replace(/\D/g, '').slice(0, 2);
+}
+
+function tableTimeKey(e, el) {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const match = el.value.match(/^(\d{1,2}):(\d{2})$/);
+    let h = match ? parseInt(match[1], 10) : 0;
+    let m = match ? parseInt(match[2], 10) : 0;
+    const delta = e.key === 'ArrowUp' ? 1 : -1;
+    if (el.selectionStart <= 2) { h = (h + delta + 24) % 24; }
+    else { m += delta; if (m >= 60) { m = 0; h = (h+1)%24; } if (m < 0) { m = 59; h = (h-1+24)%24; } }
+    const pos = el.selectionStart;
+    el.value = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+    el.setSelectionRange(pos, pos);
+  }
+  if (e.key === 'Enter') el.blur();
+}
+
+function tableHoursKey(e, el) {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const cur = parseHMM(el.value);
+    const val = isNaN(cur) ? 0 : cur;
+    const delta = e.key === 'ArrowUp' ? (1/6) : -(1/6);
+    const next = Math.max(0, Math.round((val + delta) * 6) / 6);
+    el.value = toHMM(next);
+  }
+}
+
+function saveMeasureTimeInline(el, date, project, oldTime) {
+  const newTime = el.value.trim();
+  if (newTime === oldTime) return;
+  if (!newTime.match(/^\d{1,2}:\d{2}$/)) { el.value = oldTime; return; }
+  const data = load();
+  const rec = data.find(r => r.date === date && r.project === project && (r.time||'') === oldTime);
+  if (rec) { rec.time = newTime; save(data); }
+  renderMeasuresChart();
+  autoBackup();
+}
+
+function measureKey(e) {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const el = document.getElementById('inp-measure');
+    const cur = parseFloat(el.value);
+    const base = isNaN(cur) ? 0 : cur;
+    el.value = Math.round((base + (e.key === 'ArrowUp' ? 0.1 : -0.1)) * 10) / 10;
+  }
+  if (e.key === 'Enter') logMeasure();
+}
+
+// ── Unified log entry ──
+let activeLogType = 'Hours'; // kept for flashAddBtn compatibility
+
+function rebuildLogProjectDropdown() {
+  const sel = document.getElementById('log-project');
+  const projects = getProjects();
+  const cur = sel.value;
+  sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' +
+    projects.map(p => `<option value="${p.id}"${p.id===cur?' selected':''}>${p.name}</option>`).join('');
+  if (projects.some(p => p.id === cur)) sel.value = cur;
+  updateLogFields();
+}
+
+function updateLogFields() {
+  const pid = document.getElementById('log-project').value;
+  const projects = getProjects();
+  const p = projects.find(p => p.id === pid);
+  const type = p ? (p.type || 'Hours') : null;
+  activeLogType = type === 'Measure' ? 'Measure' : 'Hours';
+
+  // sub-category — hidden for Boolean, grayed out for Measure
+  const sel = document.getElementById('inp-subcat');
+  const subcats = p?.subcats || [];
+  sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
+  sel.style.display = type === 'Boolean' ? 'none' : '';
+  sel.disabled = type === 'Measure';
+  sel.style.opacity = type === 'Measure' ? '0.35' : '';
+
+  // time — always shown, grayed out for Hours only
+  const timeEl = document.getElementById('inp-time-m');
+  timeEl.style.display = '';
+  timeEl.disabled = (type === 'Hours');
+  timeEl.style.opacity = (type === 'Hours') ? '0.35' : '';
+
+  // value fields — Money uses same hours input as Hours
+  document.getElementById('inp-hours').style.display   = (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
+  document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
+  document.getElementById('inp-bool').style.display    = type === 'Boolean' ? '' : 'none';
+
+  // set default time for measure
+  if (type === 'Measure') {
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
+    if (!document.getElementById('inp-time-m').value) setTimePicker(now.getHours(), now.getMinutes());
+  }
+}
+
+// stubs kept for any remaining callers
+function setLogType(type) {}
+function rebuildMeasureProjectDropdown() {}
+function updateSubcatList() { updateLogFields(); }
+function updateMeasureSubject() {}
+
+// ── Unified submit ──
+function logEntry() {
+  const date    = document.getElementById('inp-date').value;
+  const project = document.getElementById('log-project').value;
+  const subcat  = document.getElementById('inp-subcat').value.trim();
+  const note    = document.getElementById('inp-note').value.trim();
+  const timeVal = document.getElementById('inp-time-m').value.trim();
+
+  if (!date)    { alert('Enter a valid date.'); return; }
+  if (!project) { alert('Select a subject.'); return; }
+
+  const projects = getProjects();
+  const p = projects.find(p => p.id === project);
+  const type = p ? (p.type || 'Hours') : 'Hours';
+
+  if (subcat && p && !p.subcats.includes(subcat)) { p.subcats.push(subcat); saveProjects(projects); }
+
+  const data = load();
+
+  if (type === 'Measure') {
+    const val = parseFloat(document.getElementById('inp-measure').value);
+    if (isNaN(val)) { alert('Enter a numeric value.'); return; }
+    const ex = data.find(r => r.date === date && r.project === project && (r.time||'') === timeVal);
+    if (ex) { ex.hours = val; if (note) ex.note = note; }
+    else data.push({ date, hours: val, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
+    save(data);
+    document.getElementById('inp-measure').value = '';
+    // advance time by 1h
+    if (timeVal) {
+      const [hh, mm] = timeVal.split(':').map(Number);
+      setTimePicker(hh + 1 >= 24 ? 23 : hh + 1, mm);
+    }
+  } else if (type === 'Boolean') {
+    const hours = parseInt(document.getElementById('inp-bool').value, 10);
+    const ex = data.find(r => r.date === date && r.project === project);
+    if (ex) { ex.hours = hours; if (note) ex.note = note; }
+    else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date));
+    save(data);
+  } else if (type === 'Money') {
+    const hours = parseInt(document.getElementById('inp-hours').value, 10);
+    if (isNaN(hours)) { alert('Enter a whole number amount.'); return; }
+    const ex = data.find(r => r.date === date && r.project === project && (r.time||'') === timeVal);
+    if (ex) { ex.hours = hours; if (note) ex.note = note; }
+    else data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
+    save(data);
+    document.getElementById('inp-hours').value = '';
+  } else {
+    const hours = parseHMM(document.getElementById('inp-hours').value);
+    if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
+    const ex = data.find(r => r.date === date && r.project === project);
+    if (ex) { ex.hours = Math.round((ex.hours+hours)*10000)/10000; if (subcat && !ex.subcat) ex.subcat = subcat; if (note) ex.note = note; }
+    else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date)||(a.project||'').localeCompare(b.project||''));
+    save(data);
+    document.getElementById('inp-hours').value = '';
+  }
+
+  document.getElementById('inp-note').value = '';
+  document.getElementById('inp-subcat').value = '';
+  flashAddBtn();
+  render();
+  autoBackup();
+}
+
+// legacy stubs
+function logSession() { logEntry(); }
+function logMeasure() { logEntry(); }
+
+function deleteSession(date, project) {
+  confirmDeleteRow('Delete entry for '+fmtDay(date)+(project?' ('+projectName(project)+')':'')+' ?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r=>!(r.date===date && r.project===project)));
+    render();
+    autoBackup();
+  });
+}
+
+function startEdit(date, project, curH, curSub, curNote) {
+  const rowId = `row-${date}-${project}`;
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  const subcats = getProjects().find(p=>p.id===project)?.subcats||[];
+  const subcatOpts = subcats.map(s=>`<option value="${s}"${s===curSub?' selected':''}>`).join('');
+  const type = projectType(project);
+  let valueInput;
+  if (type === 'Boolean') {
+    valueInput = `<select class="edit-sel" id="eh-${date}-${project}" onkeydown="editKey(event,'${date}','${project}')">
+      <option value="1"${curH?'selected':''}>✓ Done</option>
+      <option value="0"${!curH?'selected':''}>✗ Not done</option>
+    </select>`;
+  } else {
+    valueInput = `<input class="edit-input" id="eh-${date}-${project}" value="${toHMM(curH)}" onkeydown="tableHoursKey(event,this);editKey(event,'${date}','${project}')">`;
+  }
+  row.querySelector('.date-cell').innerHTML =
+    `<input class="edit-input" id="ed-${date}-${project}" type="date" value="${date}" style="width:120px;" onkeydown="editKey(event,'${date}','${project}')">`;
+  row.querySelector('.hours-cell').innerHTML= `${valueInput}`;
+  row.querySelector('.subcat-cell').innerHTML=
+    `<input list="edit-subcat-list-${date}" class="edit-sel" id="es-${date}-${project}" value="${curSub||''}" onkeydown="editKey(event,'${date}','${project}')">
+     <datalist id="edit-subcat-list-${date}">${subcatOpts}</datalist>`;
+  row.querySelector('.note-cell').innerHTML=
+    `<input class="edit-note" id="en-${date}-${project}" value="${curNote||''}" placeholder="note" onkeydown="editKey(event,'${date}','${project}')">`;
+  row.querySelector('.dt-acts').innerHTML=
+    `<button class="action-btn del del-btn" onclick="deleteSession('${date}','${project}')" title="Delete row">🗑</button>
+     <button class="action-btn cancel" onclick="render()" title="Cancel">✕</button>
+     <button class="action-btn save" onclick="saveEdit('${date}','${project}')" title="Save">✓</button>`;
+}
+function editKey(e,date,project) { if(e.key==='Enter') saveEdit(date,project); if(e.key==='Escape') render(); }
+function measureEditKey(e,date,project,time) { if(e.key==='Enter') saveMeasureEdit(date,project,time); if(e.key==='Escape') renderMeasuresChart(); }
+function saveEdit(date, project) {
+  const type = projectType(project);
+  let hours;
+  if (type === 'Boolean') {
+    hours = parseInt(document.getElementById(`eh-${date}-${project}`).value, 10);
+  } else {
+    hours = parseHMM(document.getElementById(`eh-${date}-${project}`).value);
+    if (isNaN(hours)||hours<0) { alert('Use h:mm e.g. 2:30'); return; }
+  }
+  const newDate = document.getElementById(`ed-${date}-${project}`)?.value || date;
+  const subcat = document.getElementById(`es-${date}-${project}`).value.trim();
+  const noteEl = document.getElementById(`en-${date}-${project}`);
+  const note = noteEl ? noteEl.value.trim() : '';
+  const data = load();
+  const rec  = data.find(r=>r.date===date && r.project===project);
+  if (rec) {
+    if (type === 'Hours' && hours === 0) save(data.filter(r=>!(r.date===date && r.project===project)));
+    else { rec.date=newDate; rec.hours=Math.round(hours*10000)/10000; rec.subcat=subcat; rec.note=note; save(data); }
+  }
+  render();
+  autoBackup();
+}
+
+// ── Save / Load ──
+let _unsaved = false;
+function markDirty() { _unsaved = true; }
+function markClean() { _unsaved = false; }
+window.addEventListener('beforeunload', e => {
+  if (_unsaved) { e.preventDefault(); e.returnValue = ''; }
+});
+function autoBackup() { markDirty(); gistSave(); }
+
+function toggleSettings() {
+  const p = document.getElementById('settings-panel');
+  p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+}
+document.getElementById('settings-panel')?.addEventListener('click', function(e) {
+  if (e.target === this) this.style.display = 'none';
+});
+function updateGearBtn() {
+  const btn = document.querySelector('button[onclick="toggleSettings()"]');
+  if (!btn) return;
+  const ok = GIST_TOKEN() && GIST_ID();
+  btn.style.opacity = ok ? '0.35' : '1';
+  btn.style.pointerEvents = ok ? 'none' : '';
+  btn.style.cursor = ok ? 'default' : '';
+  btn.title = ok ? 'Sync connected' : 'Set up sync';
+}
+function saveGistSettings() {
+  const token = document.getElementById('inp-token').value.trim();
+  const id    = document.getElementById('inp-gist-id').value.trim();
+  if (!token || !id) { alert('Enter both token and gist ID.'); return; }
+  localStorage.setItem('gist_token', token);
+  localStorage.setItem('gist_id', id);
+  document.getElementById('settings-panel').style.display = 'none';
+  updateGearBtn();
+  gistLoad();
+}
+const GIST_TOKEN = () => localStorage.getItem('gist_token') || '';
+const GIST_ID    = () => localStorage.getItem('gist_id') || '';
+const GIST_FILE  = 'study_data.json';
+
+function gistStatus(msg, color) {
+  const el = document.getElementById('gist-status');
+  if (el) { el.textContent = msg; el.style.color = color || '#888'; }
+}
+
+async function gistSave() {
+  if (!GIST_TOKEN() || !GIST_ID()) { gistStatus('Set token & ID in ⚙ settings', '#c66'); return; }
+  const payload = { projects: getProjects(), sessions: load(), target: getTarget(), exam: getExam() };
+  gistStatus('Saving…', '#aaa');
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID()}`, {
+      method: 'PATCH',
+      headers: { Authorization: `token ${GIST_TOKEN()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(payload, null, 2) } } })
+    });
+    if (!res.ok) throw new Error(res.status);
+    gistStatus('Saved ✓', '#6c6');
+    markClean();
+    setTimeout(() => gistStatus('', ''), 3000);
+  } catch(e) {
+    gistStatus('Sync failed', '#c66');
+  }
+}
+
+async function gistLoad() {
+  if (!GIST_TOKEN() || !GIST_ID()) { gistStatus('Set token & ID in ⚙ settings', '#c66'); return; }
+  gistStatus('Loading…', '#aaa');
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID()}`, {
+      headers: { Authorization: `token ${GIST_TOKEN()}` }
+    });
+    if (!res.ok) throw new Error(res.status);
+    const gist = await res.json();
+    const content = gist.files[GIST_FILE]?.content;
+    if (!content) { gistStatus('No data yet', '#aaa'); return; }
+    const d = JSON.parse(content);
+    let projects = Array.isArray(d.projects) ? d.projects : [];
+    let sessions = Array.isArray(d.sessions) ? d.sessions : [];
+    // merge: keep any local projects not in gist (added since last sync)
+    const localProjects = getProjects();
+    const gistIds = new Set(projects.map(p => p.id));
+    localProjects.forEach(p => { if (!gistIds.has(p.id)) projects.push(p); });
+    if (!projects.length) projects = [{ id:'celpip', name:'CELPIP', color: PALETTE[0], subcats:[] }];
+    lsSet('study_projects', JSON.stringify(projects));
+    migrate(sessions, projects);
+    lsSet('study_sessions', JSON.stringify(sessions));
+    if (d.target) lsSet('study_target', d.target);
+    if (d.exam)   lsSet('study_exam',   d.exam);
+    markClean();
+    gistStatus('Loaded ✓', '#6c6');
+    setTimeout(() => gistStatus('', ''), 3000);
+    render();
+  } catch(e) {
+    gistStatus('Load failed', '#c66');
+  }
+}
+
+function saveData() {
+  gistSave();
+}
+function loadData() {
+  document.getElementById('load-input').value='';
+  document.getElementById('load-input').click();
+}
+function handleLoad(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try {
+      const d=JSON.parse(ev.target.result);
+      // support old celpip_data.json format (no projects key)
+      let projects = Array.isArray(d.projects) ? d.projects : [];
+      let sessions = Array.isArray(d.sessions) ? d.sessions : [];
+      if (!projects.length) {
+        projects = [{ id:'celpip', name:'CELPIP', color: PALETTE[0], subcats:[] }];
+      }
+      lsSet('study_projects', JSON.stringify(projects));
+      migrate(sessions, projects);
+      lsSet('study_sessions', JSON.stringify(sessions));
+      if (d.target) lsSet('study_target', d.target);
+      if (d.exam)   lsSet('study_exam',   d.exam);
+      markClean();
+      render();
+    } catch(err) { alert('Could not load file.'); }
+  };
+  reader.readAsText(file);
+}
+function exportCSV() {
+  const data=load(); if(!data.length){alert('No data.');return;}
+  const rows=['Date,Subject,Sub-category,Hours,HMM',
+    ...data.map(r=>`${r.date},${projectName(r.project)||''},${r.subcat||''},${r.hours},${toHMM(r.hours)}`)];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
+  a.download='study_log.csv'; a.click();
+}
+
+// ── Render ──
+function render() {
+  const projects = ensureDefaultProject();
+  const data     = load();
+  migrate(data, projects);
+  const target   = getTarget();
+  const exam     = getExam();
+  document.getElementById('inp-target').value = target;
+  if (exam) document.getElementById('inp-exam').value = exam;
+
+  // Rebuild project selector (top bar) — reflects single-select or "X selected"
+  const sel = document.getElementById('sel-project');
+  // remove projects that no longer exist from selection
+  for (const id of selectedProjects) { if (!projects.find(p=>p.id===id)) selectedProjects.delete(id); }
+  const hoursProjects = projects;
+  sel.innerHTML = `<option value="all">All</option>`
+    + projects.map(p=>`<option value="${p.id}"${selectedProjects.has(p.id)?' selected':''}>${p.name}</option>`).join('');
+  if (selectedProjects.size===1) sel.value=[...selectedProjects][0];
+  else sel.value='all';
+
+  rebuildLogProjectDropdown();
+
+  const fdata = filteredSessions();
+
+  renderProjChart(data, projects);
+  renderHoursChart(fdata, projects);
+  if (!logVisible || logVisible < 10) logVisible = 10;
+  if (!measuresLogVisible || measuresLogVisible < 10) measuresLogVisible = 10;
+  if (!moneyLogVisible || moneyLogVisible < 10) moneyLogVisible = 10;
+  renderLogTable(fdata);
+  renderMeasuresChart();
+  renderMoneyTable();
+  renderProjectManager();
+}
+
+function buildProjBar(data, projects) {
+  const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
+  const hoursData = data.filter(r => hoursProjects.some(p => p.id === r.project));
+  const total = hoursData.reduce((s,r)=>s+r.hours,0);
+  if (!total) return '';
+  const segs = hoursProjects.map(p=>{
+    const h = hoursData.filter(r=>r.project===p.id).reduce((s,r)=>s+r.hours,0);
+    const pct = Math.max(1,(h/total*100)).toFixed(1);
+    return `<div class="proj-bar-seg" style="width:${pct}%;background:${p.color}" title="${p.name}: ${Math.round(h)}h"></div>`;
+  }).join('');
+  return `<div class="proj-bar">${segs}</div>`;
+}
+
+// ── Chart state ──
+let chartRange = 60;
+let chartWeekly = false;
+let selectedBarRange = null; // { from, to } date strings, null = no filter
+
+const PLOTLY_DARK = {
+  paper_bgcolor: '#252525',
+  plot_bgcolor:  '#222',
+  font:          { family: 'system-ui, sans-serif', color: '#e8e8e8', size: 13 },
+  margin:        { t: 10, r: 16, b: 10, l: 10 },
+};
+function isMobile() { return window.innerWidth < 760; }
+function plotlyLegend(show, inside) {
+  if (!show) return { showlegend: false };
+  const mobile = isMobile();
+  if (mobile) return {
+    showlegend: true,
+    legend: { font: { color: '#e8e8e8', size: 11 }, bgcolor: 'transparent', orientation: 'h', x: 0, y: -0.3, xanchor: 'left', yanchor: 'top' },
+  };
+  if (inside) return {
+    showlegend: true,
+    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'rgba(30,30,30,0.7)', bordercolor: '#444', borderwidth: 1, orientation: 'v', x: 1, xanchor: 'right', y: 1, yanchor: 'top' },
+  };
+  return {
+    showlegend: true,
+    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+  };
+}
+function plotlyMargin(rightForLegend, chartId) {
+  const mobile = isMobile();
+  if (mobile) return { t: 10, r: 16, b: 100, l: 42 };
+  if (chartId === 'measures') return { t: 10, r: 16, b: 55, l: 42 };
+  return { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
+}
+
+let projChartRange = 60;
+
+function setProjRange(n, btn) {
+  projChartRange = n;
+  document.querySelectorAll('.range-btn[onclick^="setProjRange"]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProjChart(load(), getProjects());
+}
+
+function setRange(n, btn) {
+  chartRange = n;
+  selectedBarRange = null;
+  logVisible = 10;
+  document.querySelectorAll('.range-btn[onclick^="setRange"]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHoursChart(filteredSessions(), getProjects());
+}
+
+function toggleGranularity() {
+  chartWeekly = !chartWeekly;
+  selectedBarRange = null;
+  document.getElementById('gran-daily').style.color        = chartWeekly ? '#555'    : '#e8a428';
+  document.getElementById('gran-daily').style.borderRight  = chartWeekly ? '1px solid #333' : '1px solid #e8a428';
+  document.getElementById('gran-weekly').style.color       = chartWeekly ? '#e8a428' : '#555';
+  document.getElementById('gran-weekly').style.borderRight = chartWeekly ? '' : '';
+  renderHoursChart(filteredSessions(), getProjects());
+}
+
+// ── Project bar chart (left) ──
+function renderProjChart(allData, projects) {
+  const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
+  const startDate = rangeStartDate(projChartRange, 60);
+  const hoursData = allData.filter(r =>
+    hoursProjects.some(p => p.id === r.project) && (!startDate || r.date >= startDate)
+  );
+  // sort highest to lowest
+  const withHours = hoursProjects.map(p => ({
+    ...p,
+    hours: hoursData.filter(r => r.project === p.id).reduce((s, r) => s + r.hours, 0)
+  })).sort((a, b) => a.hours - b.hours); // ascending so highest is at top in horizontal bar
+
+  const trace = {
+    type: 'bar',
+    orientation: 'h',
+    x: withHours.map(p => p.hours),
+    y: withHours.map(p => p.name + ' '),
+    marker: {
+      color: withHours.map(p => isAll() || selectedProjects.has(p.id) ? p.color : '#444'),
+      opacity: withHours.map(p => isAll() || selectedProjects.has(p.id) ? 1 : 0.3),
+      line: {
+        color: withHours.map(p => !isAll() && selectedProjects.has(p.id) ? '#ffffff' : 'transparent'),
+        width: 2,
+      },
+    },
+    text: withHours.map(p => Math.round(p.hours) + ' h'),
+    textposition: 'outside',
+    textfont: { color: '#e8e8e8', size: 13 },
+    hoverinfo: 'none',
+    cliponaxis: false,
+  };
+
+  const layout = {
+    ...PLOTLY_DARK,
+    title: { text: '', font: { color: '#e8e8e8', size: 13 }, x: 0, xanchor: 'left', pad: { b: 6 } },
+    margin: { t: 4, r: 55, b: 10, l: 10 },
+    height: 220,
+    xaxis: { visible: false, fixedrange: true },
+    yaxis: { automargin: true, fixedrange: true, tickfont: { size: 13, color: '#e8e8e8' } },
+    bargap: 0.3,
+  };
+
+  const config = { displayModeBar: false, responsive: true };
+
+  const el = document.getElementById('proj-chart');
+  if (el._hasPlotly) {
+    Plotly.react('proj-chart', [trace], layout, config);
+  } else {
+    Plotly.newPlot('proj-chart', [trace], layout, config);
+    el._hasPlotly = true;
+    el.on('plotly_click', function(eventData) {
+      if (!eventData.points.length) return;
+      const name = eventData.points[0].y.trim();
+      const projects = getProjects();
+      const p = projects.find(p => p.name === name);
+      if (!p) return;
+      if (selectedProjects.has(p.id)) selectedProjects.delete(p.id);
+      else selectedProjects.add(p.id);
+      render();
+    });
+  }
+}
+
+// ── Hours bar chart (right) ──
+function renderHoursChart(data, projects) {
+  const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
+  const hoursData = data.filter(r => hoursProjects.some(p => p.id === r.project));
+  projects = hoursProjects;
+  data = hoursData;
+  // build buckets
+  let buckets = [];
+  if (chartWeekly) {
+    const wMap = {};
+    data.forEach(r => {
+      const ws = weekStart(r.date);
+      if (!wMap[ws]) wMap[ws] = { date: ws, recs: [] };
+      wMap[ws].recs.push(r);
+    });
+    const startDate = chartRange === 0 && data.length
+      ? weekStart(data.reduce((m, r) => r.date < m ? r.date : m, data[0].date))
+      : weekStart(rangeStartDate(chartRange, 90) || data.reduce((m, r) => r.date < m ? r.date : m, data[0]?.date || today()));
+    let ws = startDate;
+    while (ws <= weekStart(today())) {
+      buckets.push(wMap[ws] || { date: ws, recs: [] });
+      ws = addDays(ws, 7);
+    }
+  } else {
+    const startDate = chartRange === 0 && data.length
+      ? data.reduce((m, r) => r.date < m ? r.date : m, data[0].date)
+      : (rangeStartDate(chartRange, 90) || (data.length ? data.reduce((m,r) => r.date < m ? r.date : m, data[0].date) : today()));
+    const n = daysBetween(startDate, today()) + 1;
+    for (let i = n - 1; i >= 0; i--) {
+      const d = addDays(today(), -i);
+      buckets.push({ date: d, recs: data.filter(r => r.date === d) });
+    }
+  }
+
+  // x labels — always use the actual bucket date
+  const xs = buckets.map(b => {
+    let dt;
+    if (chartWeekly) {
+      dt = new Date(addDays(b.date, 6) + 'T00:00:00');
+    } else {
+      dt = new Date(b.date + 'T00:00:00');
+    }
+    return chartWeekly ? addDays(b.date, 6) : b.date;
+  });
+
+  // decide which x labels to show (tick density only — never change granularity)
+  const tickvals = [], ticktext = [];
+  buckets.forEach((b, i) => {
+    let show = false;
+    const dt = new Date(b.date + 'T00:00:00');
+    if (chartWeekly) show = true;
+    else if (chartRange === 'week' || chartRange === 7 || chartRange === 30 || chartRange === 60 || chartRange === 90) show = true;
+    else if (chartRange === 180) show = dt.getDay() === 1;
+    else show = b.date.slice(8) === '01';
+    if (show) { tickvals.push(xs[i]); ticktext.push(xs[i]); }
+  });
+
+  const allSel = isAll();
+  const selProjs = [...selectedProjects];
+
+  const allHours = projects.map(p => ({
+    id: p.id,
+    total: data.filter(r => r.project === p.id).reduce((s, r) => s + r.hours, 0)
+  }));
+
+  // one trace per project (stacked) or single trace
+  let traces = [];
+  if (allSel || selectedProjects.size > 1) {
+    const visProjs = (allSel ? projects : projects.filter(p => selectedProjects.has(p.id)))
+      .slice().sort((a, b) => {
+        const ah = allHours.find(x => x.id === a.id)?.total || 0;
+        const bh = allHours.find(x => x.id === b.id)?.total || 0;
+        return bh - ah;
+      });
+    traces = visProjs.map(p => ({
+      type: 'bar',
+      name: p.name,
+      x: xs,
+      y: buckets.map(b => {
+        const h = b.recs.filter(r => r.project === p.id).reduce((s, r) => s + r.hours, 0);
+        return h > 0 ? h : null;
+      }),
+      marker: { color: p.color },
+      hovertemplate: p.name + ': <b>%{y:.0f} h</b><extra></extra>',
+    }));
+  } else {
+    const pid = selProjs[0];
+    const p = projects.find(p => p.id === pid);
+    const color = p ? p.color : '#e8a428';
+    traces = [{
+      type: 'bar',
+      name: p ? p.name : 'Hours',
+      x: xs,
+      y: buckets.map(b => {
+        const h = b.recs.reduce((s, r) => s + r.hours, 0);
+        return h > 0 ? h : null;
+      }),
+      marker: { color },
+      hovertemplate: '<b>%{y:.0f} h</b><extra></extra>',
+    }];
+  }
+
+  const layout = {
+    ...PLOTLY_DARK,
+    height: 380,
+    margin: plotlyMargin(traces.length > 1),
+    barmode: 'stack',
+    bargap: 0.15,
+    hovermode: 'x unified',
+    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+    xaxis: {
+      tickvals, ticktext,
+      tickangle: -45,
+      tickfont: { size: 10, color: '#aaa' },
+      gridcolor: '#2e2e2e',
+      fixedrange: true,
+      automargin: false,
+      showspikes: false,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
+    },
+    yaxis: {
+      title: { text: '' },
+      gridcolor: '#2e2e2e',
+      tickfont: { size: 12, color: '#e8e8e8' },
+      fixedrange: true,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
+    },
+    ...plotlyLegend(traces.length > 1),
+  };
+
+  const config = { displayModeBar: false, responsive: true };
+
+  const el = document.getElementById('hours-chart');
+  if (el._hasPlotly) {
+    Plotly.react('hours-chart', traces, layout, config);
+  } else {
+    Plotly.newPlot('hours-chart', traces, layout, config);
+    el._hasPlotly = true;
+  }
+  el._buckets = buckets;
+  if (!el._clickBound) {
+    el._clickBound = true;
+    el.on('plotly_click', function(eventData) {
+      if (!eventData.points.length) return;
+      const xi = eventData.points[0].pointIndex;
+      const b = el._buckets[xi];
+      if (!b) return;
+      const from = b.date;
+      const to = chartWeekly ? addDays(b.date, 6) : b.date;
+      if (selectedBarRange && selectedBarRange.from === from) {
+        selectedBarRange = null;
+      } else {
+        selectedBarRange = { from, to };
+      }
+      logVisible = 10;
+      renderLogTable(filteredSessions());
+    });
+  }
+}
+
+function blendColor(c1, c2, t) {
+  const p1=parseInt(c1.slice(1),16), p2=parseInt(c2.slice(1),16);
+  const r=Math.round(((p1>>16)+(((p2>>16)-(p1>>16))*t)));
+  const g=Math.round((((p1>>8)&0xff)+((((p2>>8)&0xff)-((p1>>8)&0xff))*t)));
+  const b=Math.round(((p1&0xff)+(((p2&0xff)-(p1&0xff))*t)));
+  return `rgb(${r},${g},${b})`;
+}
+
+// ── Weekly table ──
+// ── Log table ──
+let logVisible = 10;
+
+function showMoreLog() {
+  logVisible += 10;
+  renderLogTable(filteredSessions());
+}
+
+function renderLogTable(data) {
+  logVisible = logVisible || 10;
+  const hoursProjects = getProjects().filter(p => (p.type || 'Hours') === 'Hours' || p.type === 'Boolean');
+  data = data.filter(r => hoursProjects.some(p => p.id === r.project));
+  let tableData = data;
+  let barLabel = '';
+  if (selectedBarRange) {
+    tableData = data.filter(r => r.date >= selectedBarRange.from && r.date <= selectedBarRange.to);
+    barLabel = selectedBarRange.from === selectedBarRange.to
+      ? selectedBarRange.from
+      : selectedBarRange.from + ' – ' + selectedBarRange.to;
+  }
+  if (!tableData.length) { document.getElementById('log-table').innerHTML=`<div class="empty">${barLabel ? 'No sessions for ' + barLabel + '. <a href="#" onclick="selectedBarRange=null;renderLogTable(filteredSessions());return false">Clear</a>' : 'No sessions logged yet.'}</div>`; document.getElementById('log-more-wrap').style.display='none'; return; }
+  const sorted=[...tableData].sort((a,b)=>b.date.localeCompare(a.date)||(a.project||'').localeCompare(b.project||''));
+  const slice=sorted.slice(0,logVisible);
+  const rows=slice.map(r=>{
+    const safeSub=(r.subcat||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const safeNote=(r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const rowId=`row-${r.date}-${r.project}`;
+    const color=projectColor(r.project);
+    return `<tr id="${rowId}">
+      <td class="dt-date date-cell">${fmtDay(r.date)}</td>
+      <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
+      <td class="dt-subcat subcat-cell">${r.subcat||''}</td>
+      <td class="dt-hours hours-cell">${fmtValue(r.hours, r.project)}</td>
+      <td style="color:#aaa;font-size:0.78rem;" class="note-cell">${r.note||''}</td>
+      <td class="dt-acts">
+        <button class="action-btn del del-btn" style="display:none;" onclick="deleteSession('${r.date}','${r.project}')">✕</button>
+        <button class="action-btn edit-btn" onclick="startEdit('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}')" title="Edit">✏️</button>
+      </td>
+    </tr>`;
+  }).join('');
+  const filterBanner = barLabel
+    ? `<div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Showing: <b style="color:#e8e8e8">${barLabel}</b> <a href="#" onclick="selectedBarRange=null;renderLogTable(filteredSessions());return false" style="color:#c87070;margin-left:8px;">✕ clear</a></div>`
+    : '';
+  document.getElementById('log-table').innerHTML= filterBanner + `
+    <table>
+      <thead><tr>
+        <th class="dt-date">Date</th>
+        <th class="dt-proj">Subject</th>
+        <th class="dt-subcat">Sub-category</th>
+        <th class="dt-hours">Value</th>
+        <th class="note-th">Note</th>
+        <th class="dt-acts">Edit</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  const wrap=document.getElementById('log-more-wrap');
+  if(sorted.length>logVisible) { wrap.style.display='block'; } else { wrap.style.display='none'; }
+}
+
+// ── Project manager ──
+let pmVisible = false;
+let dataVisible = false;
+function toggleData() {
+  dataVisible = !dataVisible;
+  document.getElementById('data-body').style.display = dataVisible ? '' : 'none';
+  document.getElementById('data-toggle').textContent = dataVisible ? '▲ hide' : '▼ show';
+}
+
+function togglePM() {
+  pmVisible = !pmVisible;
+  document.getElementById('pm-body').style.display = pmVisible ? '' : 'none';
+  document.getElementById('pm-toggle').textContent = pmVisible ? '▲ hide' : '▼ show';
+}
+
+let pmEditingId = null;
+
+function renderProjectManager() {
+  const projects = getProjects();
+  document.getElementById('pm-grid').innerHTML = projects.map(p => {
+    const type = p.type || 'Hours';
+    const editing = pmEditingId === p.id;
+    return `
+    <div class="pm-card">
+      <div class="pm-card-header" style="flex:1;">
+        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0;${editing?'cursor:pointer;border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
+        ${editing
+          ? `<input class="pm-name-input" value="${p.name}" style="width:120px;flex-shrink:0;" onkeydown="if(event.key==='Enter')pmSaveDone('${p.id}',this);if(event.key==='Escape')pmSaveDone('${p.id}',this);" onchange="renameProjectDirect('${p.id}',this.value)">`
+          : `<span class="pm-name">${p.name}</span>`}
+        ${editing
+          ? `<select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;" onchange="changeProjectType('${p.id}',this.value)">
+               <option value="Hours"${type==='Hours'?' selected':''}>Hours</option>
+               <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
+               <option value="Boolean"${type==='Boolean'?' selected':''}>Boolean</option>
+               <option value="Money"${type==='Money'?' selected':''}>Money</option>
+             </select>`
+          : `<span class="type-badge">${type}</span>`}
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
+          ${editing
+            ? p.subcats.map(s=>`
+                <span class="pm-tag">
+                  <span class="pm-tag-label" style="cursor:pointer;" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)">${s}</span>
+                  <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
+                </span>`).join('') +
+              `<input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:2px 6px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">`
+            : p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('') +
+              (!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':'')}
+        </div>
+        ${editing
+          ? `<button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
+             <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓</button>`
+          : `<button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';renderProjectManager()" title="Edit">✏️</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function pmSaveDone(id, btn) {
+  pmEditingId = null;
+  btn.textContent = '✓ saved';
+  btn.style.color = '#90c890';
+  setTimeout(() => renderProjectManager(), 500);
+}
+
+function changeProjectType(id, type) {
+  const projects = getProjects();
+  const p = projects.find(p=>p.id===id);
+  if (!p) return;
+  p.type = type;
+  saveProjects(projects);
+  updateSubcatList();
+}
+
+function startRenameSubcat(pid, oldName, el) {
+  const inp = document.createElement('input');
+  inp.value = oldName;
+  inp.style.cssText = 'background:#1a1a1a;border:1px solid #555;border-radius:3px;color:#e8e8e8;padding:1px 5px;font-size:0.75rem;width:90px;outline:none;';
+  el.replaceWith(inp);
+  inp.focus();
+  inp.select();
+  let saved = false;
+  const done = () => {
+    if (saved) return;
+    saved = true;
+    const newName = inp.value.trim();
+    if (!newName || newName === oldName) { renderProjectManager(); return; }
+    const projects = getProjects();
+    const p = projects.find(p => p.id === pid);
+    if (!p) return;
+    if (p.subcats.filter(s => s !== oldName).includes(newName)) { alert('Sub-category already exists.'); renderProjectManager(); return; }
+    p.subcats = p.subcats.map(s => s === oldName ? newName : s);
+    const data = load();
+    data.forEach(r => { if (r.project === pid && r.subcat === oldName) r.subcat = newName; });
+    save(data);
+    saveProjects(projects);
+    renderProjectManager();
+  };
+  inp.addEventListener('blur', done);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { inp.blur(); } if (e.key === 'Escape') { saved = true; renderProjectManager(); } });
+}
+
+function startMeasureEdit(date, project, time, curH, curNote) {
+  const safeTime = time || '';
+  const rowId = `mrow-${date}-${project}-${safeTime.replace(':','')}`;
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  const k = `${date}-${project}-${safeTime.replace(':','')}`;
+  row.querySelector('.date-cell').innerHTML =
+    `<input class="edit-input" id="med-${k}" type="date" value="${date}" style="width:110px;" onkeydown="measureEditKey(event,'${date}','${project}','${safeTime}')">
+     <input class="edit-input" id="met-${k}" value="${safeTime}" placeholder="HH:MM" style="width:54px;" onkeydown="tableTimeKey(event,this);measureEditKey(event,'${date}','${project}','${safeTime}')">`;
+  row.querySelector('.hours-cell').innerHTML =
+    `<input class="edit-input" id="meh-${k}" type="number" step="0.1" value="${curH}" style="width:70px;" onkeydown="measureEditKey(event,'${date}','${project}','${safeTime}')">`;
+  row.querySelector('.note-cell').innerHTML =
+    `<input class="edit-note" id="men-${k}" value="${curNote||''}" placeholder="note" onkeydown="measureEditKey(event,'${date}','${project}','${safeTime}')">`;
+  row.querySelector('.dt-acts').innerHTML =
+    `<button class="action-btn del del-btn" onclick="deleteMeasureSession('${date}','${project}','${safeTime}')" title="Delete row">🗑</button>
+     <button class="action-btn cancel" onclick="renderMeasuresChart()" title="Cancel">✕</button>
+     <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}','${safeTime}')" title="Save">✓</button>`;
+  document.getElementById(`meh-${k}`).focus();
+}
+
+function saveMeasureEdit(date, project, time) {
+  const safeTime = time || '';
+  const k = `${date}-${project}-${safeTime.replace(':','')}`;
+  const hours = parseFloat(document.getElementById(`meh-${k}`).value);
+  if (isNaN(hours)) { alert('Enter a numeric value.'); return; }
+  const newDate = document.getElementById(`med-${k}`)?.value || date;
+  const newTime = document.getElementById(`met-${k}`)?.value.trim() || safeTime;
+  const note    = document.getElementById(`men-${k}`)?.value.trim() || '';
+  const data    = load();
+  const rec     = data.find(r => r.date === date && r.project === project && (r.time||'') === safeTime);
+  if (rec) { rec.hours = hours; rec.date = newDate; rec.time = newTime; rec.note = note; save(data); }
+  renderMeasuresChart();
+  autoBackup();
+}
+
+function startRenameProject(id, el) {
+  const cur = el.textContent;
+  const inp = document.createElement('input');
+  inp.className='pm-name-input';
+  inp.value=cur;
+  el.replaceWith(inp);
+  inp.focus();
+  inp.select();
+  const done=()=>{ renameProject(id, inp.value||cur); };
+  inp.addEventListener('blur', done);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') done(); if(e.key==='Escape'){ inp.value=cur; done(); } });
+}
+
+// ── Measures chart ──
+let measureChartRange = 60;
+
+function setMeasureRange(n, btn) {
+  measureChartRange = n;
+  selectedMeasureDate = null;
+  measuresLogVisible = 10;
+  document.querySelectorAll('#measures-section .range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMeasuresChart();
+}
+
+function renderMeasuresChart() {
+  const projects = getProjects();
+  const measProjects = projects.filter(p => (p.type || 'Hours') === 'Measure');
+  const section = document.getElementById('measures-section');
+  const tableSection = document.getElementById('measures-table-section');
+  if (!measProjects.length) { section.style.display = 'none'; tableSection.style.display = 'none'; return; }
+  section.style.display = '';
+  tableSection.style.display = '';
+
+  // auto-select first measure if none selected
+  if (!selectedMeasureProject || !measProjects.find(p => p.id === selectedMeasureProject)) {
+    selectedMeasureProject = measProjects[0].id;
+  }
+
+  // ── Sidebar pills ──
+  const sidebar = document.getElementById('measure-sidebar');
+  sidebar.innerHTML = measProjects.map(p =>
+    `<button class="measure-pill${selectedMeasureProject === p.id ? ' active' : ''}" onclick="selectMeasureProject('${p.id}')">
+      <span class="pill-dot" style="background:${p.color}"></span>${p.name}
+    </button>`
+  ).join('');
+
+  const visProjects = selectedMeasureProject
+    ? measProjects.filter(p => p.id === selectedMeasureProject)
+    : measProjects;
+  const allData = load();
+
+  // build full daily buckets for the selected range (same approach as hours chart)
+  const allRecs = allData.filter(r => visProjects.some(p => p.id === r.project));
+  const startDate = measureChartRange === 0 && allRecs.length
+    ? allRecs.reduce((m, r) => r.date < m ? r.date : m, allRecs[0].date)
+    : (rangeStartDate(measureChartRange, 60) || (allRecs.length ? allRecs.reduce((m,r) => r.date < m ? r.date : m, allRecs[0].date) : today()));
+  const nDays = daysBetween(startDate, today()) + 1;
+  const dates = Array.from({length: nDays}, (_, i) => addDays(today(), -(nDays - 1 - i)));
+
+  // build tick labels matching hours chart style but without year
+  const tickvals = [], ticktext = [];
+  dates.forEach(d => {
+    const dt = new Date(d + 'T00:00:00');
+    let show = false;
+    if (measureChartRange === 'week' || measureChartRange === 7 || measureChartRange === 30 || measureChartRange === 60 || measureChartRange === 90) show = true;
+    else if (measureChartRange === 180) show = dt.getDay() === 1;
+    else show = d.slice(8) === '01';
+    if (show) {
+      tickvals.push(d);
+      ticktext.push(d);
+    }
+  });
+
+  const traces = visProjects.flatMap(p => {
+    const recs = allData
+      .filter(r => r.project === p.id && r.date >= startDate && r.date <= today())
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time||'00:00').localeCompare(b.time||'00:00'));
+
+    // group by date
+    const byDate = {};
+    recs.forEach(r => { if (!byDate[r.date]) byDate[r.date] = []; byDate[r.date].push(r); });
+
+    // separate single-record dates from multi-record dates
+    const singles = [], multiDates = [];
+    Object.entries(byDate).forEach(([d, rs]) => {
+      if (rs.length === 1) singles.push(rs[0]);
+      else multiDates.push({ date: d, recs: rs });
+    });
+
+    // line trace: connects the MIN value of each day — always use date only for consistent x type
+    const linePoints = Object.entries(byDate)
+      .map(([d, rs]) => ({ date: d, val: Math.min(...rs.map(r => r.hours)) }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const lineXs = linePoints.map(p => p.date);
+    const lineYs = linePoints.map(p => p.val);
+
+    const lineTrace = {
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: p.name,
+      x: lineXs,
+      y: lineYs,
+      line: { color: p.color, width: 2 },
+      marker: { color: p.color, size: 5 },
+      hovertemplate: p.name + ': <b>%{y}</b><extra></extra>',
+    };
+
+    // box traces: one per multi-record day — vertical bar from min to max
+    const boxLines = multiDates.map(({ date, recs: rs }) => {
+      const minV = Math.min(...rs.map(r => r.hours));
+      const maxV = Math.max(...rs.map(r => r.hours));
+      return {
+        type: 'scatter',
+        mode: 'lines+markers',
+        x: [date, date],
+        y: [minV, maxV],
+        line: { color: p.color, width: 3 },
+        marker: { color: p.color, size: 7, symbol: ['line-ew', 'line-ew'], line: { color: p.color, width: 2 } },
+        opacity: 0.45,
+        showlegend: false,
+        hovertemplate: p.name + ' min: ' + minV + ' / max: ' + maxV + '<extra></extra>',
+      };
+    });
+
+    return [lineTrace, ...boxLines];
+  });
+
+  // ── Average dashed line per visible project ──
+  const avgTraces = visProjects.map(p => {
+    const vals = allData
+      .filter(r => r.project === p.id && r.date >= startDate && r.date <= today())
+      .map(r => r.hours);
+    if (!vals.length) return null;
+    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return {
+      type: 'scatter',
+      mode: 'lines',
+      name: p.name + ' avg',
+      x: [startDate, today()],
+      y: [avg, avg],
+      line: { color: p.color, width: 1.5, dash: 'dot' },
+      opacity: 0.6,
+      hovertemplate: p.name + ' avg: <b>' + avg.toFixed(1) + '</b><extra></extra>',
+      showlegend: false,
+    };
+  }).filter(Boolean);
+
+  const avgAnnotations = visProjects.map(p => {
+    const vals = allData
+      .filter(r => r.project === p.id && r.date >= startDate && r.date <= today())
+      .map(r => r.hours);
+    if (!vals.length) return null;
+    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return {
+      x: startDate,
+      y: avg,
+      xanchor: 'left',
+      yanchor: 'bottom',
+      text: 'avg ' + avg.toFixed(1),
+      showarrow: false,
+      font: { color: p.color, size: 11 },
+      opacity: 0.8,
+    };
+  }).filter(Boolean);
+
+  const allTraces = [...traces, ...avgTraces];
+
+  // compute y range from active traces only
+  const activeVals = traces.flatMap(t => t.y).filter(v => v !== null && v !== undefined);
+  const yMin = activeVals.length ? Math.min(...activeVals) : 0;
+  const yMax = activeVals.length ? Math.max(...activeVals) : 1;
+  const padding = (yMax - yMin) || yMax * 0.1 || 1;
+  const yRange = [yMin - padding * 0.3, yMax + padding * 0.3];
+
+  const layout = {
+    ...PLOTLY_DARK,
+    height: 380,
+    margin: plotlyMargin(visProjects.length > 1, 'measures'),
+    xaxis: {
+      range: [startDate, today()],
+      tickvals, ticktext,
+      tickangle: -45,
+      tickfont: { size: 10, color: '#aaa' },
+      gridcolor: '#2e2e2e',
+      fixedrange: true,
+      automargin: false,
+      showspikes: false,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
+    },
+    yaxis: {
+      title: { text: '' },
+      range: yRange,
+      gridcolor: '#2e2e2e',
+      tickfont: { size: 12, color: '#e8e8e8' },
+      fixedrange: true,
+      showline: true,
+      linecolor: '#444',
+      linewidth: 1,
+    },
+    ...plotlyLegend(visProjects.length > 1, true),
+    hovermode: 'x unified',
+    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+    annotations: avgAnnotations,
+  };
+
+  const config = { displayModeBar: false, responsive: true };
+  const el = document.getElementById('measures-chart');
+  if (el._hasPlotly) {
+    Plotly.react('measures-chart', allTraces, layout, config);
+  } else {
+    Plotly.newPlot('measures-chart', allTraces, layout, config);
+    el._hasPlotly = true;
+  }
+  el.removeAllListeners('plotly_legendclick');
+  el.removeAllListeners('plotly_legenddoubleclick');
+  el.on('plotly_legendclick', function(eventData) {
+    const name = eventData.data[eventData.curveNumber]?.name;
+    const p = getProjects().find(p => p.name === name);
+    if (!p) return false;
+    selectMeasureProject(p.id);
+    return false;
+  });
+  el.on('plotly_legenddoubleclick', function() { return false; });
+  el.removeAllListeners('plotly_click');
+  el.on('plotly_click', function(eventData) {
+    if (!eventData.points.length) return;
+    const date = eventData.points[0].x;
+    if (selectedMeasureDate === date) {
+      selectedMeasureDate = null;
+    } else {
+      selectedMeasureDate = date;
+    }
+    renderMeasuresTable(visProjects, allData);
+  });
+
+  renderMeasuresTable(visProjects, allData);
+}
+
+function selectMeasureProject(id) {
+  selectedMeasureProject = id;
+  selectedMeasureDate = null;
+  renderMeasuresChart();
+}
+
+let selectedMeasureProject = null;
+let selectedMeasureDate = null;
+
+function showMoreMeasures() {
+  measuresLogVisible += 10;
+  const projects = getProjects();
+  const measProjects = projects.filter(p => (p.type || 'Hours') === 'Measure');
+  const visProjects = selectedMeasureProject
+    ? measProjects.filter(p => p.id === selectedMeasureProject)
+    : measProjects;
+  renderMeasuresTable(visProjects, load());
+}
+
+function renderMeasuresTable(visProjects, data) {
+  measuresLogVisible = measuresLogVisible || 10;
+  const ids = new Set(visProjects.map(p => p.id));
+  let tableData = data.filter(r => ids.has(r.project));
+  if (selectedMeasureDate) {
+    tableData = tableData.filter(r => r.date === selectedMeasureDate);
+  }
+  const rows = tableData.sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
+  const slice = rows.slice(0, measuresLogVisible);
+
+  const banner = selectedMeasureDate
+    ? `<div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Showing: <b style="color:#e8e8e8">${fmtDay(selectedMeasureDate)}</b> <a href="#" onclick="selectedMeasureDate=null;renderMeasuresChart();return false" style="color:#c87070;margin-left:8px;">✕ clear</a></div>`
+    : '';
+
+  if (!slice.length) {
+    document.getElementById('measures-table').innerHTML = banner + '<div class="empty">No entries yet.</div>';
+    document.getElementById('measures-more-wrap').style.display = 'none';
+    return;
+  }
+
+  const tableRows = slice.map(r => {
+    const color = projectColor(r.project);
+    const safeNote = (r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const safeTime = (r.time||'');
+    const rowId = `mrow-${r.date}-${r.project}-${safeTime.replace(':','')}`;
+    const dateTimeDisplay = safeTime ? `${fmtDay(r.date)} - ${safeTime}` : fmtDay(r.date);
+    return `<tr id="${rowId}">
+      <td class="dt-date date-cell" style="white-space:nowrap;">${dateTimeDisplay}</td>
+      <td class="time-cell" style="display:none;"></td>
+      <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
+      <td class="dt-hours hours-cell">${r.hours}</td>
+      <td style="color:#aaa;font-size:0.78rem;" class="note-cell">${r.note||''}</td>
+      <td class="dt-acts">
+        <button class="action-btn del del-btn" style="display:none;" onclick="deleteMeasureSession('${r.date}','${r.project}','${safeTime}')">✕</button>
+        <button class="action-btn edit-btn" onclick="startMeasureEdit('${r.date}','${r.project}','${safeTime}',${r.hours},'${safeNote}')" title="Edit">✏️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('measures-table').innerHTML = banner + `
+    <table>
+      <thead><tr>
+        <th class="dt-date">Date / Time</th>
+        <th class="dt-proj">Subject</th>
+        <th class="dt-hours">Value</th>
+        <th class="note-th">Note</th>
+        <th class="dt-acts">Edit</th>
+      </tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>`;
+
+  document.getElementById('measures-more-wrap').style.display = rows.length > measuresLogVisible ? 'block' : 'none';
+}
+
+function deleteMeasureSession(date, project, time) {
+  confirmDeleteRow('Delete entry for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
+    renderMeasuresChart();
+    autoBackup();
+  });
+}
+
+// ── Money table ──
+let moneyLogVisible = 10;
+
+function showMoreMoney() {
+  moneyLogVisible += 10;
+  renderMoneyTable();
+}
+
+function renderMoneyTable() {
+  moneyLogVisible = moneyLogVisible || 10;
+  const projects = getProjects();
+  const moneyProjects = projects.filter(p => p.type === 'Money');
+  const container = document.getElementById('money-container');
+  if (!moneyProjects.length) { container.style.display = 'none'; return; }
+  container.style.display = 'flex';
+
+  const ids = new Set(moneyProjects.map(p => p.id));
+  const data = load().filter(r => ids.has(r.project));
+  const sorted = [...data].sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
+  const slice = sorted.slice(0, moneyLogVisible);
+
+  if (!slice.length) {
+    document.getElementById('money-table').innerHTML = '<div class="empty">No money entries yet.</div>';
+    document.getElementById('money-more-wrap').style.display = 'none';
+    return;
+  }
+
+  const rows = slice.map(r => {
+    const color = projectColor(r.project);
+    const safeNote = (r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const rowId = `mrow-${r.date}-${r.project}-${(r.time||'').replace(':','')}`;
+    const timeLabel = r.time ? ` ${r.time}` : '';
+    return `<tr id="${rowId}">
+      <td class="dt-date date-cell">${fmtDay(r.date)}${timeLabel}</td>
+      <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
+      <td class="dt-subcat subcat-cell">${r.subcat||''}</td>
+      <td class="dt-hours hours-cell">$${Number(r.hours).toFixed(2)}</td>
+      <td class="note-cell" style="color:#aaa;font-size:0.78rem;">${r.note||''}</td>
+      <td class="dt-acts">
+        <button class="action-btn del del-btn" style="display:none;" onclick="deleteMoneySession('${r.date}','${r.project}','${r.time||''}')">✕</button>
+        <button class="action-btn edit-btn" onclick="startMoneyEdit('${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}')" title="Edit">✏️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('money-table').innerHTML = `
+    <table>
+      <thead><tr>
+        <th class="dt-date">Date</th>
+        <th class="dt-proj">Subject</th>
+        <th class="dt-subcat">Sub-category</th>
+        <th class="dt-hours">Amount</th>
+        <th class="note-th">Note</th>
+        <th class="dt-acts">Edit</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  document.getElementById('money-more-wrap').style.display = sorted.length > moneyLogVisible ? 'block' : 'none';
+
+  // wire up edit buttons (show del on edit click)
+  document.getElementById('money-table').querySelectorAll('tr').forEach(row => {
+    const editBtn = row.querySelector('.edit-btn');
+    const delBtn  = row.querySelector('.del-btn');
+    if (editBtn && delBtn) {
+      editBtn.addEventListener('click', () => { delBtn.style.display = ''; });
+    }
+  });
+}
+
+function deleteMoneySession(date, project, time) {
+  confirmDeleteRow('Delete entry for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
+    renderMoneyTable();
+    autoBackup();
+  });
+}
+
+function startMoneyEdit(date, project, time, curH, curSub, curNote) {
+  const rowId = `mrow-${date}-${project}-${time.replace(':','')}`;
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  const subcats = getProjects().find(p => p.id === project)?.subcats || [];
+  const subcatOpts = subcats.map(s => `<option value="${s}"${s===curSub?' selected':''}>`).join('');
+  const k = `${date}-${project}-${time.replace(':','')}`;
+  row.querySelector('.date-cell').innerHTML =
+    `<input class="edit-input" id="mmd-${k}" type="date" value="${date}" style="width:110px;" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">
+     <input class="edit-input" id="mmt-${k}" value="${time}" placeholder="HH:MM" style="width:54px;" onkeydown="tableTimeKey(event,this);moneyEditKey(event,'${date}','${project}','${time}')">`;
+  row.querySelector('.subcat-cell').innerHTML =
+    `<input list="money-subcat-list-${k}" class="edit-sel" id="mms-${k}" value="${curSub||''}" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">
+     <datalist id="money-subcat-list-${k}">${subcatOpts}</datalist>`;
+  row.querySelector('.hours-cell').innerHTML =
+    `<input class="edit-input" id="mmh-${k}" type="number" step="1" value="${Math.round(curH)}" style="width:80px;" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">`;
+  row.querySelector('.note-cell').innerHTML =
+    `<input class="edit-note" id="mmn-${k}" value="${curNote||''}" placeholder="note" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">`;
+  row.querySelector('.dt-acts').innerHTML =
+    `<button class="action-btn del del-btn" onclick="deleteMoneySession('${date}','${project}','${time}')" title="Delete">🗑</button>
+     <button class="action-btn cancel" onclick="renderMoneyTable()" title="Cancel">✕</button>
+     <button class="action-btn save" onclick="saveMoneyEdit('${date}','${project}','${time}')" title="Save">✓</button>`;
+}
+
+function moneyEditKey(e, date, project, time) {
+  if (e.key === 'Enter') saveMoneyEdit(date, project, time);
+  if (e.key === 'Escape') renderMoneyTable();
+}
+
+function saveMoneyEdit(date, project, time) {
+  const k = `${date}-${project}-${time.replace(':','')}`;
+  const newDate = document.getElementById(`mmd-${k}`)?.value || date;
+  const newTime = document.getElementById(`mmt-${k}`)?.value.trim() || time;
+  const val = parseFloat(document.getElementById(`mmh-${k}`).value);
+  const subcat = document.getElementById(`mms-${k}`).value.trim();
+  const note = document.getElementById(`mmn-${k}`).value.trim();
+  if (isNaN(val)) { alert('Enter a valid amount.'); return; }
+  const data = load();
+  const rec = data.find(r => r.date === date && r.project === project && (r.time||'') === time);
+  if (rec) { rec.date = newDate; rec.hours = Math.round(val); rec.time = newTime||undefined; rec.subcat = subcat; rec.note = note; save(data); }
+  renderMoneyTable();
+  autoBackup();
+}
+
+// ── Init ──
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.querySelector('#log-table .edit-input, #log-table .edit-note')) { render(); return; }
+  if (document.querySelector('#measures-table .edit-input, #measures-table .edit-note')) { renderMeasuresChart(); return; }
+  if (document.querySelector('#money-table .edit-input, #money-table .edit-note')) { renderMoneyTable(); return; }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  if (!_hasLS) document.getElementById('ls-warn').style.display='block';
+  if (isMobile()) {
+    chartRange = 'week';
+    projChartRange = 'week';
+    measureChartRange = 'week';
+    document.querySelectorAll('.range-btn.active').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.range-btn[onclick*="\'week\'"]').forEach(b => b.classList.add('active'));
+  }
+  document.getElementById('inp-date').value=today();
+  logVisible = 10;
+  measuresLogVisible = 10;
+  moneyLogVisible = 10;
+  ensureDefaultProject();
+  render();
+  updateGearBtn();
+  gistLoad();
+  window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); renderMeasuresChart(); });
+  // re-render charts after layout settles so isMobile() reads correct width
+  setTimeout(() => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); renderMeasuresChart(); }, 100);
+});
+</script>
+</body>
+</html>
