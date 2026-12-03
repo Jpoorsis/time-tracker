@@ -229,17 +229,11 @@
 </div>
 
 <!-- Hours container -->
-<div style="margin-bottom:14px;">
-  <div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:0;background:#1a2020;border:1px solid #263030;border-radius:10px;padding:12px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:0.82rem;font-weight:700;color:#7ab8b8;">Hours</span>
-      <button id="hours-collapse-btn" onclick="toggleHoursContainer()" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.82rem;padding:2px 6px;">▲ hide</button>
-    </div>
 <!-- Hours container -->
-<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1a2020;border:1px solid #263030;border-radius:10px;padding:12px;">
+<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#1a2020;border:1px solid #263030;border-radius:10px;padding:12px;">
   <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
   <div style="display:flex;flex-direction:column;gap:10px;">
-    <div class="section" style="width:100%;padding:14px 16px;background:#202a2a;border-color:#2a3838;">
+    <div class="section" style="width:100%;padding:14px 16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
         <div id="proj-range-btns" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
@@ -254,7 +248,7 @@
       </div>
       <div id="proj-chart" style="width:100%;height:220px;"></div>
     </div>
-    <div class="section" style="width:100%;padding:14px 16px;background:#202a2a;border-color:#2a3838;">
+    <div class="section" style="width:100%;padding:14px 16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Hours</span>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
@@ -276,7 +270,7 @@
     </div>
   </div>
   <!-- All sessions -->
-  <div class="section" style="background:#202a2a;border-color:#2a3838;">
+  <div class="section">
     <div id="log-table"></div>
     <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
       <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
@@ -287,7 +281,7 @@
 <!-- Measures container -->
 <div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1c1a22;border:1px solid #2a2838;border-radius:10px;padding:12px;">
   <!-- Measures chart -->
-  <div class="section" id="measures-section" style="display:none;background:#221e2a;border-color:#302840;">
+  <div class="section" id="measures-section" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
       <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
@@ -306,7 +300,7 @@
     </div>
   </div>
   <!-- Measures table -->
-  <div class="section" id="measures-table-section" style="display:none;background:#221e2a;border-color:#302840;">
+  <div class="section" id="measures-table-section" style="display:none;">
     <div id="measures-table"></div>
     <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
       <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
