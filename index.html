@@ -8,7 +8,7 @@
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; background: #1a1a1a; color: #d4d4d4; min-height: 100vh; padding: 16px; }
+  body { font-family: system-ui, sans-serif; background: #2b2b2b; color: #d4d4d4; min-height: 100vh; padding: 16px; font-size: 14px; }
 
   /* ── Row 1 ── */
   .row1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -27,7 +27,7 @@
   input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
   @keyframes flash-success { 0%,100% { background:#404040; color:#fff; } 40% { background:#2d6a2d; color:#90e890; } }
-  .flash-ok { animation: flash-success 0.6s ease; }
+  .flash-ok { animation: flash-success 1.4s ease; }
   input[type=text]   { width: 68px; }
   input:focus { border-color: #777; }
   input::placeholder { color: #555; }
@@ -85,7 +85,7 @@
   /* Tables */
   table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: fixed; }
   th { text-align: left; padding: 5px 10px; color: #e8e8e8; font-weight: 600; font-size: 0.82rem; border-bottom: 1px solid #2e2e2e; }
-  td { padding: 6px 10px; border-bottom: 1px solid #222; vertical-align: middle; color: #e8e8e8; font-size: 0.82rem; }
+  td { padding: 4px 10px; border-bottom: 1px solid #222; vertical-align: middle; color: #e8e8e8; font-size: 0.82rem; height: 32px; max-height: 32px; overflow: hidden; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: #2a2a2a; }
 
@@ -103,15 +103,18 @@
   .dt-hours { width: 10%; white-space: nowrap; }
   .dt-acts  { width: 10%; white-space: nowrap; }
 
-  .edit-input { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 2px 6px; font-size: 0.82rem; outline: none; width: 62px; }
+  .edit-input { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 6px; font-size: 0.82rem; outline: none; width: 62px; height: 22px; box-sizing: border-box; }
   .edit-input:focus { border-color: #888; }
-  .edit-note  { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 2px 6px; font-size: 0.78rem; outline: none; width: 100%; font-family: inherit; }
-  .edit-sel   { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 2px 4px; font-size: 0.78rem; outline: none; max-width: 90px; }
-  .action-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.75rem; padding: 1px 5px; border-radius: 3px; }
+  .edit-note  { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 6px; font-size: 0.78rem; outline: none; width: 100%; height: 22px; box-sizing: border-box; font-family: inherit; }
+  .edit-sel   { background: #2e2e2e; border: 1px solid #555; border-radius: 4px; color: #d4d4d4; padding: 1px 4px; font-size: 0.78rem; outline: none; max-width: 90px; height: 22px; box-sizing: border-box; }
+  .action-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.85rem; padding: 6px 8px; border-radius: 3px; min-height: 32px; }
   .action-btn:hover { color: #aaa; background: #2e2e2e; }
-  .action-btn.del:hover { color: #c87070; background: #2d1f1f; }
+  .action-btn.del { color: #c87070; }
+  .action-btn.del:hover { color: #e88080; background: #2d1f1f; }
   .action-btn.save { color: #70a870; }
   .action-btn.save:hover { color: #90c890; background: #1f2d1f; }
+  .action-btn.cancel { color: #c8a070; }
+  .action-btn.cancel:hover { color: #e8c090; background: #2d2318; }
 
   /* Color swatch */
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; flex-shrink: 0; }
@@ -135,7 +138,7 @@
   }
   .empty { color: #aaa; font-size: 0.82rem; text-align: center; padding: 14px; }
   .green { color: #7dc87d; } .red { color: #c87070; }
-  .range-btn { background:#1e1e1e; border:1px solid #333; border-radius:4px; color:#777; padding:2px 5px; font-size:0.70rem; cursor:pointer; }
+  .range-btn { background:#1e1e1e; border:1px solid #333; border-radius:4px; color:#777; padding:4px 6px; font-size:0.75rem; cursor:pointer; }
   .range-btn:hover { background:#2a2a2a; color:#bbb; }
   .range-btn.active { background:#1e1e1e; color:#e8a428; border-color:#e8a428; font-weight:700; }
 
@@ -166,8 +169,8 @@
   .pm-add-subcat input { flex: 1; font-size: 0.75rem; padding: 3px 7px; }
   .pm-add-subcat button { font-size: 0.75rem; padding: 3px 8px; }
   .pm-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
-  .pm-new { display: flex; gap: 8px; align-items: center; }
   .pm-new input { width: 150px; }
+  .pm-new .pm-card-header { flex:1; gap:8px; }
   .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 6px; border-radius:3px; color:#aaa; background:#333; letter-spacing:.03em; }
 </style>
 </head>
@@ -191,8 +194,20 @@
   </div>
 </div>
 
+<!-- Custom confirm modal -->
+<div id="confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:none;align-items:center;justify-content:center;">
+  <div style="background:#2a2a2a;border:1px solid #444;border-radius:10px;padding:24px 28px;min-width:300px;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:14px;">
+    <div id="confirm-msg" style="font-size:0.9rem;color:#e8e8e8;line-height:1.5;white-space:pre-wrap;"></div>
+    <input id="confirm-input" type="text" placeholder="Type DELETE to confirm" style="display:none;"/>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="secondary" id="confirm-cancel-btn">Cancel</button>
+      <button class="primary" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
 <!-- Log row -->
-<div style="margin-bottom:10px;background:#252525;border:1px solid #2e2e2e;border-radius:8px;padding:10px 12px;">
+<div style="margin-bottom:10px;background:#383838;border:1px solid #484848;border-radius:8px;padding:10px 12px;">
   <!-- Type toggle -->
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
     <div id="log-type-toggle" style="display:flex;border:1px solid #333;border-radius:5px;overflow:hidden;cursor:pointer;">
@@ -211,7 +226,7 @@
       <option value="1">✓ Done</option>
       <option value="0">✗ Not done</option>
     </select>
-    <button class="primary" onclick="logSession()">Add</button>
+    <button class="primary" onclick="logSession()" style="min-width:120px;">Add</button>
   </div>
   <!-- Measure fields -->
   <div id="log-fields-measure" class="log-row" style="margin-bottom:0;display:none;">
@@ -220,19 +235,19 @@
     <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" style="width:68px;" onkeydown="timeKey(event)">
     <input type="number" id="inp-measure" placeholder="value" step="0.1" style="width:88px;" onkeydown="measureKey(event)">
     <input type="text" id="inp-note-m" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logMeasure()">
-    <button class="primary" onclick="logMeasure()">Add</button>
+    <button class="primary" onclick="logMeasure()" style="min-width:120px;">Add</button>
   </div>
 </div>
 
 <!-- Hours container -->
 <!-- Hours container -->
-<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:10px;padding:12px;">
+<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
   <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
   <div style="display:flex;flex-direction:column;gap:10px;">
     <div class="section" style="width:100%;padding:14px 16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
-        <div id="proj-range-btns" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div id="proj-range-btns" style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
           <button class="range-btn" onclick="setProjRange(7,this)">1w</button>
           <button class="range-btn" onclick="setProjRange(30,this)">1m</button>
           <button class="range-btn active" onclick="setProjRange(60,this)">2m</button>
@@ -247,7 +262,7 @@
     <div class="section" style="width:100%;padding:14px 16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Hours</span>
-        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
           <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;">Daily</span>
           <span id="gran-weekly" style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Weekly</span>
@@ -267,7 +282,7 @@
   </div>
   <!-- All sessions -->
   <div class="section">
-    <div id="log-table"></div>
+    <div id="log-table" style="overflow-x:auto;"></div>
     <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
       <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
     </div>
@@ -275,12 +290,12 @@
 </div>
 
 <!-- Measures container -->
-<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:10px;padding:12px;">
+<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
       <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
-      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <button class="range-btn" onclick="setMeasureRange(7,this)">1w</button>
         <button class="range-btn" onclick="setMeasureRange(30,this)">1m</button>
         <button class="range-btn active" onclick="setMeasureRange(60,this)">2m</button>
@@ -292,12 +307,12 @@
     </div>
     <div style="display:flex;gap:12px;align-items:flex-start;">
       <div class="measure-sidebar" id="measure-sidebar"></div>
-      <div id="measures-chart" style="flex:1;min-width:0;height:300px;"></div>
+      <div id="measures-chart" style="flex:1;min-width:0;height:380px;"></div>
     </div>
   </div>
   <!-- Measures table -->
   <div class="section" id="measures-table-section" style="display:none;">
-    <div id="measures-table"></div>
+    <div id="measures-table" style="overflow-x:auto;"></div>
     <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
       <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
     </div>
@@ -305,24 +320,26 @@
 </div>
 
 <!-- Project manager -->
-<div class="section" id="pm-section" style="background:#1c1c1c;border-color:#2a2a2a;margin-bottom:14px;">
+<div class="section" id="pm-section" style="background:#383838;border-color:#484848;margin-bottom:14px;">
   <div class="section-header">
     <span class="section-title">Subjects</span>
     <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▼ show</button>
   </div>
   <div id="pm-body" style="display:none;">
     <div class="pm-grid" id="pm-grid"></div>
-    <div class="pm-new" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
-      <span id="pm-new-color-swatch" onclick="pickNewColor(this)" title="Pick a color" style="display:inline-block;width:18px;height:18px;border-radius:4px;background:#555;cursor:pointer;flex-shrink:0;border:2px solid #777;"></span>
-      <input type="hidden" id="pm-new-color" value="">
-      <input type="text" id="pm-new-name" placeholder="Subject name" style="flex:1;min-width:100px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
-      <select id="pm-new-type" style="flex-shrink:0;">
-        <option value="Hours">Hours</option>
-        <option value="Measure">Measure</option>
-        <option value="Boolean">Boolean</option>
-      </select>
-      <input type="text" id="pm-new-subcat" placeholder="Sub-category" style="flex:1;min-width:100px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
-      <button id="pm-add-btn" onclick="addProjectFromInput()" disabled style="opacity:0.4;cursor:not-allowed;">+ Add project</button>
+    <div class="pm-card pm-new" style="margin-top:4px;">
+      <div class="pm-card-header" style="flex:1;min-width:0;">
+        <span id="pm-new-color-swatch" onclick="pickNewColor(this)" title="Pick a color" style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#555;cursor:pointer;flex-shrink:0;border:1px solid #555;"></span>
+        <input type="hidden" id="pm-new-color" value="">
+        <input type="text" id="pm-new-name" placeholder="Subject name" style="width:140px;flex-shrink:0;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
+        <select id="pm-new-type" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;">
+          <option value="Hours">Hours</option>
+          <option value="Measure">Measure</option>
+          <option value="Boolean">Boolean</option>
+        </select>
+        <input type="text" id="pm-new-subcat" placeholder="Sub-category" style="flex:1;min-width:80px;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
+        <button id="pm-add-btn" onclick="addProjectFromInput()" disabled style="opacity:0.4;cursor:not-allowed;flex-shrink:0;">+ Add</button>
+      </div>
     </div>
   </div>
 </div>
@@ -333,7 +350,7 @@
 <select id="sel-project" style="display:none" onchange="setActiveProject(this.value)"></select>
 
 <!-- Data section -->
-<div class="section" style="background:#1c1c1c;border-color:#2a2a2a;margin-bottom:0;">
+<div class="section" style="background:#383838;border-color:#484848;margin-bottom:0;">
   <div class="section-header">
     <span class="section-title">Data</span>
     <button class="collapse-btn" id="data-toggle" onclick="toggleData()">▼ show</button>
@@ -428,7 +445,7 @@ function flashAddBtn() {
   btn.classList.remove('flash-ok');
   void btn.offsetWidth;
   btn.classList.add('flash-ok');
-  setTimeout(() => btn.classList.remove('flash-ok'), 650);
+  setTimeout(() => btn.classList.remove('flash-ok'), 1400);
 }
 
 function hoursKey(e) {
@@ -588,20 +605,58 @@ function addProjectFromInput() {
   render();
 }
 
-function confirmDelete(msg) {
-  const v = prompt(`${msg}\n\nType DELETE to confirm:`);
-  return v !== null && v.trim() === 'DELETE';
+function showModal(msg, requireTyping) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('confirm-overlay');
+    const msgEl   = document.getElementById('confirm-msg');
+    const inp     = document.getElementById('confirm-input');
+    const okBtn   = document.getElementById('confirm-ok-btn');
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+    msgEl.textContent = msg;
+    inp.style.display = requireTyping ? '' : 'none';
+    inp.value = '';
+    overlay.style.display = 'flex';
+    if (requireTyping) setTimeout(() => inp.focus(), 50);
+    else setTimeout(() => okBtn.focus(), 50);
+    function cleanup(result) {
+      overlay.style.display = 'none';
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      document.removeEventListener('keydown', onKey);
+      resolve(result);
+    }
+    function onOk() {
+      if (requireTyping && inp.value.trim() !== 'DELETE') { inp.style.borderColor='#c87070'; inp.focus(); return; }
+      cleanup(true);
+    }
+    function onCancel() { cleanup(false); }
+    function onKey(e) {
+      if (e.key === 'Escape') { cleanup(false); return; }
+      if (e.key === 'Enter') { onOk(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        document.activeElement === okBtn ? cancelBtn.focus() : okBtn.focus();
+      }
+    }
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    document.addEventListener('keydown', onKey);
+  });
 }
+function confirmDelete(msg) { return showModal(msg, true); }
+function confirmDeleteRow(msg) { return showModal(msg, false); }
 
 function deleteProject(id) {
   const data = load();
   const count = data.filter(r=>r.project===id).length;
   const p = getProjects().find(p=>p.id===id);
-  if (!confirmDelete(`Delete project "${p?.name}"?${count?' This will also delete '+count+' session(s).':''}`)) return;
-  save(data.filter(r=>r.project!==id));
-  saveProjects(getProjects().filter(p=>p.id!==id));
-  selectedProjects.delete(id);
-  render();
+  confirmDelete(`Delete project "${p?.name}"?${count?' This will also delete '+count+' session(s).':''}`).then(ok => {
+    if (!ok) return;
+    save(data.filter(r=>r.project!==id));
+    saveProjects(getProjects().filter(p=>p.id!==id));
+    selectedProjects.delete(id);
+    render();
+  });
 }
 
 function pickColor(id, swatchEl) {
@@ -661,10 +716,12 @@ function removeSubcat(id, subcat) {
   const projects = getProjects();
   const p = projects.find(p=>p.id===id);
   if (!p) return;
-  if (!confirmDelete(`Remove sub-category "${subcat}" from "${p.name}"?`)) return;
-  p.subcats = p.subcats.filter(s=>s!==subcat);
-  saveProjects(projects);
-  renderProjectManager();
+  confirmDelete(`Remove sub-category "${subcat}" from "${p.name}"?`).then(ok => {
+    if (!ok) return;
+    p.subcats = p.subcats.filter(s=>s!==subcat);
+    saveProjects(projects);
+    renderProjectManager();
+  });
 }
 
 // ── Settings ──
@@ -903,10 +960,12 @@ function logMeasure() {
 }
 
 function deleteSession(date, project) {
-  if (!confirmDelete('Delete entry for '+fmtDay(date)+(project?' ('+projectName(project)+')':'')+' ?')) return;
-  save(load().filter(r=>!(r.date===date && r.project===project)));
-  render();
-  autoBackup();
+  confirmDeleteRow('Delete entry for '+fmtDay(date)+(project?' ('+projectName(project)+')':'')+' ?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r=>!(r.date===date && r.project===project)));
+    render();
+    autoBackup();
+  });
 }
 
 function startEdit(date, project, curH, curSub, curNote) {
@@ -927,19 +986,19 @@ function startEdit(date, project, curH, curSub, curNote) {
   }
   row.querySelector('.date-cell').innerHTML =
     `<input class="edit-input" id="ed-${date}-${project}" type="date" value="${date}" style="width:120px;" onkeydown="editKey(event,'${date}','${project}')">`;
-  row.querySelector('.hours-cell').innerHTML=
-    `${valueInput}
-     <button class="action-btn save" onclick="saveEdit('${date}','${project}')">✓</button>
-     <button class="action-btn" onclick="render()">✕</button>`;
+  row.querySelector('.hours-cell').innerHTML= `${valueInput}`;
   row.querySelector('.subcat-cell').innerHTML=
     `<input list="edit-subcat-list-${date}" class="edit-sel" id="es-${date}-${project}" value="${curSub||''}">
      <datalist id="edit-subcat-list-${date}">${subcatOpts}</datalist>`;
   row.querySelector('.note-cell').innerHTML=
     `<input class="edit-note" id="en-${date}-${project}" value="${curNote||''}" placeholder="note" onkeydown="editKey(event,'${date}','${project}')">`;
-  row.querySelector('.edit-btn').style.display='none';
-  document.getElementById(`eh-${date}-${project}`).focus();
+  row.querySelector('.dt-acts').innerHTML=
+    `<button class="action-btn del del-btn" onclick="deleteSession('${date}','${project}')" title="Delete row">🗑</button>
+     <button class="action-btn cancel" onclick="render()" title="Cancel">✕</button>
+     <button class="action-btn save" onclick="saveEdit('${date}','${project}')" title="Save">✓</button>`;
 }
 function editKey(e,date,project) { if(e.key==='Enter') saveEdit(date,project); if(e.key==='Escape') render(); }
+function measureEditKey(e,date,project,time) { if(e.key==='Enter') saveMeasureEdit(date,project,time); if(e.key==='Escape') renderMeasuresChart(); }
 function saveEdit(date, project) {
   const type = projectType(project);
   let hours;
@@ -1452,8 +1511,8 @@ function renderLogTable(data) {
       <td class="dt-hours hours-cell">${fmtValue(r.hours, r.project)}</td>
       <td style="color:#aaa;font-size:0.78rem;" class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startEdit('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}')">edit</button>
-        <button class="action-btn del" onclick="deleteSession('${r.date}','${r.project}')">✕</button>
+        <button class="action-btn del del-btn" style="display:none;" onclick="deleteSession('${r.date}','${r.project}')">✕</button>
+        <button class="action-btn edit-btn" onclick="startEdit('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}')" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -1468,7 +1527,7 @@ function renderLogTable(data) {
         <th class="dt-subcat">Sub-category</th>
         <th class="dt-hours">Value</th>
         <th>Note</th>
-        <th class="dt-acts"></th>
+        <th class="dt-acts">Edit</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
@@ -1500,8 +1559,8 @@ function renderProjectManager() {
     const editing = pmEditingId === p.id;
     return `
     <div class="pm-card">
-      <div class="pm-card-header">
-        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;${editing?'cursor:pointer;':''}${editing?'border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
+      <div class="pm-card-header" style="flex:1;">
+        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;${editing?'cursor:pointer;border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
         <span class="pm-name" style="${editing?'cursor:pointer;border-bottom:1px dashed #555;':''}" ${editing?`title="Click to rename" onclick="startRenameProject('${p.id}',this)"`:''}>${p.name}</span>
         ${editing
           ? `<select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;" onchange="changeProjectType('${p.id}',this.value)">
@@ -1509,29 +1568,28 @@ function renderProjectManager() {
                <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
                <option value="Boolean"${type==='Boolean'?' selected':''}>Boolean</option>
              </select>
-             <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
+             <div class="pm-subcats" id="pm-subcats-${p.id}" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
+               ${p.subcats.map(s=>`
+                 <span class="pm-tag">
+                   <span class="pm-tag-label" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)" style="cursor:pointer;">${s}</span>
+                   <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
+                 </span>`).join('')}
+               ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">No sub-categories</span>':''}
+             </div>
+             <div class="pm-add-subcat" style="display:flex;gap:4px;align-items:center;">
+               <input type="text" id="pm-sc-${p.id}" placeholder="Add sub-category" style="width:110px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">
+               <button onclick="const i=document.getElementById('pm-sc-${p.id}');addSubcat('${p.id}',i.value);i.value='';">+</button>
+             </div>
+             <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project" style="margin-left:auto;">✕</button>
              <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓ done</button>`
           : `<span class="type-badge">${type}</span>
-             <button class="action-btn" onclick="pmEditingId='${p.id}';renderProjectManager()" title="Edit">edit</button>`
+             <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
+               ${p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('')}
+               ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':''}
+             </div>
+             <button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';renderProjectManager()" title="Edit">✏️</button>`
         }
       </div>
-      ${editing ? `
-      <div class="pm-subcats" id="pm-subcats-${p.id}" style="flex:1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-        ${p.subcats.map(s=>`
-          <span class="pm-tag">
-            <span class="pm-tag-label" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)" style="cursor:pointer;">${s}</span>
-            <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
-          </span>`).join('')}
-        ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">No sub-categories</span>':''}
-      </div>
-      <div class="pm-add-subcat" style="display:flex;gap:4px;align-items:center;">
-        <input type="text" id="pm-sc-${p.id}" placeholder="Add sub-category" style="width:110px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">
-        <button onclick="const i=document.getElementById('pm-sc-${p.id}');addSubcat('${p.id}',i.value);i.value='';">+</button>
-      </div>` : `
-      <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:20px;">
-        ${p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('')}
-        ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':''}
-      </div>`}
     </div>`;
   }).join('');
 }
@@ -1587,16 +1645,16 @@ function startMeasureEdit(date, project, time, curH, curNote) {
   if (!row) return;
   const k = `${date}-${project}-${safeTime.replace(':','')}`;
   row.querySelector('.date-cell').innerHTML =
-    `<input class="edit-input" id="med-${k}" type="date" value="${date}" style="width:110px;" onkeydown="if(event.key==='Enter') saveMeasureEdit('${date}','${project}','${safeTime}')">`;
-  row.querySelector('.time-cell').innerHTML =
-    `<input class="edit-input" id="met-${k}" value="${safeTime}" style="width:54px;" onkeydown="if(event.key==='Enter') saveMeasureEdit('${date}','${project}','${safeTime}')">`;
+    `<input class="edit-input" id="med-${k}" type="date" value="${date}" style="width:110px;" onkeydown="measureEditKey(event,'${date}','${project}','${safeTime}')">
+     <input class="edit-input" id="met-${k}" value="${safeTime}" placeholder="HH:MM" style="width:54px;" onkeydown="tableTimeKey(event,this);measureEditKey(event,'${date}','${project}','${safeTime}')">`;
   row.querySelector('.hours-cell').innerHTML =
-    `<input class="edit-input" id="meh-${k}" type="number" step="0.1" value="${curH}" style="width:70px;" onkeydown="if(event.key==='Enter') saveMeasureEdit('${date}','${project}','${safeTime}')">
-     <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}','${safeTime}')">✓</button>
-     <button class="action-btn" onclick="renderMeasuresChart()">✕</button>`;
+    `<input class="edit-input" id="meh-${k}" type="number" step="0.1" value="${curH}" style="width:70px;" onkeydown="measureEditKey(event,'${date}','${project}','${safeTime}')">`;
   row.querySelector('.note-cell').innerHTML =
-    `<input class="edit-note" id="men-${k}" value="${curNote||''}" placeholder="note" onkeydown="if(event.key==='Enter') saveMeasureEdit('${date}','${project}','${safeTime}')">`;
-  row.querySelector('.edit-btn').style.display = 'none';
+    `<input class="edit-note" id="men-${k}" value="${curNote||''}" placeholder="note" onkeydown="measureEditKey(event,'${date}','${project}','${safeTime}')">`;
+  row.querySelector('.dt-acts').innerHTML =
+    `<button class="action-btn del del-btn" onclick="deleteMeasureSession('${date}','${project}','${safeTime}')" title="Delete row">🗑</button>
+     <button class="action-btn cancel" onclick="renderMeasuresChart()" title="Cancel">✕</button>
+     <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}','${safeTime}')" title="Save">✓</button>`;
   document.getElementById(`meh-${k}`).focus();
 }
 
@@ -1791,7 +1849,7 @@ function renderMeasuresChart() {
 
   const layout = {
     ...PLOTLY_DARK,
-    height: 300,
+    height: 380,
     margin: { t: 10, r: visProjects.length > 1 ? 120 : 16, b: 55, l: 42 },
     xaxis: {
       range: [startDate, today()],
@@ -1800,6 +1858,8 @@ function renderMeasuresChart() {
       tickfont: { size: 10, color: '#aaa' },
       gridcolor: '#2e2e2e',
       fixedrange: true,
+      automargin: false,
+      showspikes: false,
       showline: true,
       linecolor: '#444',
       linewidth: 1,
@@ -1898,14 +1958,16 @@ function renderMeasuresTable(visProjects, data) {
     const safeNote = (r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     const safeTime = (r.time||'');
     const rowId = `mrow-${r.date}-${r.project}-${safeTime.replace(':','')}`;
+    const dateTimeDisplay = safeTime ? `${fmtDay(r.date)} - ${safeTime}` : fmtDay(r.date);
     return `<tr id="${rowId}">
-      <td class="dt-date date-cell">${fmtDay(r.date)}</td>
+      <td class="dt-date date-cell" style="white-space:nowrap;">${dateTimeDisplay}</td>
+      <td class="time-cell" style="display:none;"></td>
       <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
       <td class="dt-hours hours-cell">${r.hours}</td>
       <td style="color:#aaa;font-size:0.78rem;" class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startMeasureEdit('${r.date}','${r.project}','${safeTime}',${r.hours},'${safeNote}')">edit</button>
-        <button class="action-btn del" onclick="deleteMeasureSession('${r.date}','${r.project}','${safeTime}')">✕</button>
+        <button class="action-btn del del-btn" style="display:none;" onclick="deleteMeasureSession('${r.date}','${r.project}','${safeTime}')">✕</button>
+        <button class="action-btn edit-btn" onclick="startMeasureEdit('${r.date}','${r.project}','${safeTime}',${r.hours},'${safeNote}')" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -1913,12 +1975,11 @@ function renderMeasuresTable(visProjects, data) {
   document.getElementById('measures-table').innerHTML = banner + `
     <table>
       <thead><tr>
-        <th class="dt-date">Date</th>
-        <th class="dt-hours">Time</th>
+        <th class="dt-date">Date / Time</th>
         <th class="dt-proj">Subject</th>
         <th class="dt-hours">Value</th>
         <th>Note</th>
-        <th class="dt-acts"></th>
+        <th class="dt-acts">Edit</th>
       </tr></thead>
       <tbody>${tableRows}</tbody>
     </table>`;
@@ -1927,13 +1988,20 @@ function renderMeasuresTable(visProjects, data) {
 }
 
 function deleteMeasureSession(date, project, time) {
-  if (!confirmDelete('Delete entry for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?')) return;
-  save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
-  renderMeasuresChart();
-  autoBackup();
+  confirmDeleteRow('Delete entry for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
+    renderMeasuresChart();
+    autoBackup();
+  });
 }
 
 // ── Init ──
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.querySelector('#log-table .edit-input, #log-table .edit-note')) { render(); return; }
+  if (document.querySelector('#measures-table .edit-input, #measures-table .edit-note')) { renderMeasuresChart(); return; }
+});
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
   document.getElementById('inp-date').value=today();
