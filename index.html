@@ -600,7 +600,7 @@ function addProjectFromInput() {
   const projects = getProjects();
   if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Subject already exists.'); return; }
   const obj = newProjectObj(name, projects);
-  obj.color = color;
+  if (color) obj.color = color;
   obj.type = type;
   obj.subcats = subcat ? [subcat] : [];
   projects.push(obj);
@@ -954,7 +954,7 @@ function startEdit(date, project, curH, curSub, curNote) {
   const type = projectType(project);
   let valueInput;
   if (type === 'Boolean') {
-    valueInput = `<select class="edit-sel" id="eh-${date}-${project}">
+    valueInput = `<select class="edit-sel" id="eh-${date}-${project}" onkeydown="editKey(event,'${date}','${project}')">
       <option value="1"${curH?'selected':''}>✓ Done</option>
       <option value="0"${!curH?'selected':''}>✗ Not done</option>
     </select>`;
@@ -965,7 +965,7 @@ function startEdit(date, project, curH, curSub, curNote) {
     `<input class="edit-input" id="ed-${date}-${project}" type="date" value="${date}" style="width:120px;" onkeydown="editKey(event,'${date}','${project}')">`;
   row.querySelector('.hours-cell').innerHTML= `${valueInput}`;
   row.querySelector('.subcat-cell').innerHTML=
-    `<input list="edit-subcat-list-${date}" class="edit-sel" id="es-${date}-${project}" value="${curSub||''}">
+    `<input list="edit-subcat-list-${date}" class="edit-sel" id="es-${date}-${project}" value="${curSub||''}" onkeydown="editKey(event,'${date}','${project}')">
      <datalist id="edit-subcat-list-${date}">${subcatOpts}</datalist>`;
   row.querySelector('.note-cell').innerHTML=
     `<input class="edit-note" id="en-${date}-${project}" value="${curNote||''}" placeholder="note" onkeydown="editKey(event,'${date}','${project}')">`;
@@ -1076,6 +1076,10 @@ async function gistLoad() {
     const d = JSON.parse(content);
     let projects = Array.isArray(d.projects) ? d.projects : [];
     let sessions = Array.isArray(d.sessions) ? d.sessions : [];
+    // merge: keep any local projects not in gist (added since last sync)
+    const localProjects = getProjects();
+    const gistIds = new Set(projects.map(p => p.id));
+    localProjects.forEach(p => { if (!gistIds.has(p.id)) projects.push(p); });
     if (!projects.length) projects = [{ id:'celpip', name:'CELPIP', color: PALETTE[0], subcats:[] }];
     lsSet('study_projects', JSON.stringify(projects));
     migrate(sessions, projects);
@@ -1156,8 +1160,8 @@ function render() {
 
   renderProjChart(data, projects);
   renderHoursChart(fdata, projects);
-  logVisible = 10;
-  measuresLogVisible = 10;
+  if (!logVisible || logVisible < 10) logVisible = 10;
+  if (!measuresLogVisible || measuresLogVisible < 10) measuresLogVisible = 10;
   renderLogTable(fdata);
   renderMeasuresChart();
   renderProjectManager();
@@ -1223,6 +1227,7 @@ function setProjRange(n, btn) {
 function setRange(n, btn) {
   chartRange = n;
   selectedBarRange = null;
+  logVisible = 10;
   document.querySelectorAll('.range-btn[onclick^="setRange"]').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderHoursChart(filteredSessions(), getProjects());
@@ -1688,6 +1693,7 @@ let measureChartRange = 60;
 function setMeasureRange(n, btn) {
   measureChartRange = n;
   selectedMeasureDate = null;
+  measuresLogVisible = 10;
   document.querySelectorAll('#measures-section .range-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderMeasuresChart();
@@ -2007,6 +2013,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.range-btn[onclick*="\'week\'"]').forEach(b => b.classList.add('active'));
   }
   document.getElementById('inp-date').value=today();
+  logVisible = 10;
+  measuresLogVisible = 10;
   ensureDefaultProject();
   render();
   updateGearBtn();
