@@ -705,6 +705,7 @@ function renameProject(id, newName) {
   saveProjects(projects);
   render();
 }
+function renameProjectDirect(id, newName) { renameProject(id, newName); }
 
 function addSubcat(id, subcat) {
   if (!subcat.trim()) return;
@@ -1552,35 +1553,32 @@ function renderProjectManager() {
     return `
     <div class="pm-card">
       <div class="pm-card-header" style="flex:1;">
-        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;${editing?'cursor:pointer;border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
-        <span class="pm-name" style="${editing?'cursor:pointer;border-bottom:1px dashed #555;':''}" ${editing?`title="Click to rename" onclick="startRenameProject('${p.id}',this)"`:''}>${p.name}</span>
+        <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0;${editing?'cursor:pointer;border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
         ${editing
-          ? `<select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;" onchange="changeProjectType('${p.id}',this.value)">
+          ? `<input class="pm-name-input" value="${p.name}" style="width:120px;flex-shrink:0;" onkeydown="if(event.key==='Enter')pmSaveDone('${p.id}',this);if(event.key==='Escape')pmSaveDone('${p.id}',this);" onchange="renameProjectDirect('${p.id}',this.value)">`
+          : `<span class="pm-name">${p.name}</span>`}
+        ${editing
+          ? `<select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;" onchange="changeProjectType('${p.id}',this.value)">
                <option value="Hours"${type==='Hours'?' selected':''}>Hours</option>
                <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
                <option value="Boolean"${type==='Boolean'?' selected':''}>Boolean</option>
-             </select>
-             <div class="pm-subcats" id="pm-subcats-${p.id}" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
-               ${p.subcats.map(s=>`
-                 <span class="pm-tag">
-                   <span class="pm-tag-label" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)" style="cursor:pointer;">${s}</span>
-                   <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
-                 </span>`).join('')}
-               ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">No sub-categories</span>':''}
-             </div>
-             <div class="pm-add-subcat" style="display:flex;gap:4px;align-items:center;">
-               <input type="text" id="pm-sc-${p.id}" placeholder="Add sub-category" style="width:110px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">
-               <button onclick="const i=document.getElementById('pm-sc-${p.id}');addSubcat('${p.id}',i.value);i.value='';">+</button>
-             </div>
-             <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project" style="margin-left:auto;">✕</button>
-             <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓ done</button>`
-          : `<span class="type-badge">${type}</span>
-             <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
-               ${p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('')}
-               ${!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':''}
-             </div>
-             <button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';renderProjectManager()" title="Edit">✏️</button>`
-        }
+             </select>`
+          : `<span class="type-badge">${type}</span>`}
+        <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1;">
+          ${editing
+            ? p.subcats.map(s=>`
+                <span class="pm-tag">
+                  <span class="pm-tag-label" style="cursor:pointer;" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)">${s}</span>
+                  <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
+                </span>`).join('') +
+              `<input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:2px 6px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">`
+            : p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('') +
+              (!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':'')}
+        </div>
+        ${editing
+          ? `<button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
+             <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓</button>`
+          : `<button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';renderProjectManager()" title="Edit">✏️</button>`}
       </div>
     </div>`;
   }).join('');
