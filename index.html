@@ -2294,7 +2294,11 @@ function renderMoneyChart() {
   const config = { displayModeBar: false, responsive: true };
   const el = document.getElementById('money-chart');
   if (el._hasPlotly) {
+    const prevVisible = {};
+    (el.data || []).forEach(t => { if (t.name) prevVisible[t.name] = t.visible; });
+    traces.forEach(t => { if (prevVisible[t.name] !== undefined) t.visible = prevVisible[t.name]; });
     Plotly.react('money-chart', traces, layout, config);
+    moneyRescaleY(traces);
   } else {
     Plotly.newPlot('money-chart', traces, layout, config);
     el._hasPlotly = true;
@@ -2307,7 +2311,6 @@ function renderMoneyChart() {
       if (!eventData.points.length) return;
       const pt = eventData.points[0];
       const clickedX = pt.x;
-      // find bucket by matching x value (weekly uses end-of-week date as x)
       const b = el._buckets.find(b => {
         const bx = moneyChartWly === 'weekly' ? addDays(b.date, 6) : b.date;
         return bx === clickedX;
@@ -2326,20 +2329,23 @@ function renderMoneyChart() {
       const cur = eventData.data[ci].visible;
       const next = (cur === 'legendonly') ? true : 'legendonly';
       Plotly.restyle('money-chart', { visible: next }, [ci]);
-      setTimeout(() => {
-        const gd = document.getElementById('money-chart');
-        const perX = {};
-        gd.data.forEach(t => {
-          if (t.visible === 'legendonly' || t.type !== 'bar') return;
-          t.x.forEach((x, i) => { if (t.y[i]) perX[x] = (perX[x] || 0) + t.y[i]; });
-        });
-        const vals = Object.values(perX);
-        const yMax = vals.length ? Math.max(...vals) : 1;
-        Plotly.relayout('money-chart', { 'yaxis.range': [0, yMax * 1.1] });
-      }, 0);
+      setTimeout(() => moneyRescaleY(document.getElementById('money-chart').data), 0);
       return false;
     });
   }
+}
+
+function moneyRescaleY(traces) {
+  const hasHidden = traces.some(t => t.visible === 'legendonly');
+  if (!hasHidden) return;
+  const perX = {};
+  traces.forEach(t => {
+    if (t.visible === 'legendonly' || t.type !== 'bar') return;
+    t.x.forEach((x, i) => { if (t.y[i]) perX[x] = (perX[x] || 0) + t.y[i]; });
+  });
+  const vals = Object.values(perX);
+  const yMax = vals.length ? Math.max(...vals) : 1;
+  Plotly.relayout('money-chart', { 'yaxis.range': [0, yMax * 1.1] });
 }
 
 // ── Money table ──
