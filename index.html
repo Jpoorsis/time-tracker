@@ -87,10 +87,12 @@
     #log-entry-row.log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
     #log-entry-row.log-row button.primary { min-width: 0 !important; width: 100%; padding: 14px; font-size: 1rem; border-radius: 6px; }
     .note-cell, .note-th { display: none; }
-    #money-chart-header > div > div:last-child { flex-wrap: wrap; }
-    #money-gran-toggle { order: 3; width: 100%; display: flex !important; justify-content: flex-end; }
+    #money-chart-header { flex-wrap: wrap; align-items: center; }
+    #money-chart-controls { flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    #money-gran-toggle { order: 2; width: 100%; display: flex; justify-content: flex-end; border: none !important; }
+    #money-gran-toggle span { border: 1px solid #333; }
+    #money-ctrl-divider { display: none; }
     #money-range-btns { order: 1; }
-    #money-chart-header > div > div:last-child > div[style*="width:1px"] { display: none; }
   }
 
   /* ── Sections ── */
@@ -331,24 +333,22 @@
 <div id="money-container" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
   <!-- Money chart -->
   <div class="section" id="money-chart-section">
-    <div id="money-chart-header" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Money</span>
-        <div style="display:flex;align-items:center;gap:2px;">
-          <div id="money-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
-            <span id="money-gran-daily"   onclick="setMoneyGranularity('daily')"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;cursor:pointer;">Daily</span>
-            <span id="money-gran-weekly"  onclick="setMoneyGranularity('weekly')"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Weekly</span>
-            <span id="money-gran-monthly" onclick="setMoneyGranularity('monthly')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;cursor:pointer;">Monthly</span>
-          </div>
-          <div style="width:1px;height:14px;background:#3a3a3a;"></div>
-          <div id="money-range-btns" style="display:flex;align-items:center;gap:2px;">
-            <button class="range-btn"        onclick="setMoneyRange('week',this)">W</button>
-            <button class="range-btn"        onclick="setMoneyRange(30,this)">1m</button>
-            <button class="range-btn active" onclick="setMoneyRange(60,this)">2m</button>
-            <button class="range-btn"        onclick="setMoneyRange(90,this)">3m</button>
-            <button class="range-btn"        onclick="setMoneyRange(365,this)">1y</button>
-            <button class="range-btn"        onclick="setMoneyRange(0,this)">All</button>
-          </div>
+    <div id="money-chart-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:4px;">
+      <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Money</span>
+      <div id="money-chart-controls" style="display:flex;align-items:center;gap:2px;">
+        <div id="money-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
+          <span id="money-gran-daily"   onclick="setMoneyGranularity('daily')"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;cursor:pointer;">Daily</span>
+          <span id="money-gran-weekly"  onclick="setMoneyGranularity('weekly')"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Weekly</span>
+          <span id="money-gran-monthly" onclick="setMoneyGranularity('monthly')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;cursor:pointer;">Monthly</span>
+        </div>
+        <div id="money-ctrl-divider" style="width:1px;height:14px;background:#3a3a3a;"></div>
+        <div id="money-range-btns" style="display:flex;align-items:center;gap:2px;">
+          <button class="range-btn"        onclick="setMoneyRange('week',this)">W</button>
+          <button class="range-btn"        onclick="setMoneyRange(30,this)">1m</button>
+          <button class="range-btn active" onclick="setMoneyRange(60,this)">2m</button>
+          <button class="range-btn"        onclick="setMoneyRange(90,this)">3m</button>
+          <button class="range-btn"        onclick="setMoneyRange(365,this)">1y</button>
+          <button class="range-btn"        onclick="setMoneyRange(0,this)">All</button>
         </div>
       </div>
     </div>
