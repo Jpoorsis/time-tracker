@@ -1574,6 +1574,24 @@ function renderHoursChart(data, projects) {
       logVisible = 10;
       renderLogTable(filteredSessions());
     });
+    el.on('plotly_legendclick', function(eventData) {
+      const ci = eventData.curveNumber;
+      const cur = eventData.data[ci].visible;
+      const next = (cur === 'legendonly') ? true : 'legendonly';
+      Plotly.restyle('hours-chart', { visible: next }, [ci]);
+      setTimeout(() => {
+        const gd = document.getElementById('hours-chart');
+        const perX = {};
+        gd.data.forEach(t => {
+          if (t.visible === 'legendonly' || t.type !== 'bar') return;
+          t.x.forEach((x, i) => { if (t.y[i]) perX[x] = (perX[x] || 0) + t.y[i]; });
+        });
+        const vals = Object.values(perX);
+        const yMax = vals.length ? Math.max(...vals) : 1;
+        Plotly.relayout('hours-chart', { 'yaxis.range': [0, yMax * 1.1] });
+      }, 0);
+      return false;
+    });
   }
 }
 
@@ -2299,8 +2317,23 @@ function renderMoneyChart() {
       moneyLogVisible = 10;
       renderMoneyTable();
     });
-    el.on('plotly_legendclick', function() {
-      setTimeout(() => Plotly.relayout('money-chart', { 'yaxis.autorange': true }), 0);
+    el.on('plotly_legendclick', function(eventData) {
+      const ci = eventData.curveNumber;
+      const cur = eventData.data[ci].visible;
+      const next = (cur === 'legendonly') ? true : 'legendonly';
+      Plotly.restyle('money-chart', { visible: next }, [ci]);
+      setTimeout(() => {
+        const gd = document.getElementById('money-chart');
+        const perX = {};
+        gd.data.forEach(t => {
+          if (t.visible === 'legendonly' || t.type !== 'bar') return;
+          t.x.forEach((x, i) => { if (t.y[i]) perX[x] = (perX[x] || 0) + t.y[i]; });
+        });
+        const vals = Object.values(perX);
+        const yMax = vals.length ? Math.max(...vals) : 1;
+        Plotly.relayout('money-chart', { 'yaxis.range': [0, yMax * 1.1] });
+      }, 0);
+      return false;
     });
   }
 }
