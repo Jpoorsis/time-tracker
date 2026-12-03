@@ -1963,10 +1963,13 @@ function renderMeasuresChart() {
 
     // line trace: connects the MIN value of each day — always use date only for consistent x type
     const linePoints = Object.entries(byDate)
-      .map(([d, rs]) => ({ date: d, val: Math.min(...rs.map(r => r.hours)) }))
+      .map(([d, rs]) => ({ date: d, val: Math.min(...rs.map(r => r.hours)), recs: rs }))
       .sort((a, b) => a.date.localeCompare(b.date));
     const lineXs = linePoints.map(p => p.date);
     const lineYs = linePoints.map(p => p.val);
+    const lineCustom = linePoints.map(pt =>
+      pt.recs.map(r => fmtDay(r.date) + (r.time ? ' ' + r.time : '') + ' — ' + r.hours).join('<br>')
+    );
 
     const lineTrace = {
       type: 'scatter',
@@ -1974,9 +1977,10 @@ function renderMeasuresChart() {
       name: p.name,
       x: lineXs,
       y: lineYs,
+      customdata: lineCustom,
       line: { color: p.color, width: 2 },
       marker: { color: p.color, size: 5 },
-      hovertemplate: p.name + ': <b>%{y}</b><extra></extra>',
+      hovertemplate: '%{customdata}<extra></extra>',
     };
 
     // box traces: one per multi-record day — vertical bar from min to max
@@ -1992,7 +1996,7 @@ function renderMeasuresChart() {
         marker: { color: p.color, size: 7, symbol: ['line-ew', 'line-ew'], line: { color: p.color, width: 2 } },
         opacity: 0.45,
         showlegend: false,
-        hovertemplate: p.name + ' min: ' + minV + ' / max: ' + maxV + '<extra></extra>',
+        hoverinfo: 'skip',
       };
     });
 
@@ -2014,7 +2018,7 @@ function renderMeasuresChart() {
       y: [avg, avg],
       line: { color: p.color, width: 1.5, dash: 'dot' },
       opacity: 0.6,
-      hovertemplate: p.name + ' avg: <b>' + avg.toFixed(1) + '</b><extra></extra>',
+      hoverinfo: 'skip',
       showlegend: false,
     };
   }).filter(Boolean);
