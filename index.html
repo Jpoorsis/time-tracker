@@ -78,9 +78,11 @@
   @media (max-width: 760px) {
     #log-type-toggle { flex-direction: row; width: 100%; }
     #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
-    .log-row { flex-direction: column; align-items: stretch; gap: 8px; }
-    .log-row input, .log-row select, .log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
-    .log-row button.primary { min-width: 0 !important; width: 100%; padding: 12px; font-size: 1rem; }
+    .log-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    .log-row input, .log-row select { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; height: 46px; font-size: 1rem; padding: 0 12px; }
+    .log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
+    .log-row button.primary { min-width: 0 !important; width: 100%; padding: 14px; font-size: 1rem; }
+    .note-cell, .note-th { display: none; }
   }
 
   /* ── Sections ── */
@@ -222,34 +224,21 @@
 
 <!-- Log row -->
 <div style="margin-bottom:10px;background:#383838;border:1px solid #484848;border-radius:8px;padding:10px 12px;">
-  <!-- Type toggle -->
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-    <div id="log-type-toggle" style="display:flex;border:1px solid #333;border-radius:5px;overflow:hidden;cursor:pointer;width:100%;">
-      <span id="log-type-hours"  onclick="setLogType('Hours')"   style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#7ab8b8;cursor:pointer;user-select:none;border-right:1px solid #7ab8b8;">Hours</span>
-      <span id="log-type-measure" onclick="setLogType('Measure')" style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#555;cursor:pointer;user-select:none;">Measure</span>
-    </div>
-  </div>
-  <!-- Hours fields -->
-  <div id="log-fields-hours" class="log-row" style="margin-bottom:0;">
+  <div id="log-entry-row" class="log-row" style="margin-bottom:0;">
+    <select id="log-project" onchange="updateLogFields()">
+      <option value="" disabled selected hidden>Subject</option>
+    </select>
     <input type="date" id="inp-date">
-    <select id="log-project" onchange="updateSubcatList()"></select>
+    <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" style="width:68px;" onkeydown="timeKey(event)">
     <select id="inp-subcat"></select>
-    <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" onkeydown="hoursKey(event)">
-    <input type="text" id="inp-note" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logSession()">
+    <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
+    <input type="number" id="inp-measure" placeholder="value" step="0.1" style="width:88px;" onkeydown="measureKey(event)">
     <select id="inp-bool" style="display:none;width:90px;">
       <option value="1">✓ Done</option>
       <option value="0">✗ Not done</option>
     </select>
-    <button class="primary" onclick="logSession()" style="min-width:120px;">Add</button>
-  </div>
-  <!-- Measure fields -->
-  <div id="log-fields-measure" class="log-row" style="margin-bottom:0;display:none;">
-    <select id="log-project-m" onchange="updateMeasureSubject()"></select>
-    <input type="date" id="inp-date-m">
-    <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" style="width:68px;" onkeydown="timeKey(event)">
-    <input type="number" id="inp-measure" placeholder="value" step="0.1" style="width:88px;" onkeydown="measureKey(event)">
-    <input type="text" id="inp-note-m" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logMeasure()">
-    <button class="primary" onclick="logMeasure()" style="min-width:120px;">Add</button>
+    <input type="text" id="inp-note" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logEntry()">
+    <button class="primary" onclick="logEntry()" style="min-width:120px;">Add</button>
   </div>
 </div>
 
@@ -453,8 +442,7 @@ function fmtValue(val, pid) {
   return toHMM(val);
 }
 function flashAddBtn() {
-  const fieldsId = activeLogType === 'Measure' ? 'log-fields-measure' : 'log-fields-hours';
-  const btn = document.getElementById(fieldsId)?.querySelector('button.primary');
+  const btn = document.querySelector('#log-entry-row button.primary');
   if (!btn) return;
   btn.classList.remove('flash-ok');
   void btn.offsetWidth;
@@ -826,149 +814,114 @@ function measureKey(e) {
   if (e.key === 'Enter') logMeasure();
 }
 
-// ── Log type toggle ──
-let activeLogType = 'Hours';
+// ── Unified log entry ──
+let activeLogType = 'Hours'; // kept for flashAddBtn compatibility
 
-function setLogType(type) {
-  activeLogType = type;
-  document.getElementById('log-fields-hours').style.display   = type === 'Hours'   ? '' : 'none';
-  document.getElementById('log-fields-measure').style.display = type === 'Measure' ? '' : 'none';
-  const hoursEl   = document.getElementById('log-type-hours');
-  const measureEl = document.getElementById('log-type-measure');
-  hoursEl.style.background   = '#1e1e1e';
-  hoursEl.style.color        = type === 'Hours'   ? '#7ab8b8' : '#555';
-  hoursEl.style.borderRight  = type === 'Hours'   ? '1px solid #7ab8b8' : '1px solid #333';
-  measureEl.style.background = '#1e1e1e';
-  measureEl.style.color      = type === 'Measure' ? '#9a88c8' : '#555';
-  measureEl.style.borderLeft = type === 'Measure' ? '1px solid #9a88c8' : '';
-  if (type === 'Measure') {
-    rebuildMeasureProjectDropdown();
-    // default time to Montreal current time
-    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
-    setTimePicker(now.getHours(), now.getMinutes());
-    document.getElementById('inp-date-m').value = today();
-  }
-}
-
-function rebuildMeasureProjectDropdown() {
-  const sel = document.getElementById('log-project-m');
-  const projects = getProjects().filter(p => (p.type || 'Hours') === 'Measure');
-  const cur = sel.value;
-  sel.innerHTML = '<option value="" disabled selected hidden>Measure</option>' + projects.map(p =>
-    `<option value="${p.id}"${p.id === cur ? ' selected' : ''}>${p.name}</option>`
-  ).join('');
-  if (projects.some(p => p.id === cur)) sel.value = cur;
-  else if (projects.length) sel.value = projects[0].id;
-}
-
-function updateMeasureSubject() { }
-
-// ── Log row helpers ──
 function rebuildLogProjectDropdown() {
   const sel = document.getElementById('log-project');
   const projects = getProjects();
   const cur = sel.value;
-  const matched = projects.some(p => p.id === cur);
-  sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' + projects.map(p =>
-    `<option value="${p.id}"${p.id===cur?' selected':''}>${p.name}</option>`
-  ).join('');
-  if (matched && cur) sel.value = cur;
-  updateSubcatList();
-  if (activeLogType === 'Measure') rebuildMeasureProjectDropdown();
+  sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' +
+    projects.map(p => `<option value="${p.id}"${p.id===cur?' selected':''}>${p.name}</option>`).join('');
+  if (projects.some(p => p.id === cur)) sel.value = cur;
+  updateLogFields();
 }
 
-function updateSubcatList() {
+function updateLogFields() {
   const pid = document.getElementById('log-project').value;
   const projects = getProjects();
-  const p = projects.find(p=>p.id===pid);
+  const p = projects.find(p => p.id === pid);
+  const type = p ? (p.type || 'Hours') : null;
+  activeLogType = type === 'Measure' ? 'Measure' : 'Hours';
+
+  // sub-category
   const sel = document.getElementById('inp-subcat');
   const subcats = p?.subcats || [];
-  sel.innerHTML = '<option value="" disabled selected hidden>Sub-category</option>' + subcats.map(s=>`<option value="${s}">${s}</option>`).join('');
-
-  const type = p ? (p.type || 'Hours') : 'Hours';
+  sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
   sel.style.display = type === 'Boolean' ? 'none' : '';
-  sel.disabled = false;
-  sel.style.opacity = '';
-  document.getElementById('inp-hours').style.display = type === 'Hours' ? '' : 'none';
-  document.getElementById('inp-note').style.display  = type === 'Hours' ? '' : 'none';
-  document.getElementById('inp-bool').style.display  = type === 'Boolean' ? '' : 'none';
+
+  // time (optional for hours, shown for measure)
+  document.getElementById('inp-time-m').style.display = '';
+
+  // value fields
+  document.getElementById('inp-hours').style.display   = type === 'Hours'   ? '' : 'none';
+  document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
+  document.getElementById('inp-bool').style.display    = type === 'Boolean' ? '' : 'none';
+
+  // set default time for measure
+  if (type === 'Measure') {
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
+    if (!document.getElementById('inp-time-m').value) setTimePicker(now.getHours(), now.getMinutes());
+  }
 }
 
-// ── Log session (Hours / Boolean) ──
-function logSession() {
-  const date  = document.getElementById('inp-date').value;
+// stubs kept for any remaining callers
+function setLogType(type) {}
+function rebuildMeasureProjectDropdown() {}
+function updateSubcatList() { updateLogFields(); }
+function updateMeasureSubject() {}
+
+// ── Unified submit ──
+function logEntry() {
+  const date    = document.getElementById('inp-date').value;
   const project = document.getElementById('log-project').value;
   const subcat  = document.getElementById('inp-subcat').value.trim();
-  if (!date) { alert('Enter a valid date.'); return; }
-  if (!project) { alert('Select a project.'); return; }
+  const note    = document.getElementById('inp-note').value.trim();
+  const timeVal = document.getElementById('inp-time-m').value.trim();
+
+  if (!date)    { alert('Enter a valid date.'); return; }
+  if (!project) { alert('Select a subject.'); return; }
 
   const projects = getProjects();
-  const p = projects.find(p=>p.id===project);
+  const p = projects.find(p => p.id === project);
   const type = p ? (p.type || 'Hours') : 'Hours';
-
-  let hours;
-  if (type === 'Hours') {
-    hours = parseHMM(document.getElementById('inp-hours').value);
-    if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
-  } else {
-    hours = parseInt(document.getElementById('inp-bool').value, 10);
-  }
-
-  const note = type === 'Hours' ? document.getElementById('inp-note').value.trim() : '';
 
   if (subcat && p && !p.subcats.includes(subcat)) { p.subcats.push(subcat); saveProjects(projects); }
 
   const data = load();
-  const ex = data.find(r=>r.date===date && r.project===project);
-  if (ex) {
-    if (type === 'Hours') ex.hours = Math.round((ex.hours+hours)*10000)/10000;
-    else ex.hours = hours;
-    if (subcat && !ex.subcat) ex.subcat = subcat;
-    if (note) ex.note = note;
+
+  if (type === 'Measure') {
+    const val = parseFloat(document.getElementById('inp-measure').value);
+    if (isNaN(val)) { alert('Enter a numeric value.'); return; }
+    const ex = data.find(r => r.date === date && r.project === project && (r.time||'') === timeVal);
+    if (ex) { ex.hours = val; if (note) ex.note = note; }
+    else data.push({ date, hours: val, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
+    save(data);
+    document.getElementById('inp-measure').value = '';
+    // advance time by 1h
+    if (timeVal) {
+      const [hh, mm] = timeVal.split(':').map(Number);
+      setTimePicker(hh + 1 >= 24 ? 23 : hh + 1, mm);
+    }
+  } else if (type === 'Boolean') {
+    const hours = parseInt(document.getElementById('inp-bool').value, 10);
+    const ex = data.find(r => r.date === date && r.project === project);
+    if (ex) { ex.hours = hours; if (note) ex.note = note; }
+    else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date));
+    save(data);
   } else {
-    data.push({date, hours, project, subcat, ...(note ? {note} : {})});
+    const hours = parseHMM(document.getElementById('inp-hours').value);
+    if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
+    const ex = data.find(r => r.date === date && r.project === project);
+    if (ex) { ex.hours = Math.round((ex.hours+hours)*10000)/10000; if (subcat && !ex.subcat) ex.subcat = subcat; if (note) ex.note = note; }
+    else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
+    data.sort((a,b) => a.date.localeCompare(b.date)||(a.project||'').localeCompare(b.project||''));
+    save(data);
+    document.getElementById('inp-hours').value = '';
   }
-  data.sort((a,b)=>a.date.localeCompare(b.date)||(a.project||'').localeCompare(b.project||''));
-  save(data);
-  document.getElementById('inp-hours').value='';
-  document.getElementById('inp-note').value='';
-  document.getElementById('inp-subcat').value='';
+
+  document.getElementById('inp-note').value = '';
+  document.getElementById('inp-subcat').value = '';
   flashAddBtn();
   render();
   autoBackup();
 }
 
-// ── Log measure (separate record per time, allows multiple per day) ──
-function logMeasure() {
-  const date    = document.getElementById('inp-date-m').value;
-  const project = document.getElementById('log-project-m').value;
-  const timeVal = getTimePicker24();
-  const val     = parseFloat(document.getElementById('inp-measure').value);
-  const note    = document.getElementById('inp-note-m').value.trim();
-
-  if (!date)    { alert('Enter a valid date.'); return; }
-  if (!project) { alert('Select a measure.'); return; }
-  if (isNaN(val)) { alert('Enter a numeric value.'); return; }
-
-  const data = load();
-  const ex = data.find(r => r.date === date && r.project === project && r.time === timeVal);
-  if (ex) {
-    ex.hours = val;
-    if (note) ex.note = note;
-  } else {
-    data.push({ date, hours: val, project, time: timeVal, ...(note ? { note } : {}) });
-  }
-  data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
-  save(data);
-  document.getElementById('inp-measure').value = '';
-  document.getElementById('inp-note-m').value = '';
-  // advance by 1h
-  const [hh, mm] = timeVal.split(':').map(Number);
-  setTimePicker(hh + 1 >= 24 ? 23 : hh + 1, mm);
-  flashAddBtn();
-  render();
-  autoBackup();
-}
+// legacy stubs
+function logSession() { logEntry(); }
+function logMeasure() { logEntry(); }
 
 function deleteSession(date, project) {
   confirmDeleteRow('Delete entry for '+fmtDay(date)+(project?' ('+projectName(project)+')':'')+' ?').then(ok => {
@@ -1559,7 +1512,7 @@ function renderLogTable(data) {
         <th class="dt-proj">Subject</th>
         <th class="dt-subcat">Sub-category</th>
         <th class="dt-hours">Value</th>
-        <th>Note</th>
+        <th class="note-th">Note</th>
         <th class="dt-acts">Edit</th>
       </tr></thead>
       <tbody>${rows}</tbody>
@@ -2010,7 +1963,7 @@ function renderMeasuresTable(visProjects, data) {
         <th class="dt-date">Date / Time</th>
         <th class="dt-proj">Subject</th>
         <th class="dt-hours">Value</th>
-        <th>Note</th>
+        <th class="note-th">Note</th>
         <th class="dt-acts">Edit</th>
       </tr></thead>
       <tbody>${tableRows}</tbody>
@@ -2046,8 +1999,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.range-btn[onclick*="setMeasureRange(7"]').forEach(b => b.classList.add('active'));
   }
   document.getElementById('inp-date').value=today();
-  document.getElementById('inp-date-m').value=today();
-  setLogType('Hours');
   ensureDefaultProject();
   render();
   updateGearBtn();
