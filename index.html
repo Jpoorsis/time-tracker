@@ -1481,7 +1481,7 @@ function renderHoursChart(data, projects) {
         return h > 0 ? h : null;
       }),
       marker: { color: p.color },
-      hovertemplate: p.name + ': <b>%{y:.0f} h</b><extra></extra>',
+      hovertemplate: p.name + ': <b>%{y:,.0f} h</b><extra></extra>',
     }));
   } else {
     const pid = selProjs[0];
@@ -1496,7 +1496,7 @@ function renderHoursChart(data, projects) {
         return h > 0 ? h : null;
       }),
       marker: { color },
-      hovertemplate: '<b>%{y:.0f} h</b><extra></extra>',
+      hovertemplate: '<b>%{y:,.0f} h</b><extra></extra>',
     }];
   }
 
@@ -1504,10 +1504,10 @@ function renderHoursChart(data, projects) {
   if (traces.length > 1) {
     traces.push({
       type: 'scatter', x: xs,
-      y: buckets.map(b => b.recs.reduce((s, r) => s + r.hours, 0)),
+      y: buckets.map(b => { const t = b.recs.reduce((s, r) => s + r.hours, 0); return t > 0 ? t : null; }),
       mode: 'markers',
       marker: { color: 'rgba(0,0,0,0)', size: 0 },
-      hovertemplate: '<br><b>Total: %{y:.0f} h</b><extra></extra>',
+      hovertemplate: '<b>Total: %{y:,.0f} h</b><extra></extra>',
       showlegend: false, name: 'Total',
     });
   }
@@ -2222,17 +2222,17 @@ function renderMoneyChart() {
       return v > 0 ? v : null;
     }),
     marker: { color: subcatColor(sc) },
-    hovertemplate: (sc || '(none)') + ': <b>$%{y}</b><extra></extra>',
+    hovertemplate: (sc || '(none)') + ': <b>$%{y:,.0f}</b><extra></extra>',
   }));
 
   // invisible total trace for sum in hover (scatter so it doesn't affect bar scale)
   if (traces.length > 1) {
     traces.push({
       type: 'scatter', x: xs,
-      y: buckets.map(b => b.recs.reduce((s, r) => s + r.hours, 0)),
+      y: buckets.map(b => { const t = b.recs.reduce((s, r) => s + r.hours, 0); return t > 0 ? t : null; }),
       mode: 'markers',
       marker: { color: 'rgba(0,0,0,0)', size: 0 },
-      hovertemplate: '<br><b>Total: $%{y}</b><extra></extra>',
+      hovertemplate: '<b>Total: $%{y:,.0f}</b><extra></extra>',
       showlegend: false, name: 'Total',
     });
   }
