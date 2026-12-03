@@ -144,6 +144,11 @@
 
   /* ── Measure sidebar ── */
   .measure-sidebar { display: flex; flex-direction: column; gap: 5px; min-width: 110px; flex-shrink: 0; align-self: flex-start; }
+  .measure-chart-wrap { display: flex; gap: 12px; align-items: flex-start; }
+  @media (max-width: 600px) {
+    .measure-chart-wrap { flex-direction: column; }
+    .measure-sidebar { flex-direction: row; flex-wrap: wrap; min-width: 0; width: 100%; }
+  }
   .measure-pill {
     background: #2a2a2a; border: 1px solid #333; border-radius: 6px;
     padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
@@ -305,7 +310,7 @@
         <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
       </div>
     </div>
-    <div style="display:flex;gap:12px;align-items:flex-start;">
+    <div class="measure-chart-wrap">
       <div class="measure-sidebar" id="measure-sidebar"></div>
       <div id="measures-chart" style="flex:1;min-width:0;height:380px;"></div>
     </div>
@@ -1210,6 +1215,16 @@ const PLOTLY_DARK = {
   font:          { family: 'system-ui, sans-serif', color: '#e8e8e8', size: 13 },
   margin:        { t: 10, r: 16, b: 10, l: 10 },
 };
+function plotlyLegend(show) {
+  if (!show) return { showlegend: false };
+  const mobile = window.innerWidth < 600;
+  return {
+    showlegend: true,
+    legend: mobile
+      ? { font: { color: '#e8e8e8', size: 11 }, bgcolor: 'transparent', orientation: 'h', x: 0, y: -0.25, xanchor: 'left', yanchor: 'top' }
+      : { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+  };
+}
 
 let projChartRange = 60;
 
@@ -1434,7 +1449,7 @@ function renderHoursChart(data, projects) {
       linewidth: 1,
     },
     showlegend: traces.length > 1,
-    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+    ...plotlyLegend(traces.length > 1),
   };
 
   const config = { displayModeBar: false, responsive: true };
@@ -1874,8 +1889,7 @@ function renderMeasuresChart() {
       linecolor: '#444',
       linewidth: 1,
     },
-    showlegend: visProjects.length > 1,
-    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+    ...plotlyLegend(visProjects.length > 1),
     hovermode: 'x unified',
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
     annotations: avgAnnotations,
@@ -2004,6 +2018,15 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
+  if (window.innerWidth < 600) {
+    chartRange = 7;
+    projChartRange = 7;
+    measureChartRange = 7;
+    document.querySelectorAll('.range-btn.active').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.range-btn[onclick*="setProjRange(7"]').forEach(b => b.classList.add('active'));
+    document.querySelectorAll('.range-btn[onclick*="setRange(7"]').forEach(b => b.classList.add('active'));
+    document.querySelectorAll('.range-btn[onclick*="setMeasureRange(7"]').forEach(b => b.classList.add('active'));
+  }
   document.getElementById('inp-date').value=today();
   document.getElementById('inp-date-m').value=today();
   setLogType('Hours');
