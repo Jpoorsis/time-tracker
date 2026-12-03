@@ -226,7 +226,7 @@
 
 <!-- Hours container -->
 <!-- Hours container -->
-<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#1a2020;border:1px solid #263030;border-radius:10px;padding:12px;">
+<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:10px;padding:12px;">
   <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
   <div style="display:flex;flex-direction:column;gap:10px;">
     <div class="section" style="width:100%;padding:14px 16px;">
@@ -275,7 +275,7 @@
 </div>
 
 <!-- Measures container -->
-<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1c1a22;border:1px solid #2a2838;border-radius:10px;padding:12px;">
+<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:10px;padding:12px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
@@ -305,9 +305,9 @@
 </div>
 
 <!-- Project manager -->
-<div class="section" id="pm-section" style="background:#1a2018;border-color:#283026;margin-bottom:14px;">
+<div class="section" id="pm-section" style="background:#1c1c1c;border-color:#2a2a2a;margin-bottom:14px;">
   <div class="section-header">
-    <span class="section-title" style="color:#88b878;">Subjects</span>
+    <span class="section-title">Subjects</span>
     <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▼ show</button>
   </div>
   <div id="pm-body" style="display:none;">
@@ -333,9 +333,9 @@
 <select id="sel-project" style="display:none" onchange="setActiveProject(this.value)"></select>
 
 <!-- Data section -->
-<div class="section" style="background:#1e2028;border-color:#2c2c40;margin-bottom:0;">
+<div class="section" style="background:#1c1c1c;border-color:#2a2a2a;margin-bottom:0;">
   <div class="section-header">
-    <span class="section-title" style="color:#a0a0c8;">Data</span>
+    <span class="section-title">Data</span>
     <button class="collapse-btn" id="data-toggle" onclick="toggleData()">▼ show</button>
   </div>
   <div id="data-body" style="display:none;">
@@ -1147,7 +1147,7 @@ let selectedBarRange = null; // { from, to } date strings, null = no filter
 
 const PLOTLY_DARK = {
   paper_bgcolor: '#252525',
-  plot_bgcolor:  '#252525',
+  plot_bgcolor:  '#222',
   font:          { family: 'system-ui, sans-serif', color: '#e8e8e8', size: 13 },
   margin:        { t: 10, r: 16, b: 10, l: 10 },
 };
