@@ -254,7 +254,7 @@
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Hours</span>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
         <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
-          <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#333;color:#e8e8e8;">Daily</span>
+          <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;">Daily</span>
           <span id="gran-weekly" style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Weekly</span>
         </div>
         <div style="width:1px;height:14px;background:#3a3a3a;"></div>
@@ -1172,10 +1172,10 @@ function setRange(n, btn) {
 function toggleGranularity() {
   chartWeekly = !chartWeekly;
   selectedBarRange = null;
-  document.getElementById('gran-daily').style.background  = chartWeekly ? '#1e1e1e' : '#333';
-  document.getElementById('gran-daily').style.color       = chartWeekly ? '#555'    : '#e8e8e8';
-  document.getElementById('gran-weekly').style.background = chartWeekly ? '#333'    : '#1e1e1e';
-  document.getElementById('gran-weekly').style.color      = chartWeekly ? '#e8e8e8' : '#555';
+  document.getElementById('gran-daily').style.color        = chartWeekly ? '#555'    : '#e8a428';
+  document.getElementById('gran-daily').style.borderRight  = chartWeekly ? '1px solid #333' : '1px solid #e8a428';
+  document.getElementById('gran-weekly').style.color       = chartWeekly ? '#e8a428' : '#555';
+  document.getElementById('gran-weekly').style.borderRight = chartWeekly ? '' : '';
   renderHoursChart(filteredSessions(), getProjects());
 }
 
