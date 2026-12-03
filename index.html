@@ -75,8 +75,8 @@
   .log-row select { flex-shrink: 0; }
   .log-row button { flex-shrink: 0; }
   #log-project { flex: 1; min-width: 70px; }
-  #inp-subcat  { flex: 1; min-width: 60px; }
-  #inp-hours   { flex: 1; min-width: 44px; }
+  #inp-share-wrap { color: #666; background: #272727; border: 1px solid #3d3d3d; border-radius: 5px; flex: 0 0 72px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.4); padding: 5px 8px; font-size: 0.82rem; }
+  #inp-share-wrap.active { color: #e8e8e8; border-color: #aaa; background: #333; box-shadow: none; }
 
   @media (max-width: 760px) {
     #log-type-toggle { flex-direction: row; width: 100%; }
@@ -135,7 +135,7 @@
   .action-btn.cancel:hover { color: #e8c090; background: #2d2318; }
 
   /* Color swatch */
-  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; flex-shrink: 0; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.15); }
 
   /* Progress bar */
   .bar-wrap { background: #333; border-radius: 999px; height: 6px; overflow: visible; position: relative; }
@@ -181,7 +181,7 @@
   /* ── Project manager ── */
   .pm-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
   .pm-card { background: #2a2a2a; border: 1px solid #333; border-radius: 7px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .pm-card-header { display: flex; align-items: center; gap: 6px; min-width: 160px; }
+  .pm-card-header { display: flex; align-items: flex-start; gap: 6px; min-width: 160px; flex-wrap: wrap; }
   .pm-name { font-size: 0.88rem; font-weight: 700; color: #e8e8e8; width: 140px; cursor: pointer; border-bottom: 1px dashed transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pm-name:hover { border-bottom-color: #555; }
   .pm-name-input { background: #1a1a1a; border: 1px solid #555; border-radius: 4px; color: #e8e8e8; padding: 2px 6px; font-size: 0.88rem; font-weight: 700; outline: none; width: 100%; }
@@ -245,6 +245,7 @@
       <option value="1">✓ Done</option>
       <option value="0">✗ Not done</option>
     </select>
+    <button type="button" id="inp-share-wrap" onclick="this.classList.toggle('active')" style="display:none;">Share</button>
     <input type="text" id="inp-note" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logEntry()">
     <button class="primary" onclick="logEntry()" style="min-width:120px;">Add</button>
   </div>
@@ -343,7 +344,9 @@
 <div id="money-container" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
     <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">MONEY</span>
-    <button onclick="toggleSection('money-container-body','money-collapse-btn')" id="money-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button onclick="toggleSection('money-container-body','money-collapse-btn')" id="money-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
+    </div>
   </div>
   <div id="money-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Money chart -->
@@ -352,6 +355,8 @@
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Money</span>
         <div style="display:flex;align-items:center;gap:2px;">
+          <span id="money-share-btn" onclick="toggleMoneyShareMode()" style="padding:4px 8px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border:1px solid #333;border-radius:5px;cursor:pointer;">Share</span>
+          <div id="money-ctrl-divider" style="width:1px;height:14px;background:#3a3a3a;"></div>
           <div id="money-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
             <span id="money-gran-daily"   onclick="setMoneyGranularity('daily')"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Daily</span>
             <span id="money-gran-weekly"  onclick="setMoneyGranularity('weekly')"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Weekly</span>
@@ -397,11 +402,11 @@
   <div id="pm-body" style="display:none;">
     <div class="pm-grid" id="pm-grid"></div>
     <div class="pm-card pm-new" style="margin-top:4px;">
-      <div class="pm-card-header" style="flex:1;min-width:0;">
+      <div class="pm-card-header" style="flex:1;min-width:0;align-items:center;">
         <span id="pm-new-color-swatch" onclick="pickNewColor(this)" title="Pick a color" style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#555;cursor:pointer;flex-shrink:0;border:1px solid #555;"></span>
         <input type="hidden" id="pm-new-color" value="">
         <input type="text" id="pm-new-name" placeholder="Subject name" style="width:140px;flex-shrink:0;" oninput="updateAddBtn()" onkeydown="if(event.key==='Enter') addProjectFromInput()">
-        <select id="pm-new-type" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;">
+        <select id="pm-new-type" style="flex-shrink:0;">
           <option value="Hours">Hours</option>
           <option value="Measure">Measure</option>
           <option value="Boolean">Boolean</option>
@@ -469,6 +474,8 @@ const load         = () => JSON.parse(lsGet('study_sessions') || '[]');
 const save         = d  => lsSet('study_sessions', JSON.stringify(d));
 const getProjects  = () => JSON.parse(lsGet('study_projects') || '[]');
 const saveProjects = p  => lsSet('study_projects', JSON.stringify(p));
+const getSubcatColors  = () => JSON.parse(lsGet('subcat_colors') || '{}');
+const saveSubcatColors = c  => lsSet('subcat_colors', JSON.stringify(c));
 const getTarget    = () => parseInt(lsGet('study_target') || '20', 10);
 const getExam      = () => lsGet('study_exam') || '';
 
@@ -488,12 +495,17 @@ function projectColor(pid) {
   return p ? p.color : '#888';
 }
 
-const SUBCAT_COLORS = ['#7ab8b8','#c8a070','#9a88c8','#70a870','#c87070','#e8a428','#88b8e8','#e888a8'];
+const SUBCAT_COLORS = ['#7ab8b8','#c8a070','#9a88c8','#70a870','#c87070','#e8a428','#88b8e8','#e888a8','#a8c870','#c8a8e8','#70b8a8','#e8c888'];
 function subcatColor(name) {
   if (!name) return '#666';
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (Math.imul(31, h) + name.charCodeAt(i)) | 0;
-  return SUBCAT_COLORS[Math.abs(h) % SUBCAT_COLORS.length];
+  const stored = getSubcatColors();
+  if (stored[name]) return stored[name];
+  // assign next available color alphabetically and persist
+  const all = Object.keys(stored).sort();
+  const color = SUBCAT_COLORS[all.length % SUBCAT_COLORS.length];
+  stored[name] = color;
+  saveSubcatColors(stored);
+  return color;
 }
 function projectName(pid) {
   const p = getProjects().find(p => p.id === pid);
@@ -948,8 +960,10 @@ function updateLogFields() {
 
   // value fields — Money uses same hours input as Hours
   document.getElementById('inp-hours').style.display   = (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
+  document.getElementById('inp-hours').placeholder     = type === 'Money' ? '$0' : '0:00';
   document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
   document.getElementById('inp-bool').style.display    = type === 'Boolean' ? '' : 'none';
+  document.getElementById('inp-share-wrap').style.display = type === 'Money' ? 'flex' : 'none';
 
   // set default time for measure
   if (type === 'Measure') {
@@ -1007,10 +1021,12 @@ function logEntry() {
   } else if (type === 'Money') {
     const hours = parseInt(document.getElementById('inp-hours').value, 10);
     if (isNaN(hours)) { alert('Enter a whole number amount.'); return; }
-    data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    const share = document.getElementById('inp-share-wrap').classList.contains('active');
+    data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(share ? { share: true } : {}), ...(note ? { note } : {}) });
     data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
     save(data);
     document.getElementById('inp-hours').value = '';
+    document.getElementById('inp-share-wrap').classList.remove('active');
   } else {
     const hours = parseHMM(document.getElementById('inp-hours').value);
     if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
@@ -1069,6 +1085,7 @@ function startEdit(date, project, curH, curSub, curNote) {
     `<button class="action-btn del del-btn" onclick="deleteSession('${date}','${project}')" title="Delete row">🗑</button>
      <button class="action-btn cancel" onclick="render()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveEdit('${date}','${project}')" title="Save">✓</button>`;
+  row.onkeydown = e => editKey(e, date, project);
 }
 function editKey(e,date,project) { if(e.key==='Enter') saveEdit(date,project); if(e.key==='Escape') render(); }
 function measureEditKey(e,date,project,time) { if(e.key==='Enter') saveMeasureEdit(date,project,time); if(e.key==='Escape') renderMeasuresChart(); }
@@ -1310,7 +1327,7 @@ function plotlyLegend(show, inside) {
 function plotlyMargin(rightForLegend, chartId) {
   const mobile = isMobile();
   if (mobile) return { t: 10, r: 16, b: 100, l: 42 };
-  if (chartId === 'measures') return { t: 10, r: 16, b: 55, l: 42 };
+  if (chartId === 'measures') return { t: 10, r: 16, b: 55, l: 28 };
   return { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
 }
 
@@ -1687,6 +1704,7 @@ function togglePM() {
 }
 
 let pmEditingId = null;
+let pmEditingOrigName = null;
 
 function renderProjectManager() {
   const projects = getProjects();
@@ -1698,7 +1716,7 @@ function renderProjectManager() {
       <div class="pm-card-header" style="flex:1;">
         <span class="swatch" style="background:${p.color};width:14px;height:14px;border-radius:4px;flex-shrink:0;${editing?'cursor:pointer;border:1px solid #555;':''}" ${editing?`title="Click to change color" onclick="pickColor('${p.id}',this)"`:''}></span>
         ${editing
-          ? `<input class="pm-name-input" value="${p.name}" style="width:120px;flex-shrink:0;" onkeydown="if(event.key==='Enter')pmSaveDone('${p.id}',this);if(event.key==='Escape')pmSaveDone('${p.id}',this);" onchange="renameProjectDirect('${p.id}',this.value)">`
+          ? `<input class="pm-name-input" id="pm-name-${p.id}" value="${p.name}" style="width:120px;flex-shrink:0;" onkeydown="pmNameKey(event,'${p.id}')" onchange="renameProjectDirect('${p.id}',this.value)">`
           : `<span class="pm-name">${p.name}</span>`}
         ${editing
           ? `<select class="edit-sel" style="font-size:0.72rem;padding:1px 4px;flex-shrink:0;" onchange="changeProjectType('${p.id}',this.value)">
@@ -1715,14 +1733,17 @@ function renderProjectManager() {
                   <span class="pm-tag-label" style="cursor:pointer;" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)">${s}</span>
                   <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
                 </span>`).join('') +
-              `<input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:2px 6px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}">`
+              `<input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:2px 6px;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}if(event.key==='Escape')pmCancel('${p.id}');">`
             : p.subcats.map(s=>`<span class="pm-tag"><span class="pm-tag-label">${s}</span></span>`).join('') +
               (!p.subcats.length?'<span style="font-size:0.75rem;color:#555">—</span>':'')}
         </div>
         ${editing
-          ? `<button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
-             <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓</button>`
-          : `<button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';renderProjectManager()" title="Edit">✏️</button>`}
+          ? `<div style="display:flex;flex-shrink:0;align-self:flex-start;margin-left:4px;">
+               <button class="action-btn del" onclick="deleteProject('${p.id}')" title="Delete project">✕</button>
+               <button class="action-btn cancel" onclick="pmCancel('${p.id}')" title="Cancel">✕</button>
+               <button class="action-btn save" onclick="pmSaveDone('${p.id}',this)" title="Done">✓</button>
+             </div>`
+          : `<button class="action-btn edit-btn" onclick="pmEditingId='${p.id}';pmEditingOrigName=getProjects().find(p=>p.id==='${p.id}')?.name||null;renderProjectManager()" title="Edit">✏️</button>`}
       </div>
     </div>`;
   }).join('');
@@ -1730,9 +1751,26 @@ function renderProjectManager() {
 
 function pmSaveDone(id, btn) {
   pmEditingId = null;
+  pmEditingOrigName = null;
   btn.textContent = '✓ saved';
   btn.style.color = '#90c890';
   setTimeout(() => renderProjectManager(), 500);
+}
+
+function pmNameKey(event, id) {
+  if (event.key === 'Enter') pmSaveDone(id, event.target);
+  if (event.key === 'Escape') pmCancel(id);
+}
+
+function pmCancel(id) {
+  if (pmEditingOrigName !== null) {
+    const projects = getProjects();
+    const p = projects.find(p => p.id === id);
+    if (p) { p.name = pmEditingOrigName; saveProjects(projects); }
+  }
+  pmEditingId = null;
+  pmEditingOrigName = null;
+  renderProjectManager();
 }
 
 function changeProjectType(id, type) {
@@ -1789,6 +1827,7 @@ function startMeasureEdit(date, project, time, curH, curNote) {
     `<button class="action-btn del del-btn" onclick="deleteMeasureSession('${date}','${project}','${safeTime}')" title="Delete row">🗑</button>
      <button class="action-btn cancel" onclick="renderMeasuresChart()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}','${safeTime}')" title="Save">✓</button>`;
+  row.onkeydown = e => measureEditKey(e, date, project, safeTime);
   document.getElementById(`meh-${k}`).focus();
 }
 
@@ -2133,8 +2172,27 @@ function deleteMeasureSession(date, project, time) {
 
 // ── Money chart ──
 let moneyChartRange = 60;
-let moneyChartWly = 'monthly'; // 'daily' | 'weekly' | 'monthly'
+let moneyChartWly = 'monthly';
 let moneySelectedBarRange = null;
+let moneyShareMode = 'full'; // 'full' | 'half'
+
+function moneyVal(r) { return r.share && moneyShareMode === 'half' ? r.hours / 2 : r.hours; }
+
+function toggleMoneyShareMode() {
+  moneyShareMode = moneyShareMode === 'full' ? 'half' : 'full';
+  const btn = document.getElementById('money-share-btn');
+  if (btn) { btn.style.color = moneyShareMode === 'half' ? '#e8e8e8' : '#555'; btn.style.borderColor = moneyShareMode === 'half' ? '#aaa' : '#333'; }
+  renderMoneyChart();
+  renderMoneyTable();
+}
+
+function setMoneyShareMode(mode) {
+  moneyShareMode = mode;
+  const btn = document.getElementById('money-share-btn');
+  if (btn) { btn.style.color = moneyShareMode === 'half' ? '#e8e8e8' : '#555'; btn.style.borderColor = moneyShareMode === 'half' ? '#aaa' : '#333'; }
+  renderMoneyChart();
+  renderMoneyTable();
+}
 
 function setMoneyRange(n, btn) {
   moneyChartRange = n;
@@ -2172,8 +2230,10 @@ function renderMoneyChart() {
 
   const allData = load().filter(r => moneyProjects.some(p => p.id === r.project));
 
-  // collect all subcats across money projects
-  const allSubcats = [...new Set(allData.map(r => r.subcat || ''))];
+  // collect all subcats, sorted by total descending (largest at bottom of stack)
+  const subcatTotals = {};
+  allData.forEach(r => { const k = r.subcat || ''; subcatTotals[k] = (subcatTotals[k] || 0) + r.hours; });
+  const allSubcats = [...new Set(allData.map(r => r.subcat || ''))].sort((a, b) => subcatTotals[b] - subcatTotals[a]);
 
   // build buckets (same logic as Hours chart)
   let buckets = [];
@@ -2241,7 +2301,7 @@ function renderMoneyChart() {
     name: sc || '(none)',
     x: xs,
     y: buckets.map(b => {
-      const v = b.recs.filter(r => (r.subcat || '') === sc).reduce((s, r) => s + r.hours, 0);
+      const v = b.recs.filter(r => (r.subcat || '') === sc).reduce((s, r) => s + moneyVal(r), 0);
       return v > 0 ? v : null;
     }),
     marker: { color: subcatColor(sc) },
@@ -2252,7 +2312,7 @@ function renderMoneyChart() {
   if (traces.length > 1) {
     traces.push({
       type: 'scatter', x: xs,
-      y: buckets.map(b => { const t = b.recs.reduce((s, r) => s + r.hours, 0); return t > 0 ? t : null; }),
+      y: buckets.map(b => { const t = b.recs.reduce((s, r) => s + moneyVal(r), 0); return t > 0 ? t : null; }),
       mode: 'markers',
       marker: { color: 'rgba(0,0,0,0)', size: 0 },
       hovertemplate: '<b>Total: $%{y:,.0f}</b><extra></extra>',
@@ -2298,7 +2358,7 @@ function renderMoneyChart() {
     (el.data || []).forEach(t => { if (t.name) prevVisible[t.name] = t.visible; });
     traces.forEach(t => { if (prevVisible[t.name] !== undefined) t.visible = prevVisible[t.name]; });
     Plotly.react('money-chart', traces, layout, config);
-    moneyRescaleY(traces);
+    if (traces.some(t => t.visible === 'legendonly')) moneyRescaleY(traces);
   } else {
     Plotly.newPlot('money-chart', traces, layout, config);
     el._hasPlotly = true;
@@ -2336,8 +2396,6 @@ function renderMoneyChart() {
 }
 
 function moneyRescaleY(traces) {
-  const hasHidden = traces.some(t => t.visible === 'legendonly');
-  if (!hasHidden) return;
   const perX = {};
   traces.forEach(t => {
     if (t.visible === 'legendonly' || t.type !== 'bar') return;
@@ -2393,13 +2451,13 @@ function renderMoneyTable() {
     const timeLabel = r.time ? ` ${r.time}` : '';
     return `<tr id="${rowId}">
       <td class="dt-date date-cell">${fmtDay(r.date)}${timeLabel}</td>
-      <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
       <td class="dt-subcat subcat-cell">${r.subcat ? `<span class="swatch" style="background:${subcatColor(r.subcat)}"></span>${r.subcat}` : ''}</td>
-      <td class="dt-hours hours-cell">$${Math.round(r.hours)}</td>
+      <td class="dt-hours hours-cell">$${Math.round(moneyVal(r))}</td>
+      <td class="dt-proj" style="text-align:center;">${r.share ? '✓' : '-'}</td>
       <td class="note-cell" style="color:#aaa;font-size:0.78rem;">${r.note||''}</td>
       <td class="dt-acts">
         <button class="action-btn del del-btn" style="display:none;" onclick="deleteMoneySession(${r._idx})">✕</button>
-        <button class="action-btn edit-btn" onclick="startMoneyEdit(${r._idx},'${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}')" title="Edit">✏️</button>
+        <button class="action-btn edit-btn" onclick="startMoneyEdit(${r._idx},'${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}',${r.share?'true':'false'})" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -2408,9 +2466,9 @@ function renderMoneyTable() {
     <table>
       <thead><tr>
         <th class="dt-date">Date</th>
-        <th class="dt-proj">Subject</th>
         <th class="dt-subcat">Sub-category</th>
         <th class="dt-hours">Amount</th>
+        <th class="dt-proj" style="text-align:center;">Share</th>
         <th class="note-th">Note</th>
         <th class="dt-acts">Edit</th>
       </tr></thead>
@@ -2437,12 +2495,13 @@ function deleteMoneySession(idx) {
     if (!ok) return;
     data.splice(idx, 1);
     save(data);
+    renderMoneyChart();
     renderMoneyTable();
     autoBackup();
   });
 }
 
-function startMoneyEdit(idx, date, project, time, curH, curSub, curNote) {
+function startMoneyEdit(idx, date, project, time, curH, curSub, curNote, curShare) {
   const rowId = `mrow-${idx}`;
   const row = document.getElementById(rowId);
   if (!row) return;
@@ -2459,10 +2518,12 @@ function startMoneyEdit(idx, date, project, time, curH, curSub, curNote) {
     `<input class="edit-input" id="mmh-${k}" type="number" step="1" value="${Math.round(curH)}" style="width:80px;" onkeydown="moneyEditKey(event,${k})">`;
   row.querySelector('.note-cell').innerHTML =
     `<input class="edit-note" id="mmn-${k}" value="${curNote||''}" placeholder="note" onkeydown="moneyEditKey(event,${k})">`;
+  row.cells[3].innerHTML = `<input type="checkbox" id="mmsh-${k}" ${curShare?'checked':''} style="cursor:pointer;width:16px;height:16px;">`;
   row.querySelector('.dt-acts').innerHTML =
     `<button class="action-btn del del-btn" onclick="deleteMoneySession(${k})" title="Delete">🗑</button>
      <button class="action-btn cancel" onclick="renderMoneyTable()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveMoneyEdit(${k})" title="Save">✓</button>`;
+  row.onkeydown = e => moneyEditKey(e, k);
 }
 
 function moneyEditKey(e, idx) {
@@ -2480,7 +2541,9 @@ function saveMoneyEdit(idx) {
   if (isNaN(val)) { alert('Enter a valid amount.'); return; }
   const data = load();
   const rec = data[idx];
-  if (rec) { rec.date = newDate || rec.date; rec.hours = Math.round(val); rec.time = newTime||undefined; rec.subcat = subcat||undefined; rec.note = note||undefined; save(data); }
+  const share = document.getElementById(`mmsh-${k}`)?.checked || false;
+  if (rec) { rec.date = newDate || rec.date; rec.hours = Math.round(val); rec.time = newTime||undefined; rec.subcat = subcat||undefined; rec.note = note||undefined; rec.share = share||undefined; save(data); }
+  renderMoneyChart();
   renderMoneyTable();
   autoBackup();
 }
@@ -2491,6 +2554,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('#log-table .edit-input, #log-table .edit-note')) { render(); return; }
   if (document.querySelector('#measures-table .edit-input, #measures-table .edit-note')) { renderMeasuresChart(); return; }
   if (document.querySelector('#money-table .edit-input, #money-table .edit-note')) { renderMoneyTable(); return; }
+  if (pmEditingId) { pmCancel(pmEditingId); return; }
 });
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
