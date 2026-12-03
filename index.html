@@ -30,7 +30,8 @@
   .flash-ok { animation: flash-success 1.4s ease; }
   input[type=text]   { width: 68px; }
   input:focus { border-color: #777; }
-  input::placeholder { color: #555; }
+  input::placeholder { color: #888; }
+  select:disabled { cursor: default; }
 
   select {
     background: #2e2e2e; border: 1px solid #3d3d3d; border-radius: 5px;
@@ -231,9 +232,9 @@
     <select id="log-project" onchange="updateLogFields()">
       <option value="" disabled selected hidden>Subject</option>
     </select>
+    <select id="inp-subcat"></select>
     <input type="date" id="inp-date">
     <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" onkeydown="timeKey(event)">
-    <select id="inp-subcat"></select>
     <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
     <input type="number" id="inp-measure" placeholder="value" step="0.1" onkeydown="measureKey(event)">
     <select id="inp-bool" style="display:none;">
@@ -841,17 +842,22 @@ function updateLogFields() {
   const type = p ? (p.type || 'Hours') : null;
   activeLogType = type === 'Measure' ? 'Measure' : 'Hours';
 
-  // sub-category
+  // sub-category — hidden for Boolean, grayed out for Measure
   const sel = document.getElementById('inp-subcat');
   const subcats = p?.subcats || [];
   sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
   sel.style.display = type === 'Boolean' ? 'none' : '';
+  sel.disabled = type === 'Measure';
+  sel.style.opacity = type === 'Measure' ? '0.35' : '';
 
-  // time (optional for hours, shown for measure)
-  document.getElementById('inp-time-m').style.display = '';
+  // time — always shown, grayed out for Hours
+  const timeEl = document.getElementById('inp-time-m');
+  timeEl.style.display = '';
+  timeEl.disabled = type === 'Hours';
+  timeEl.style.opacity = type === 'Hours' ? '0.35' : '';
 
   // value fields
-  document.getElementById('inp-hours').style.display   = type === 'Hours'   ? '' : 'none';
+  document.getElementById('inp-hours').style.display   = (type === 'Hours' || type === null) ? '' : 'none';
   document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
   document.getElementById('inp-bool').style.display    = type === 'Boolean' ? '' : 'none';
 
