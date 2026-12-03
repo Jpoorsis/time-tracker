@@ -206,6 +206,7 @@
   .pm-new input { width: 150px; }
   .pm-new .pm-card-header { flex:1; gap:8px; }
   .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 6px; border-radius:3px; color:#aaa; background:#333; letter-spacing:.03em; }
+  #measures-chart * { cursor: default !important; }
 </style>
 </head>
 <body>
@@ -1968,7 +1969,7 @@ function renderMeasuresChart() {
     const lineXs = linePoints.map(p => p.date);
     const lineYs = linePoints.map(p => p.val);
     const lineCustom = linePoints.map(pt =>
-      pt.recs.map(r => fmtDay(r.date) + (r.time ? ' ' + r.time : '') + ' — ' + r.hours).join('<br>')
+      pt.recs.map(r => (r.time ? r.time + ' — ' : '') + r.hours).join('<br>')
     );
 
     const lineTrace = {
@@ -1980,6 +1981,7 @@ function renderMeasuresChart() {
       customdata: lineCustom,
       line: { color: p.color, width: 2 },
       marker: { color: p.color, size: 5 },
+      hoverlabel: { bgcolor: '#222', bordercolor: '#222', font: { color: '#e8e8e8', size: 12 } },
       hovertemplate: '%{customdata}<extra></extra>',
     };
 
@@ -1989,11 +1991,10 @@ function renderMeasuresChart() {
       const maxV = Math.max(...rs.map(r => r.hours));
       return {
         type: 'scatter',
-        mode: 'lines+markers',
+        mode: 'lines',
         x: [date, date],
         y: [minV, maxV],
         line: { color: p.color, width: 3 },
-        marker: { color: p.color, size: 7, symbol: ['line-ew', 'line-ew'], line: { color: p.color, width: 2 } },
         opacity: 0.45,
         showlegend: false,
         hoverinfo: 'skip',
@@ -2079,7 +2080,8 @@ function renderMeasuresChart() {
     },
     ...plotlyLegend(visProjects.length > 1, true),
     hovermode: 'x unified',
-    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+    hoverlabel: { bgcolor: '#222', bordercolor: '#222', font: { color: '#e8e8e8', size: 12 }, namelength: 0 },
+    xaxis: { spikemode: 'toaxis', spikedash: 'none', spikethickness: 0 },
     annotations: avgAnnotations,
   };
 
