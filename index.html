@@ -92,8 +92,8 @@
     #inp-value-row #inp-hours { flex: 1 !important; width: auto !important; }
     #inp-value-row #inp-share-wrap { flex: 0 0 auto !important; width: auto !important; padding: 0 16px; }
     .note-cell, .note-th { display: none; }
-    td.dt-acts .del-btn, td.dt-acts .action-btn.cancel, td.dt-acts .action-btn.save { display: none !important; }
-    .pm-card .action-btn.del, .pm-card .action-btn.cancel, .pm-card .action-btn.save { display: none !important; }
+    .dt-acts { width: 18% !important; }
+    .action-btn { padding: 4px 5px !important; font-size: 0.75rem !important; min-height: 28px !important; }
     #money-gran-toggle { display: none !important; }
     #money-ctrl-divider { display: none; }
     #money-gran-row { display: flex; }
@@ -240,12 +240,6 @@
   </div>
 </div>
 
-<!-- Mobile edit action bar -->
-<div id="mobile-edit-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;background:#2a2a2a;border-top:1px solid #444;padding:10px 16px;gap:10px;flex-direction:row;">
-  <button class="action-btn del"    id="mobile-edit-del"    style="flex:1;height:44px;font-size:0.9rem;" onclick="mobileDeleteEdit()">🗑 Delete</button>
-  <button class="action-btn cancel" id="mobile-edit-cancel" style="flex:1;height:44px;font-size:0.9rem;" onclick="mobileCancelEdit()">✕ Cancel</button>
-  <button class="action-btn save"   id="mobile-edit-save"   style="flex:1;height:44px;font-size:0.9rem;" onclick="mobileSaveEdit()">✓ Save</button>
-</div>
 
 <!-- Log row -->
 <div style="margin-bottom:10px;background:#383838;border:1px solid #484848;border-radius:8px;padding:10px 12px;">
@@ -1105,28 +1099,10 @@ function startEdit(date, project, curH, curSub, curNote) {
      <button class="action-btn cancel" onclick="render()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveEdit('${date}','${project}')" title="Save">✓</button>`;
   row.onkeydown = e => editKey(e, date, project);
-  showMobileEditBar(() => saveEdit(date, project), () => render(), () => deleteSession(date, project));
 }
 
 function editKey(e,date,project) { if(e.key==='Enter') saveEdit(date,project); if(e.key==='Escape') render(); }
 
-let _mobileEditFn = null, _mobileCancelFn = null, _mobileDeleteFn = null;
-function showMobileEditBar(saveFn, cancelFn, deleteFn) {
-  if (!isMobile()) return;
-  _mobileEditFn = saveFn; _mobileCancelFn = cancelFn; _mobileDeleteFn = deleteFn;
-  const bar = document.getElementById('mobile-edit-bar');
-  bar.style.display = 'flex';
-  document.body.style.paddingBottom = '70px';
-}
-function hideMobileEditBar() {
-  _mobileEditFn = null; _mobileCancelFn = null; _mobileDeleteFn = null;
-  const bar = document.getElementById('mobile-edit-bar');
-  bar.style.display = 'none';
-  document.body.style.paddingBottom = '';
-}
-function mobileSaveEdit()   { if (_mobileEditFn)   { _mobileEditFn();   hideMobileEditBar(); } }
-function mobileCancelEdit() { if (_mobileCancelFn) { _mobileCancelFn(); hideMobileEditBar(); } }
-function mobileDeleteEdit() { if (_mobileDeleteFn) { _mobileDeleteFn(); hideMobileEditBar(); } }
 function measureEditKey(e,date,project,time) { if(e.key==='Enter') saveMeasureEdit(date,project,time); if(e.key==='Escape') renderMeasuresChart(); }
 function saveEdit(date, project) {
   const type = projectType(project);
@@ -1288,7 +1264,6 @@ function exportCSV() {
 
 // ── Render ──
 function render() {
-  hideMobileEditBar();
   const projects = ensureDefaultProject();
   const data     = load();
   migrate(data, projects);
@@ -1797,13 +1772,11 @@ function pmStartEdit(id) {
   pmEditingId = id;
   pmEditingOrigName = getProjects().find(p => p.id === id)?.name || null;
   renderProjectManager();
-  showMobileEditBar(() => pmSaveDone(id, null), () => pmCancel(id), () => deleteProject(id));
 }
 
 function pmSaveDone(id, btn) {
   pmEditingId = null;
   pmEditingOrigName = null;
-  hideMobileEditBar();
   if (btn) { btn.textContent = '✓ saved'; btn.style.color = '#90c890'; }
   setTimeout(() => renderProjectManager(), 500);
 }
@@ -1821,7 +1794,6 @@ function pmCancel(id) {
   }
   pmEditingId = null;
   pmEditingOrigName = null;
-  hideMobileEditBar();
   renderProjectManager();
 }
 
@@ -1880,7 +1852,6 @@ function startMeasureEdit(date, project, time, curH, curNote) {
      <button class="action-btn cancel" onclick="renderMeasuresChart()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveMeasureEdit('${date}','${project}','${safeTime}')" title="Save">✓</button>`;
   row.onkeydown = e => measureEditKey(e, date, project, safeTime);
-  showMobileEditBar(() => saveMeasureEdit(date, project, safeTime), () => renderMeasuresChart(), () => deleteMeasureSession(date, project, safeTime));
   document.getElementById(`meh-${k}`).focus();
 }
 
@@ -1925,7 +1896,6 @@ function setMeasureRange(n, btn) {
 }
 
 function renderMeasuresChart() {
-  hideMobileEditBar();
   const projects = getProjects();
   const measProjects = projects.filter(p => (p.type || 'Hours') === 'Measure');
   const section = document.getElementById('measures-section');
@@ -2469,7 +2439,6 @@ function showMoreMoney() {
 }
 
 function renderMoneyTable() {
-  hideMobileEditBar();
   moneyLogVisible = moneyLogVisible || 10;
   const projects = getProjects();
   const moneyProjects = projects.filter(p => p.type === 'Money');
@@ -2579,7 +2548,6 @@ function startMoneyEdit(idx, date, project, time, curH, curSub, curNote, curShar
      <button class="action-btn cancel" onclick="renderMoneyTable()" title="Cancel">✕</button>
      <button class="action-btn save" onclick="saveMoneyEdit(${k})" title="Save">✓</button>`;
   row.onkeydown = e => moneyEditKey(e, k);
-  showMobileEditBar(() => saveMoneyEdit(k), () => renderMoneyTable(), () => deleteMoneySession(k));
 }
 
 function moneyEditKey(e, idx) {
