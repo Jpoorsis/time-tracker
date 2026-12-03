@@ -75,6 +75,14 @@
   #inp-subcat  { flex: 1; min-width: 60px; }
   #inp-hours   { flex: 1; min-width: 44px; }
 
+  @media (max-width: 600px) {
+    #log-type-toggle { flex-direction: row; width: 100%; }
+    #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
+    .log-row { flex-direction: column; align-items: stretch; gap: 8px; }
+    .log-row input, .log-row select, .log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; }
+    .log-row button.primary { min-width: 0 !important; width: 100%; padding: 12px; font-size: 1rem; }
+  }
+
   /* ── Sections ── */
   .section { background: #252525; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
   .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -215,7 +223,7 @@
 <div style="margin-bottom:10px;background:#383838;border:1px solid #484848;border-radius:8px;padding:10px 12px;">
   <!-- Type toggle -->
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-    <div id="log-type-toggle" style="display:flex;border:1px solid #333;border-radius:5px;overflow:hidden;cursor:pointer;">
+    <div id="log-type-toggle" style="display:flex;border:1px solid #333;border-radius:5px;overflow:hidden;cursor:pointer;width:100%;">
       <span id="log-type-hours"  onclick="setLogType('Hours')"   style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#7ab8b8;cursor:pointer;user-select:none;border-right:1px solid #7ab8b8;">Hours</span>
       <span id="log-type-measure" onclick="setLogType('Measure')" style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#555;cursor:pointer;user-select:none;">Measure</span>
     </div>
@@ -638,10 +646,6 @@ function showModal(msg, requireTyping) {
     function onKey(e) {
       if (e.key === 'Escape') { cleanup(false); return; }
       if (e.key === 'Enter') { onOk(); return; }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        document.activeElement === okBtn ? cancelBtn.focus() : okBtn.focus();
-      }
     }
     okBtn.addEventListener('click', onOk);
     cancelBtn.addEventListener('click', onCancel);
@@ -1221,9 +1225,15 @@ function plotlyLegend(show) {
   return {
     showlegend: true,
     legend: mobile
-      ? { font: { color: '#e8e8e8', size: 11 }, bgcolor: 'transparent', orientation: 'h', x: 0, y: -0.25, xanchor: 'left', yanchor: 'top' }
+      ? { font: { color: '#e8e8e8', size: 11 }, bgcolor: 'transparent', orientation: 'h', x: 0, y: -0.3, xanchor: 'left', yanchor: 'top' }
       : { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
   };
+}
+function plotlyMargin(rightForLegend) {
+  const mobile = window.innerWidth < 600;
+  return mobile
+    ? { t: 10, r: 16, b: 100, l: 42 }
+    : { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
 }
 
 let projChartRange = 60;
@@ -1422,7 +1432,7 @@ function renderHoursChart(data, projects) {
   const layout = {
     ...PLOTLY_DARK,
     height: 380,
-    margin: { t: 10, r: 120, b: 55, l: 42 },
+    margin: plotlyMargin(traces.length > 1),
     barmode: 'stack',
     bargap: 0.15,
     hovermode: 'x unified',
@@ -1865,7 +1875,7 @@ function renderMeasuresChart() {
   const layout = {
     ...PLOTLY_DARK,
     height: 380,
-    margin: { t: 10, r: visProjects.length > 1 ? 120 : 16, b: 55, l: 42 },
+    margin: plotlyMargin(visProjects.length > 1),
     xaxis: {
       range: [startDate, today()],
       tickvals, ticktext,
