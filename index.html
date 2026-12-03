@@ -135,7 +135,7 @@
   }
   .empty { color: #aaa; font-size: 0.82rem; text-align: center; padding: 14px; }
   .green { color: #7dc87d; } .red { color: #c87070; }
-  .range-btn { background:#1e1e1e; border:1px solid #333; border-radius:5px; color:#777; padding:3px 7px; font-size:0.73rem; cursor:pointer; }
+  .range-btn { background:#1e1e1e; border:1px solid #333; border-radius:4px; color:#777; padding:2px 5px; font-size:0.70rem; cursor:pointer; }
   .range-btn:hover { background:#2a2a2a; color:#bbb; }
   .range-btn.active { background:#1e1e1e; color:#e8a428; border-color:#e8a428; font-weight:700; }
 
@@ -179,15 +179,8 @@
 </div>
 
 <!-- TITLE BAR -->
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+<div style="display:flex;align-items:center;margin-bottom:12px;">
   <h1>Time Tracker</h1>
-  <div style="display:flex;align-items:center;gap:10px;">
-    <span id="gist-status" style="font-size:12px;color:#888;"></span>
-    <button class="secondary" onclick="saveData()">Save data</button>
-    <button class="secondary" onclick="loadData()">Load data</button>
-    <button class="secondary" onclick="exportCSV()">Export CSV</button>
-    <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
-  </div>
 </div>
 
 <!-- SETTINGS POPUP -->
@@ -346,6 +339,15 @@
 <input type="date" id="inp-exam" style="display:none" onchange="saveExam()">
 <input type="number" id="inp-target" style="display:none" min="1" max="80" step="1" onchange="saveTarget()">
 <select id="sel-project" style="display:none" onchange="setActiveProject(this.value)"></select>
+
+<!-- Footer toolbar -->
+<div style="margin-top:16px;padding:10px 14px;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+  <span id="gist-status" style="font-size:0.75rem;color:#888;margin-right:auto;"></span>
+  <button class="secondary" onclick="saveData()">Save data</button>
+  <button class="secondary" onclick="loadData()">Load data</button>
+  <button class="secondary" onclick="exportCSV()">Export CSV</button>
+  <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
+</div>
 
 <input type="file" id="load-input" accept=".json" style="display:none" onchange="handleLoad(event)">
 
