@@ -195,44 +195,36 @@
   </div>
 </div>
 
-<!-- Log row — collapsible Data section -->
-<div style="background:#1e2028;border:1px solid #2c2c40;border-radius:10px;padding:12px;margin-bottom:14px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;">
-    <span style="font-size:0.82rem;font-weight:700;color:#a0a0c8;">Data</span>
-    <button id="data-toggle" onclick="toggleData()" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.82rem;padding:2px 6px;">▲ hide</button>
-  </div>
-  <div id="data-body" style="margin-top:10px;">
-    <div style="background:#252530;border:1px solid #33334a;border-radius:8px;padding:10px 12px;">
-      <!-- Type toggle -->
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-        <div id="log-type-toggle" style="display:flex;border:1px solid #333;border-radius:5px;overflow:hidden;cursor:pointer;">
-          <span id="log-type-hours"  onclick="setLogType('Hours')"   style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#7ab8b8;cursor:pointer;user-select:none;border-right:1px solid #7ab8b8;">Hours</span>
-          <span id="log-type-measure" onclick="setLogType('Measure')" style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#555;cursor:pointer;user-select:none;">Measure</span>
-        </div>
-      </div>
-      <!-- Hours fields -->
-      <div id="log-fields-hours" class="log-row" style="margin-bottom:0;">
-        <input type="date" id="inp-date">
-        <select id="log-project" onchange="updateSubcatList()"></select>
-        <select id="inp-subcat"></select>
-        <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" onkeydown="hoursKey(event)">
-        <input type="text" id="inp-note" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logSession()">
-        <select id="inp-bool" style="display:none;width:90px;">
-          <option value="1">✓ Done</option>
-          <option value="0">✗ Not done</option>
-        </select>
-        <button class="primary" onclick="logSession()">Add</button>
-      </div>
-      <!-- Measure fields -->
-      <div id="log-fields-measure" class="log-row" style="margin-bottom:0;display:none;">
-        <select id="log-project-m" onchange="updateMeasureSubject()"></select>
-        <input type="date" id="inp-date-m">
-        <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" style="width:68px;" onkeydown="timeKey(event)">
-        <input type="number" id="inp-measure" placeholder="value" step="0.1" style="width:88px;" onkeydown="measureKey(event)">
-        <input type="text" id="inp-note-m" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logMeasure()">
-        <button class="primary" onclick="logMeasure()">Add</button>
-      </div>
+<!-- Log row -->
+<div style="margin-bottom:10px;background:#252525;border:1px solid #2e2e2e;border-radius:8px;padding:10px 12px;">
+  <!-- Type toggle -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+    <div id="log-type-toggle" style="display:flex;border:1px solid #333;border-radius:5px;overflow:hidden;cursor:pointer;">
+      <span id="log-type-hours"  onclick="setLogType('Hours')"   style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#7ab8b8;cursor:pointer;user-select:none;border-right:1px solid #7ab8b8;">Hours</span>
+      <span id="log-type-measure" onclick="setLogType('Measure')" style="padding:5px 16px;font-size:0.78rem;font-weight:700;background:#1e1e1e;color:#555;cursor:pointer;user-select:none;">Measure</span>
     </div>
+  </div>
+  <!-- Hours fields -->
+  <div id="log-fields-hours" class="log-row" style="margin-bottom:0;">
+    <input type="date" id="inp-date">
+    <select id="log-project" onchange="updateSubcatList()"></select>
+    <select id="inp-subcat"></select>
+    <input type="text" id="inp-hours" placeholder="0:00" maxlength="10" onkeydown="hoursKey(event)">
+    <input type="text" id="inp-note" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logSession()">
+    <select id="inp-bool" style="display:none;width:90px;">
+      <option value="1">✓ Done</option>
+      <option value="0">✗ Not done</option>
+    </select>
+    <button class="primary" onclick="logSession()">Add</button>
+  </div>
+  <!-- Measure fields -->
+  <div id="log-fields-measure" class="log-row" style="margin-bottom:0;display:none;">
+    <select id="log-project-m" onchange="updateMeasureSubject()"></select>
+    <input type="date" id="inp-date-m">
+    <input type="text" id="inp-time-m" placeholder="HH:MM" maxlength="5" style="width:68px;" onkeydown="timeKey(event)">
+    <input type="number" id="inp-measure" placeholder="value" step="0.1" style="width:88px;" onkeydown="measureKey(event)">
+    <input type="text" id="inp-note-m" placeholder="note" maxlength="200" style="flex:2;min-width:100px;" onkeydown="if(event.key==='Enter') logMeasure()">
+    <button class="primary" onclick="logMeasure()">Add</button>
   </div>
 </div>
 
@@ -243,12 +235,13 @@
       <span style="font-size:0.82rem;font-weight:700;color:#7ab8b8;">Hours</span>
       <button id="hours-collapse-btn" onclick="toggleHoursContainer()" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.82rem;padding:2px 6px;">▲ hide</button>
     </div>
-    <div id="hours-body">
-    <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
-    <div style="display:flex;flex-direction:column;gap:10px;">
+<!-- Hours container -->
+<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1a2020;border:1px solid #263030;border-radius:10px;padding:12px;">
+  <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
+  <div style="display:flex;flex-direction:column;gap:10px;">
     <div class="section" style="width:100%;padding:14px 16px;background:#202a2a;border-color:#2a3838;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-        <span style="font-size:0.82rem;font-weight:700;color:#7ab8b8;">Subjects</span>
+        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
         <div id="proj-range-btns" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
           <button class="range-btn" onclick="setProjRange(7,this)">1w</button>
           <button class="range-btn" onclick="setProjRange(30,this)">1m</button>
@@ -263,7 +256,7 @@
     </div>
     <div class="section" style="width:100%;padding:14px 16px;background:#202a2a;border-color:#2a3838;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-        <span style="font-size:0.82rem;font-weight:700;color:#7ab8b8;">Hours</span>
+        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Hours</span>
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
         <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
           <span id="gran-daily"  style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;">Daily</span>
@@ -283,30 +276,20 @@
     </div>
   </div>
   <!-- All sessions -->
-    <div class="section" style="background:#202a2a;border-color:#2a3838;">
-      <div id="log-table"></div>
-      <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
-        <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
-      </div>
+  <div class="section" style="background:#202a2a;border-color:#2a3838;">
+    <div id="log-table"></div>
+    <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
     </div>
-    </div><!-- /hours-body -->
-  </div><!-- /hours-container -->
-</div><!-- /hours wrapper -->
+  </div>
+</div>
 
 <!-- Measures container -->
-<div style="margin-bottom:14px;">
-  <div id="measures-container" style="display:flex;flex-direction:column;gap:10px;background:#1c1a22;border:1px solid #2a2838;border-radius:10px;padding:12px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <span style="font-size:0.82rem;font-weight:700;color:#9a88c8;">Measures</span>
-      <button id="measures-collapse-btn" onclick="toggleMeasuresContainer()" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.82rem;padding:2px 6px;">▲ hide</button>
-    </div>
-    <div id="measures-body">
+<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#1c1a22;border:1px solid #2a2838;border-radius:10px;padding:12px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;background:#221e2a;border-color:#302840;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:0.82rem;font-weight:700;color:#9a88c8;">Measures</span>
-      </div>
+      <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
         <button class="range-btn" onclick="setMeasureRange(7,this)">1w</button>
         <button class="range-btn" onclick="setMeasureRange(30,this)">1m</button>
@@ -323,15 +306,13 @@
     </div>
   </div>
   <!-- Measures table -->
-    <div class="section" id="measures-table-section" style="display:none;background:#221e2a;border-color:#302840;">
-      <div id="measures-table"></div>
-      <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
-        <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
-      </div>
+  <div class="section" id="measures-table-section" style="display:none;background:#221e2a;border-color:#302840;">
+    <div id="measures-table"></div>
+    <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+      <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
     </div>
-    </div><!-- /measures-body -->
-  </div><!-- /measures-container -->
-</div><!-- /measures wrapper -->
+  </div>
+</div>
 
 <!-- Project manager -->
 <div class="section" id="pm-section" style="background:#1a2018;border-color:#283026;margin-bottom:14px;">
@@ -361,13 +342,21 @@
 <input type="number" id="inp-target" style="display:none" min="1" max="80" step="1" onchange="saveTarget()">
 <select id="sel-project" style="display:none" onchange="setActiveProject(this.value)"></select>
 
-<!-- Footer toolbar -->
-<div style="margin-top:16px;padding:10px 14px;background:#1e1e1e;border:1px solid #2a2a2a;border-radius:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-  <span id="gist-status" style="font-size:0.75rem;color:#888;margin-right:auto;"></span>
-  <button class="secondary" onclick="saveData()">Save data</button>
-  <button class="secondary" onclick="loadData()">Load data</button>
-  <button class="secondary" onclick="exportCSV()">Export CSV</button>
-  <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
+<!-- Data section -->
+<div class="section" style="background:#1e2028;border-color:#2c2c40;margin-bottom:0;">
+  <div class="section-header">
+    <span class="section-title" style="color:#a0a0c8;">Data</span>
+    <button class="collapse-btn" id="data-toggle" onclick="toggleData()">▼ show</button>
+  </div>
+  <div id="data-body" style="display:none;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;">
+      <span id="gist-status" style="font-size:0.75rem;color:#888;margin-right:auto;"></span>
+      <button class="secondary" onclick="saveData()">Save data</button>
+      <button class="secondary" onclick="loadData()">Load data</button>
+      <button class="secondary" onclick="exportCSV()">Export CSV</button>
+      <button class="secondary" onclick="toggleSettings()" title="Sync settings">⚙</button>
+    </div>
+  </div>
 </div>
 
 <input type="file" id="load-input" accept=".json" style="display:none" onchange="handleLoad(event)">
@@ -1499,25 +1488,11 @@ function renderLogTable(data) {
 
 // ── Project manager ──
 let pmVisible = false;
-let dataVisible = true;
+let dataVisible = false;
 function toggleData() {
   dataVisible = !dataVisible;
   document.getElementById('data-body').style.display = dataVisible ? '' : 'none';
   document.getElementById('data-toggle').textContent = dataVisible ? '▲ hide' : '▼ show';
-}
-
-let hoursContainerVisible = true;
-function toggleHoursContainer() {
-  hoursContainerVisible = !hoursContainerVisible;
-  document.getElementById('hours-body').style.display = hoursContainerVisible ? '' : 'none';
-  document.getElementById('hours-collapse-btn').textContent = hoursContainerVisible ? '▲ hide' : '▼ show';
-}
-
-let measuresContainerVisible = true;
-function toggleMeasuresContainer() {
-  measuresContainerVisible = !measuresContainerVisible;
-  document.getElementById('measures-body').style.display = measuresContainerVisible ? '' : 'none';
-  document.getElementById('measures-collapse-btn').textContent = measuresContainerVisible ? '▲ hide' : '▼ show';
 }
 
 function togglePM() {
