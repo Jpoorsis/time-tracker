@@ -75,7 +75,7 @@
   #inp-subcat  { flex: 1; min-width: 60px; }
   #inp-hours   { flex: 1; min-width: 44px; }
 
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
     #log-type-toggle { flex-direction: row; width: 100%; }
     #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
     .log-row { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -153,9 +153,10 @@
   /* ── Measure sidebar ── */
   .measure-sidebar { display: flex; flex-direction: column; gap: 5px; min-width: 110px; flex-shrink: 0; align-self: flex-start; }
   .measure-chart-wrap { display: flex; gap: 12px; align-items: flex-start; }
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
     .measure-chart-wrap { flex-direction: column; }
     .measure-sidebar { flex-direction: row; flex-wrap: wrap; min-width: 0; width: 100%; }
+    #measures-chart { width: 100% !important; min-width: 0 !important; }
   }
   .measure-pill {
     background: #2a2a2a; border: 1px solid #333; border-radius: 6px;
@@ -839,6 +840,7 @@ function setLogType(type) {
   hoursEl.style.borderRight  = type === 'Hours'   ? '1px solid #7ab8b8' : '1px solid #333';
   measureEl.style.background = '#1e1e1e';
   measureEl.style.color      = type === 'Measure' ? '#9a88c8' : '#555';
+  measureEl.style.borderLeft = type === 'Measure' ? '1px solid #9a88c8' : '';
   if (type === 'Measure') {
     rebuildMeasureProjectDropdown();
     // default time to Montreal current time
@@ -1219,21 +1221,28 @@ const PLOTLY_DARK = {
   font:          { family: 'system-ui, sans-serif', color: '#e8e8e8', size: 13 },
   margin:        { t: 10, r: 16, b: 10, l: 10 },
 };
-function plotlyLegend(show) {
+function isMobile() { return window.innerWidth < 760; }
+function plotlyLegend(show, inside) {
   if (!show) return { showlegend: false };
-  const mobile = window.innerWidth < 600;
+  const mobile = isMobile();
+  if (mobile) return {
+    showlegend: true,
+    legend: { font: { color: '#e8e8e8', size: 11 }, bgcolor: 'transparent', orientation: 'h', x: 0, y: -0.3, xanchor: 'left', yanchor: 'top' },
+  };
+  if (inside) return {
+    showlegend: true,
+    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'rgba(30,30,30,0.7)', bordercolor: '#444', borderwidth: 1, orientation: 'v', x: 1, xanchor: 'right', y: 1, yanchor: 'top' },
+  };
   return {
     showlegend: true,
-    legend: mobile
-      ? { font: { color: '#e8e8e8', size: 11 }, bgcolor: 'transparent', orientation: 'h', x: 0, y: -0.3, xanchor: 'left', yanchor: 'top' }
-      : { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+    legend: { font: { color: '#e8e8e8', size: 12 }, bgcolor: 'transparent', orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
   };
 }
-function plotlyMargin(rightForLegend) {
-  const mobile = window.innerWidth < 600;
-  return mobile
-    ? { t: 10, r: 16, b: 100, l: 42 }
-    : { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
+function plotlyMargin(rightForLegend, chartId) {
+  const mobile = isMobile();
+  if (mobile) return { t: 10, r: 16, b: 100, l: 42 };
+  if (chartId === 'measures') return { t: 10, r: 16, b: 55, l: 42 };
+  return { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
 }
 
 let projChartRange = 60;
@@ -1458,7 +1467,6 @@ function renderHoursChart(data, projects) {
       linecolor: '#444',
       linewidth: 1,
     },
-    showlegend: traces.length > 1,
     ...plotlyLegend(traces.length > 1),
   };
 
@@ -1875,7 +1883,7 @@ function renderMeasuresChart() {
   const layout = {
     ...PLOTLY_DARK,
     height: 380,
-    margin: plotlyMargin(visProjects.length > 1),
+    margin: plotlyMargin(visProjects.length > 1, 'measures'),
     xaxis: {
       range: [startDate, today()],
       tickvals, ticktext,
@@ -1899,7 +1907,7 @@ function renderMeasuresChart() {
       linecolor: '#444',
       linewidth: 1,
     },
-    ...plotlyLegend(visProjects.length > 1),
+    ...plotlyLegend(visProjects.length > 1, true),
     hovermode: 'x unified',
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
     annotations: avgAnnotations,
@@ -2028,7 +2036,7 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
-  if (window.innerWidth < 600) {
+  if (isMobile()) {
     chartRange = 7;
     projChartRange = 7;
     measureChartRange = 7;
@@ -2045,6 +2053,8 @@ document.addEventListener('DOMContentLoaded', () => {
   updateGearBtn();
   gistLoad();
   window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); renderMeasuresChart(); });
+  // re-render charts after layout settles so isMobile() reads correct width
+  setTimeout(() => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); renderMeasuresChart(); }, 100);
 });
 </script>
 </body>
