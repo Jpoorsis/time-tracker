@@ -151,7 +151,42 @@
   .measure-pill.active { background: #333; border-color: #555; color: #e8e8e8; }
   .measure-pill .pill-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 
-  /* ── Project manager ── */
+  /* ── Light theme ── */
+  body.light { background: #f2f2f2; color: #222; }
+  body.light h1 { color: #111; }
+  body.light input[type=date], body.light input[type=number], body.light input[type=text] { background: #fff; border-color: #ccc; color: #222; }
+  body.light input::placeholder { color: #aaa; }
+  body.light select { background: #fff; border-color: #ccc; color: #222; }
+  body.light button { background: #e8e8e8; color: #333; border-color: #ccc; }
+  body.light button:hover { background: #d8d8d8; }
+  body.light button.primary { background: #555; color: #fff; border-color: #444; }
+  body.light button.primary:hover { background: #444; }
+  body.light button.secondary { background: #e0e0e0; color: #555; border-color: #ccc; }
+  body.light button.secondary:hover { background: #d0d0d0; color: #333; }
+  body.light .section { background: #fff; border: 1px solid #e0e0e0; }
+  body.light .section-title { color: #444; }
+  body.light .collapse-btn { color: #999; }
+  body.light .collapse-btn:hover { color: #555; }
+  body.light th { color: #333; border-bottom-color: #ddd; }
+  body.light td { color: #222; border-bottom-color: #eee; }
+  body.light tr:hover td { background: #f5f5f5; }
+  body.light .edit-input, body.light .edit-note, body.light .edit-sel { background: #fff; border-color: #bbb; color: #222; }
+  body.light .action-btn { color: #aaa; }
+  body.light .action-btn:hover { color: #555; background: #eee; }
+  body.light .action-btn.save { color: #5a9a5a; }
+  body.light .range-btn { background: #f0f0f0; border-color: #ccc; color: #888; }
+  body.light .range-btn:hover { background: #e4e4e4; color: #444; }
+  body.light .range-btn.active { background: #f0f0f0; color: #c47a00; border-color: #c47a00; }
+  body.light .measure-pill { background: #f0f0f0; border-color: #ddd; color: #666; }
+  body.light .measure-pill:hover, body.light .measure-pill.active { background: #e4e4e4; color: #222; border-color: #bbb; }
+  body.light .pm-card { background: #f7f7f7; border-color: #e0e0e0; }
+  body.light .pm-tag { background: #e8e8e8; color: #555; }
+  body.light .type-badge { background: #e8e8e8; color: #666; }
+  body.light #hours-container { background: #e8f0f0; border-color: #c8dcdc; }
+  body.light #measures-container { background: #ece8f4; border-color: #d0c8e8; }
+  body.light #pm-section { background: #e8f0e4; border-color: #c8dcc0; }
+  body.light .empty { color: #888; }
+
   .pm-grid { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
   .pm-card { background: #2a2a2a; border: 1px solid #333; border-radius: 7px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pm-card-header { display: flex; align-items: center; gap: 6px; min-width: 160px; }
@@ -179,8 +214,9 @@
 </div>
 
 <!-- TITLE BAR -->
-<div style="display:flex;align-items:center;margin-bottom:12px;">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
   <h1>Time Tracker</h1>
+  <button id="theme-btn" onclick="toggleTheme()" style="background:none;border:none;font-size:1.1rem;cursor:pointer;padding:4px 6px;line-height:1;color:#888;" title="Toggle light/dark">🌙</button>
 </div>
 
 <!-- SETTINGS POPUP -->
@@ -975,6 +1011,12 @@ window.addEventListener('beforeunload', e => {
   if (_unsaved) { e.preventDefault(); e.returnValue = ''; }
 });
 function autoBackup() { markDirty(); gistSave(); }
+
+function toggleTheme() {
+  const light = document.body.classList.toggle('light');
+  document.getElementById('theme-btn').textContent = light ? '☀️' : '🌙';
+  try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch(e) {}
+}
 
 function toggleSettings() {
   const p = document.getElementById('settings-panel');
@@ -1940,6 +1982,7 @@ function deleteMeasureSession(date, project, time) {
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
+  try { if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light'); document.getElementById('theme-btn').textContent = '☀️'; } } catch(e) {}
   document.getElementById('inp-date').value=today();
   document.getElementById('inp-date-m').value=today();
   setLogType('Hours');
