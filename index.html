@@ -254,7 +254,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
         <div id="proj-range-btns" style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
-          <button class="range-btn" onclick="setProjRange(7,this)">1w</button>
+          <button class="range-btn" onclick="setProjRange('week',this)">Week</button>
           <button class="range-btn" onclick="setProjRange(30,this)">1m</button>
           <button class="range-btn active" onclick="setProjRange(60,this)">2m</button>
           <button class="range-btn" onclick="setProjRange(90,this)">3m</button>
@@ -274,7 +274,7 @@
           <span id="gran-weekly" style="padding:4px 10px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Weekly</span>
         </div>
         <div style="width:1px;height:14px;background:#3a3a3a;"></div>
-        <button class="range-btn"        onclick="setRange(7,this)">1w</button>
+        <button class="range-btn"        onclick="setRange('week',this)">Week</button>
         <button class="range-btn"        onclick="setRange(30,this)">1m</button>
         <button class="range-btn active" onclick="setRange(60,this)">2m</button>
         <button class="range-btn"        onclick="setRange(90,this)">3m</button>
@@ -302,7 +302,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
       <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
       <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
-        <button class="range-btn" onclick="setMeasureRange(7,this)">1w</button>
+        <button class="range-btn" onclick="setMeasureRange('week',this)">Week</button>
         <button class="range-btn" onclick="setMeasureRange(30,this)">1m</button>
         <button class="range-btn active" onclick="setMeasureRange(60,this)">2m</button>
         <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
@@ -483,6 +483,12 @@ function weekStart(ds) {
   const d=new Date(ds+'T00:00:00');
   const diff=d.getDay()===0?-6:1-d.getDay();
   d.setDate(d.getDate()+diff); return d.toISOString().slice(0,10);
+}
+// returns the start date string for a range value (number of days back, 0=all, 'week'=Mon of current week)
+function rangeStartDate(r, fallback) {
+  if (r === 'week') return weekStart(today());
+  if (r === 0) return null;
+  return addDays(today(), -(r || fallback || 60));
 }
 function daysBetween(a,b) {
   return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
@@ -1231,7 +1237,7 @@ function toggleGranularity() {
 // ── Project bar chart (left) ──
 function renderProjChart(allData, projects) {
   const hoursProjects = projects.filter(p => (p.type || 'Hours') === 'Hours');
-  const startDate = projChartRange === 0 ? null : addDays(today(), -projChartRange);
+  const startDate = rangeStartDate(projChartRange, 60);
   const hoursData = allData.filter(r =>
     hoursProjects.some(p => p.id === r.project) && (!startDate || r.date >= startDate)
   );
@@ -1309,7 +1315,7 @@ function renderHoursChart(data, projects) {
     });
     const startDate = chartRange === 0 && data.length
       ? weekStart(data.reduce((m, r) => r.date < m ? r.date : m, data[0].date))
-      : weekStart(addDays(today(), -(chartRange || 90)));
+      : weekStart(rangeStartDate(chartRange, 90) || data.reduce((m, r) => r.date < m ? r.date : m, data[0]?.date || today()));
     let ws = startDate;
     while (ws <= weekStart(today())) {
       buckets.push(wMap[ws] || { date: ws, recs: [] });
@@ -1318,7 +1324,7 @@ function renderHoursChart(data, projects) {
   } else {
     const startDate = chartRange === 0 && data.length
       ? data.reduce((m, r) => r.date < m ? r.date : m, data[0].date)
-      : addDays(today(), -(chartRange || 90));
+      : (rangeStartDate(chartRange, 90) || (data.length ? data.reduce((m,r) => r.date < m ? r.date : m, data[0].date) : today()));
     const n = daysBetween(startDate, today()) + 1;
     for (let i = n - 1; i >= 0; i--) {
       const d = addDays(today(), -i);
@@ -1343,7 +1349,7 @@ function renderHoursChart(data, projects) {
     let show = false;
     const dt = new Date(b.date + 'T00:00:00');
     if (chartWeekly) show = true;
-    else if (chartRange === 7 || chartRange === 30 || chartRange === 60 || chartRange === 90) show = true;
+    else if (chartRange === 'week' || chartRange === 7 || chartRange === 30 || chartRange === 60 || chartRange === 90) show = true;
     else if (chartRange === 180) show = dt.getDay() === 1;
     else show = b.date.slice(8) === '01';
     if (show) { tickvals.push(xs[i]); ticktext.push(xs[i]); }
@@ -1717,7 +1723,7 @@ function renderMeasuresChart() {
   const allRecs = allData.filter(r => visProjects.some(p => p.id === r.project));
   const startDate = measureChartRange === 0 && allRecs.length
     ? allRecs.reduce((m, r) => r.date < m ? r.date : m, allRecs[0].date)
-    : addDays(today(), -(measureChartRange || 60));
+    : (rangeStartDate(measureChartRange, 60) || (allRecs.length ? allRecs.reduce((m,r) => r.date < m ? r.date : m, allRecs[0].date) : today()));
   const nDays = daysBetween(startDate, today()) + 1;
   const dates = Array.from({length: nDays}, (_, i) => addDays(today(), -(nDays - 1 - i)));
 
@@ -1993,13 +1999,11 @@ document.addEventListener('keydown', e => {
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
   if (isMobile()) {
-    chartRange = 7;
-    projChartRange = 7;
-    measureChartRange = 7;
+    chartRange = 'week';
+    projChartRange = 'week';
+    measureChartRange = 'week';
     document.querySelectorAll('.range-btn.active').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.range-btn[onclick*="setProjRange(7"]').forEach(b => b.classList.add('active'));
-    document.querySelectorAll('.range-btn[onclick*="setRange(7"]').forEach(b => b.classList.add('active'));
-    document.querySelectorAll('.range-btn[onclick*="setMeasureRange(7"]').forEach(b => b.classList.add('active'));
+    document.querySelectorAll('.range-btn[onclick*="\'week\'"]').forEach(b => b.classList.add('active'));
   }
   document.getElementById('inp-date').value=today();
   ensureDefaultProject();
