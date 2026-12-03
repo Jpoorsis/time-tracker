@@ -253,6 +253,11 @@
 <!-- Hours container -->
 <!-- Hours container -->
 <div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+    <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">SUBJECTS</span>
+    <button onclick="toggleSection('hours-container-body','hours-collapse-btn')" id="hours-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
+  </div>
+  <div id="hours-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Charts: project bar (top) + hours bar (bottom), both full width -->
   <div style="display:flex;flex-direction:column;gap:10px;">
     <div class="section" style="width:100%;padding:14px 16px;">
@@ -260,8 +265,8 @@
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
         <div id="proj-range-btns" style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
           <button class="range-btn" onclick="setProjRange('week',this)">W</button>
-          <button class="range-btn" onclick="setProjRange(30,this)">1m</button>
-          <button class="range-btn active" onclick="setProjRange(60,this)">2m</button>
+          <button class="range-btn active" onclick="setProjRange(30,this)">1m</button>
+          <button class="range-btn" onclick="setProjRange(60,this)">2m</button>
           <button class="range-btn" onclick="setProjRange(90,this)">3m</button>
           <button class="range-btn" onclick="setProjRange(365,this)">1y</button>
           <button class="range-btn" onclick="setProjRange(0,this)">All</button>
@@ -279,8 +284,8 @@
         </div>
         <div style="width:1px;height:14px;background:#3a3a3a;"></div>
         <button class="range-btn"        onclick="setRange('week',this)">W</button>
-        <button class="range-btn"        onclick="setRange(30,this)">1m</button>
-        <button class="range-btn active" onclick="setRange(60,this)">2m</button>
+        <button class="range-btn active" onclick="setRange(30,this)">1m</button>
+        <button class="range-btn"        onclick="setRange(60,this)">2m</button>
         <button class="range-btn"        onclick="setRange(90,this)">3m</button>
         <button class="range-btn"        onclick="setRange(365,this)">1y</button>
         <button class="range-btn"        onclick="setRange(0,this)">All</button>
@@ -296,18 +301,24 @@
       <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
     </div>
   </div>
+  </div><!-- end hours-container-body -->
 </div>
 
 <!-- Measures container -->
 <div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+    <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">MEASURES</span>
+    <button onclick="toggleSection('measures-container-body','measures-collapse-btn')" id="measures-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
+  </div>
+  <div id="measures-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
       <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
       <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
-        <button class="range-btn" onclick="setMeasureRange(30,this)">1m</button>
-        <button class="range-btn active" onclick="setMeasureRange(60,this)">2m</button>
+        <button class="range-btn active" onclick="setMeasureRange(30,this)">1m</button>
+        <button class="range-btn" onclick="setMeasureRange(60,this)">2m</button>
         <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
         <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
         <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
@@ -325,10 +336,16 @@
       <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
     </div>
   </div>
+  </div><!-- end measures-container-body -->
 </div>
 
 <!-- Money container -->
 <div id="money-container" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+    <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">MONEY</span>
+    <button onclick="toggleSection('money-container-body','money-collapse-btn')" id="money-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
+  </div>
+  <div id="money-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Money chart -->
   <div class="section" id="money-chart-section">
     <div id="money-chart-header" style="margin-bottom:6px;">
@@ -336,9 +353,9 @@
         <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Money</span>
         <div style="display:flex;align-items:center;gap:2px;">
           <div id="money-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
-            <span id="money-gran-daily"   onclick="setMoneyGranularity('daily')"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;cursor:pointer;">Daily</span>
+            <span id="money-gran-daily"   onclick="setMoneyGranularity('daily')"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Daily</span>
             <span id="money-gran-weekly"  onclick="setMoneyGranularity('weekly')"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Weekly</span>
-            <span id="money-gran-monthly" onclick="setMoneyGranularity('monthly')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;cursor:pointer;">Monthly</span>
+            <span id="money-gran-monthly" onclick="setMoneyGranularity('monthly')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;cursor:pointer;">Monthly</span>
           </div>
           <div id="money-ctrl-divider" style="width:1px;height:14px;background:#3a3a3a;"></div>
           <div id="money-range-btns" style="display:flex;align-items:center;gap:2px;">
@@ -351,11 +368,11 @@
           </div>
         </div>
       </div>
-      <div id="money-gran-row" style="display:flex;justify-content:flex-end;margin-top:4px;">
+      <div id="money-gran-row" style="justify-content:flex-end;margin-top:4px;">
         <div id="money-gran-toggle-mobile" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
-          <span onclick="setMoneyGranularity('daily')"   id="money-gran-daily-m"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;cursor:pointer;">Daily</span>
+          <span onclick="setMoneyGranularity('daily')"   id="money-gran-daily-m"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Daily</span>
           <span onclick="setMoneyGranularity('weekly')"  id="money-gran-weekly-m"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Weekly</span>
-          <span onclick="setMoneyGranularity('monthly')" id="money-gran-monthly-m" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;cursor:pointer;">Monthly</span>
+          <span onclick="setMoneyGranularity('monthly')" id="money-gran-monthly-m" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;cursor:pointer;">Monthly</span>
         </div>
       </div>
     </div>
@@ -368,6 +385,7 @@
       <button class="secondary" onclick="showMoreMoney()">Show 10 more</button>
     </div>
   </div>
+  </div><!-- end money-container-body -->
 </div>
 
 <!-- Project manager -->
@@ -468,6 +486,14 @@ function filteredSessions() {
 function projectColor(pid) {
   const p = getProjects().find(p => p.id === pid);
   return p ? p.color : '#888';
+}
+
+const SUBCAT_COLORS = ['#7ab8b8','#c8a070','#9a88c8','#70a870','#c87070','#e8a428','#88b8e8','#e888a8'];
+function subcatColor(name) {
+  if (!name) return '#666';
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (Math.imul(31, h) + name.charCodeAt(i)) | 0;
+  return SUBCAT_COLORS[Math.abs(h) % SUBCAT_COLORS.length];
 }
 function projectName(pid) {
   const p = getProjects().find(p => p.id === pid);
@@ -906,8 +932,10 @@ function updateLogFields() {
 
   // sub-category — hidden for Boolean, grayed out for Measure
   const sel = document.getElementById('inp-subcat');
+  const curSubcat = sel.value;
   const subcats = p?.subcats || [];
   sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (curSubcat && subcats.includes(curSubcat)) sel.value = curSubcat;
   sel.style.display = type === 'Boolean' ? 'none' : '';
   sel.disabled = type === 'Measure';
   sel.style.opacity = type === 'Measure' ? '0.35' : '';
@@ -979,9 +1007,7 @@ function logEntry() {
   } else if (type === 'Money') {
     const hours = parseInt(document.getElementById('inp-hours').value, 10);
     if (isNaN(hours)) { alert('Enter a whole number amount.'); return; }
-    const ex = data.find(r => r.date === date && r.project === project && (r.time||'') === timeVal);
-    if (ex) { ex.hours = hours; if (note) ex.note = note; }
-    else data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
     data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
     save(data);
     document.getElementById('inp-hours').value = '';
@@ -997,7 +1023,6 @@ function logEntry() {
   }
 
   document.getElementById('inp-note').value = '';
-  document.getElementById('inp-subcat').value = '';
   flashAddBtn();
   render();
   autoBackup();
@@ -1254,7 +1279,7 @@ function buildProjBar(data, projects) {
 }
 
 // ── Chart state ──
-let chartRange = 60;
+let chartRange = 30;
 let chartWly = false;
 let selectedBarRange = null; // { from, to } date strings, null = no filter
 
@@ -1288,7 +1313,7 @@ function plotlyMargin(rightForLegend, chartId) {
   return { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
 }
 
-let projChartRange = 60;
+let projChartRange = 30;
 
 function setProjRange(n, btn) {
   projChartRange = n;
@@ -1475,6 +1500,18 @@ function renderHoursChart(data, projects) {
     }];
   }
 
+  // invisible total trace for sum in hover (scatter so it doesn't affect bar scale)
+  if (traces.length > 1) {
+    traces.push({
+      type: 'scatter', x: xs,
+      y: buckets.map(b => b.recs.reduce((s, r) => s + r.hours, 0)),
+      mode: 'markers',
+      marker: { color: 'rgba(0,0,0,0)', size: 0 },
+      hovertemplate: '<br><b>Total: %{y:.0f} h</b><extra></extra>',
+      showlegend: false, name: 'Total',
+    });
+  }
+
   const layout = {
     ...PLOTLY_DARK,
     height: 380,
@@ -1612,6 +1649,14 @@ function toggleData() {
   dataVisible = !dataVisible;
   document.getElementById('data-body').style.display = dataVisible ? '' : 'none';
   document.getElementById('data-toggle').textContent = dataVisible ? '▲ hide' : '▼ show';
+}
+
+function toggleSection(bodyId, btnId) {
+  const body = document.getElementById(bodyId);
+  const btn  = document.getElementById(btnId);
+  const collapsed = body.style.display === 'none';
+  body.style.display = collapsed ? '' : 'none';
+  btn.textContent = collapsed ? '▲' : '▼';
 }
 
 function togglePM() {
@@ -1755,7 +1800,7 @@ function startRenameProject(id, el) {
 }
 
 // ── Measures chart ──
-let measureChartRange = 60;
+let measureChartRange = 30;
 
 function setMeasureRange(n, btn) {
   measureChartRange = n;
@@ -2066,12 +2111,14 @@ function deleteMeasureSession(date, project, time) {
 
 // ── Money chart ──
 let moneyChartRange = 60;
-let moneyChartWly = 'daily'; // 'daily' | 'weekly' | 'monthly'
+let moneyChartWly = 'monthly'; // 'daily' | 'weekly' | 'monthly'
 let moneySelectedBarRange = null;
+let moneySelectedSubcat = null;
 
 function setMoneyRange(n, btn) {
   moneyChartRange = n;
   moneySelectedBarRange = null;
+  moneySelectedSubcat = null;
   moneyLogVisible = 10;
   document.querySelectorAll('#money-chart-section .range-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -2081,6 +2128,7 @@ function setMoneyRange(n, btn) {
 function setMoneyGranularity(mode) {
   moneyChartWly = mode;
   moneySelectedBarRange = null;
+  moneySelectedSubcat = null;
   const active = '#e8a428', inactive = '#555';
   ['daily','weekly','monthly'].forEach(m => {
     [document.getElementById('money-gran-' + m), document.getElementById('money-gran-' + m + '-m')].forEach(el => {
@@ -2165,7 +2213,6 @@ function renderMoneyChart() {
   });
 
   // one trace per subcat (stacked), subcats as legends
-  const SUBCAT_COLORS = ['#7ab8b8','#c8a070','#9a88c8','#70a870','#c87070','#e8a428','#88b8e8','#e888a8'];
   const traces = allSubcats.map((sc, idx) => ({
     type: 'bar',
     name: sc || '(none)',
@@ -2174,9 +2221,21 @@ function renderMoneyChart() {
       const v = b.recs.filter(r => (r.subcat || '') === sc).reduce((s, r) => s + r.hours, 0);
       return v > 0 ? v : null;
     }),
-    marker: { color: SUBCAT_COLORS[idx % SUBCAT_COLORS.length] },
+    marker: { color: subcatColor(sc) },
     hovertemplate: (sc || '(none)') + ': <b>$%{y}</b><extra></extra>',
   }));
+
+  // invisible total trace for sum in hover (scatter so it doesn't affect bar scale)
+  if (traces.length > 1) {
+    traces.push({
+      type: 'scatter', x: xs,
+      y: buckets.map(b => b.recs.reduce((s, r) => s + r.hours, 0)),
+      mode: 'markers',
+      marker: { color: 'rgba(0,0,0,0)', size: 0 },
+      hovertemplate: '<br><b>Total: $%{y}</b><extra></extra>',
+      showlegend: false, name: 'Total',
+    });
+  }
 
   if (!traces.length) return;
 
@@ -2233,6 +2292,15 @@ function renderMoneyChart() {
       moneyLogVisible = 10;
       renderMoneyTable();
     });
+    el.on('plotly_legendclick', function(eventData) {
+      const name = eventData.data[eventData.curveNumber]?.name;
+      if (!name || name === 'Total') return false;
+      const sc = name === '(none)' ? '' : name;
+      moneySelectedSubcat = (moneySelectedSubcat === sc) ? null : sc;
+      moneyLogVisible = 10;
+      renderMoneyTable();
+      return false; // prevent Plotly default hide/show behaviour
+    });
   }
 }
 
@@ -2253,12 +2321,20 @@ function renderMoneyTable() {
   container.style.display = 'flex';
   renderMoneyChart();
 
+  const allData = load();
   const ids = new Set(moneyProjects.map(p => p.id));
-  let data = load().filter(r => ids.has(r.project));
+  // attach global index so edit/delete can find exact record
+  const indexedData = allData.map((r, i) => ({ ...r, _idx: i })).filter(r => ids.has(r.project));
   if (moneySelectedBarRange) {
-    data = data.filter(r => r.date >= moneySelectedBarRange.from && r.date <= moneySelectedBarRange.to);
+    indexedData.splice(0, indexedData.length, ...indexedData.filter(r => r.date >= moneySelectedBarRange.from && r.date <= moneySelectedBarRange.to));
+  } else {
+    const tableStart = addDays(today(), -60);
+    indexedData.splice(0, indexedData.length, ...indexedData.filter(r => r.date >= tableStart));
   }
-  const sorted = [...data].sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
+  if (moneySelectedSubcat !== null) {
+    indexedData.splice(0, indexedData.length, ...indexedData.filter(r => (r.subcat || '') === moneySelectedSubcat));
+  }
+  const sorted = [...indexedData].sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
   const slice = sorted.slice(0, moneyLogVisible);
 
   if (!slice.length) {
@@ -2270,17 +2346,17 @@ function renderMoneyTable() {
   const rows = slice.map(r => {
     const color = projectColor(r.project);
     const safeNote = (r.note||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-    const rowId = `mrow-${r.date}-${r.project}-${(r.time||'').replace(':','')}`;
+    const rowId = `mrow-${r._idx}`;
     const timeLabel = r.time ? ` ${r.time}` : '';
     return `<tr id="${rowId}">
       <td class="dt-date date-cell">${fmtDay(r.date)}${timeLabel}</td>
       <td class="dt-proj"><span class="swatch" style="background:${color}"></span>${projectName(r.project)}</td>
-      <td class="dt-subcat subcat-cell">${r.subcat||''}</td>
+      <td class="dt-subcat subcat-cell">${r.subcat ? `<span class="swatch" style="background:${subcatColor(r.subcat)}"></span>${r.subcat}` : ''}</td>
       <td class="dt-hours hours-cell">$${Math.round(r.hours)}</td>
       <td class="note-cell" style="color:#aaa;font-size:0.78rem;">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn del del-btn" style="display:none;" onclick="deleteMoneySession('${r.date}','${r.project}','${r.time||''}')">✕</button>
-        <button class="action-btn edit-btn" onclick="startMoneyEdit('${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}')" title="Edit">✏️</button>
+        <button class="action-btn del del-btn" style="display:none;" onclick="deleteMoneySession(${r._idx})">✕</button>
+        <button class="action-btn edit-btn" onclick="startMoneyEdit(${r._idx},'${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}')" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -2310,54 +2386,58 @@ function renderMoneyTable() {
   });
 }
 
-function deleteMoneySession(date, project, time) {
-  confirmDeleteRow('Delete entry for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
+function deleteMoneySession(idx) {
+  const data = load();
+  const r = data[idx];
+  if (!r) return;
+  confirmDeleteRow('Delete entry for ' + fmtDay(r.date) + (r.time ? ' at ' + r.time : '') + '?').then(ok => {
     if (!ok) return;
-    save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
+    data.splice(idx, 1);
+    save(data);
     renderMoneyTable();
     autoBackup();
   });
 }
 
-function startMoneyEdit(date, project, time, curH, curSub, curNote) {
-  const rowId = `mrow-${date}-${project}-${time.replace(':','')}`;
+function startMoneyEdit(idx, date, project, time, curH, curSub, curNote) {
+  const rowId = `mrow-${idx}`;
   const row = document.getElementById(rowId);
   if (!row) return;
   const subcats = getProjects().find(p => p.id === project)?.subcats || [];
   const subcatOpts = subcats.map(s => `<option value="${s}"${s===curSub?' selected':''}>`).join('');
-  const k = `${date}-${project}-${time.replace(':','')}`;
+  const k = idx;
   row.querySelector('.date-cell').innerHTML =
-    `<input class="edit-input" id="mmd-${k}" type="date" value="${date}" style="width:110px;" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">
-     <input class="edit-input" id="mmt-${k}" value="${time}" placeholder="HH:MM" style="width:54px;" onkeydown="tableTimeKey(event,this);moneyEditKey(event,'${date}','${project}','${time}')">`;
+    `<input class="edit-input" id="mmd-${k}" type="date" value="${date}" style="width:110px;" onkeydown="moneyEditKey(event,${k})">
+     <input class="edit-input" id="mmt-${k}" value="${time}" placeholder="HH:MM" style="width:54px;" onkeydown="tableTimeKey(event,this);moneyEditKey(event,${k})">`;
   row.querySelector('.subcat-cell').innerHTML =
-    `<input list="money-subcat-list-${k}" class="edit-sel" id="mms-${k}" value="${curSub||''}" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">
+    `<input list="money-subcat-list-${k}" class="edit-sel" id="mms-${k}" value="${curSub||''}" onkeydown="moneyEditKey(event,${k})">
      <datalist id="money-subcat-list-${k}">${subcatOpts}</datalist>`;
   row.querySelector('.hours-cell').innerHTML =
-    `<input class="edit-input" id="mmh-${k}" type="number" step="1" value="${Math.round(curH)}" style="width:80px;" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">`;
+    `<input class="edit-input" id="mmh-${k}" type="number" step="1" value="${Math.round(curH)}" style="width:80px;" onkeydown="moneyEditKey(event,${k})">`;
   row.querySelector('.note-cell').innerHTML =
-    `<input class="edit-note" id="mmn-${k}" value="${curNote||''}" placeholder="note" onkeydown="moneyEditKey(event,'${date}','${project}','${time}')">`;
+    `<input class="edit-note" id="mmn-${k}" value="${curNote||''}" placeholder="note" onkeydown="moneyEditKey(event,${k})">`;
   row.querySelector('.dt-acts').innerHTML =
-    `<button class="action-btn del del-btn" onclick="deleteMoneySession('${date}','${project}','${time}')" title="Delete">🗑</button>
+    `<button class="action-btn del del-btn" onclick="deleteMoneySession(${k})" title="Delete">🗑</button>
      <button class="action-btn cancel" onclick="renderMoneyTable()" title="Cancel">✕</button>
-     <button class="action-btn save" onclick="saveMoneyEdit('${date}','${project}','${time}')" title="Save">✓</button>`;
+     <button class="action-btn save" onclick="saveMoneyEdit(${k})" title="Save">✓</button>`;
 }
 
-function moneyEditKey(e, date, project, time) {
-  if (e.key === 'Enter') saveMoneyEdit(date, project, time);
+function moneyEditKey(e, idx) {
+  if (e.key === 'Enter') saveMoneyEdit(idx);
   if (e.key === 'Escape') renderMoneyTable();
 }
 
-function saveMoneyEdit(date, project, time) {
-  const k = `${date}-${project}-${time.replace(':','')}`;
-  const newDate = document.getElementById(`mmd-${k}`)?.value || date;
-  const newTime = document.getElementById(`mmt-${k}`)?.value.trim() || time;
+function saveMoneyEdit(idx) {
+  const k = idx;
+  const newDate = document.getElementById(`mmd-${k}`)?.value;
+  const newTime = document.getElementById(`mmt-${k}`)?.value.trim();
   const val = parseFloat(document.getElementById(`mmh-${k}`).value);
   const subcat = document.getElementById(`mms-${k}`).value.trim();
   const note = document.getElementById(`mmn-${k}`).value.trim();
   if (isNaN(val)) { alert('Enter a valid amount.'); return; }
   const data = load();
-  const rec = data.find(r => r.date === date && r.project === project && (r.time||'') === time);
-  if (rec) { rec.date = newDate; rec.hours = Math.round(val); rec.time = newTime||undefined; rec.subcat = subcat; rec.note = note; save(data); }
+  const rec = data[idx];
+  if (rec) { rec.date = newDate || rec.date; rec.hours = Math.round(val); rec.time = newTime||undefined; rec.subcat = subcat||undefined; rec.note = note||undefined; save(data); }
   renderMoneyTable();
   autoBackup();
 }
