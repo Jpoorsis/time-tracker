@@ -8,10 +8,10 @@
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; background: #2b2b2b; color: #d4d4d4; min-height: 100vh; padding: 16px; font-size: 14px; }
+  body { font-family: system-ui, sans-serif; background: #2b2b2b; color: #d4d4d4; min-height: 100vh; padding: 10px; font-size: 14px; }
 
   /* ── Row 1 ── */
-  .row1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .row1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   h1 { font-size: 1.15rem; font-weight: 700; color: #f0f0f0; white-space: nowrap; margin-right: 4px; }
   .row1-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .vdiv { width: 1px; height: 20px; background: #3a3a3a; margin: 0 4px; }
@@ -19,7 +19,7 @@
 
   input[type=date], input[type=number], input[type=text] {
     background: #2e2e2e; border: 1px solid #3d3d3d; border-radius: 5px;
-    color: #d4d4d4; padding: 5px 8px; font-size: 0.82rem; outline: none; font-family: inherit;
+    color: #d4d4d4; padding: 3px 8px; font-size: 0.82rem; outline: none; font-family: inherit;
   }
   input[type=date]   { width: 138px; }
   input[type=number] { width: 48px; }
@@ -35,13 +35,13 @@
 
   select {
     background: #2e2e2e; border: 1px solid #3d3d3d; border-radius: 5px;
-    color: #d4d4d4; padding: 5px 8px; font-size: 0.82rem; outline: none; font-family: inherit; cursor: pointer;
+    color: #d4d4d4; padding: 3px 8px; font-size: 0.82rem; outline: none; font-family: inherit; cursor: pointer;
   }
   select:focus { border-color: #777; }
 
   button {
     background: #2e2e2e; color: #bbb; border: 1px solid #3d3d3d; border-radius: 5px;
-    padding: 5px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    padding: 3px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
     transition: background .12s; white-space: nowrap;
   }
   button:hover { background: #3a3a3a; }
@@ -53,9 +53,9 @@
   button.danger:hover { background: #3a2525; }
 
   /* ── KPI row ── */
-  .kpi-row { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; margin-bottom: 8px; }
   @media(max-width:760px){ .kpi-row { grid-template-columns: repeat(3,1fr); } }
-  .kpi { background: #252525; border: 1px solid #2e2e2e; border-radius: 8px; padding: 12px 14px; }
+  .kpi { background: #252525; border: 1px solid #2e2e2e; border-radius: 8px; padding: 8px 12px; }
   .kpi-label { font-size: 0.78rem; color: #fff; font-weight: 700; letter-spacing: .01em; margin-bottom: 6px; }
   .kpi-main  { display: flex; align-items: baseline; gap: 5px; }
   .kpi-value { font-size: 1.4rem; font-weight: 700; color: #e8a428; line-height: 1; }
@@ -66,7 +66,7 @@
   .proj-bar-seg { height: 100%; border-radius: 999px; min-width: 3px; }
 
   /* ── Log row ── */
-  .log-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .log-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
   .log-row input, .log-row select { min-width: 0; }
   #log-project  { flex: 0 0 14%; }
   #inp-subcat   { flex: 0 0 13%; }
@@ -101,10 +101,10 @@
 
   /* ── Sections ── */
   #money-gran-row { display: none; }
-  .section { background: #252525; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
-  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .section-title { font-size: 0.82rem; font-weight: 700; color: #bbb; }
-  .collapse-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.82rem; padding: 2px 6px; }
+  .section { background: #252525; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .section-title { font-size: 0.78rem; font-weight: 700; color: #e8e8e8; letter-spacing: 0.04em; }
+  .collapse-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.75rem; padding: 0 2px; line-height: 1; }
   .collapse-btn:hover { color: #aaa; background: none; }
 
   /* Tables */
@@ -274,7 +274,7 @@
 
 
 <!-- Log row -->
-<div style="margin-bottom:10px;background:#383838;border:1px solid #484848;border-radius:8px;padding:10px 12px;">
+<div style="margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:8px;padding:8px 10px;">
   <div id="log-entry-row" class="log-row" style="margin-bottom:0;">
     <select id="log-project" onchange="updateLogFields()">
       <option value="" disabled selected hidden>Subject</option>
@@ -298,9 +298,9 @@
 
 <!-- Hours container -->
 <!-- Hours container -->
-<div id="hours-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+<div id="hours-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
-    <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">SUBJECTS</span>
+    <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">SUBJECTS</span>
     <button onclick="toggleSection('hours-container-body','hours-collapse-btn')" id="hours-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
   </div>
   <div id="hours-container-body" style="display:flex;flex-direction:column;gap:10px;">
@@ -344,24 +344,24 @@
   <div class="section">
     <div id="log-table" style="overflow-x:auto;"></div>
     <div id="log-more-wrap" style="text-align:center;margin-top:8px;display:none;">
-      <button class="secondary" onclick="showMoreLog()">Show 10 more</button>
+      <button class="secondary" onclick="showMoreLog()">Show more</button>
     </div>
   </div>
   </div><!-- end hours-container-body -->
 </div>
 
 <!-- Measures container -->
-<div id="measures-container" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+<div id="measures-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
-    <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">MEASURES</span>
+    <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">MEASURES</span>
     <button onclick="toggleSection('measures-container-body','measures-collapse-btn')" id="measures-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
   </div>
   <div id="measures-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
-    <div style="display:flex;flex-direction:column;margin-bottom:6px;gap:4px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:4px;">
       <div id="measure-proj-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
-      <div style="display:flex;align-items:center;justify-content:flex-end;gap:2px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
         <button class="range-btn active" id="mrange-1m" onclick="setMeasureRange(30,this)">1m</button>
         <button class="range-btn" onclick="setMeasureRange(60,this)">2m</button>
@@ -370,22 +370,22 @@
         <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
       </div>
     </div>
-    <div id="measures-chart" style="width:100%;height:380px;"></div>
+    <div id="measures-chart" style="width:100%;"></div>
   </div>
   <!-- Measures table -->
   <div class="section" id="measures-table-section" style="display:none;">
     <div id="measures-table" style="overflow-x:auto;"></div>
     <div id="measures-more-wrap" style="text-align:center;margin-top:8px;display:none;">
-      <button class="secondary" onclick="showMoreMeasures()">Show 10 more</button>
+      <button class="secondary" onclick="showMoreMeasures()">Show more</button>
     </div>
   </div>
   </div><!-- end measures-container-body -->
 </div>
 
 <!-- Money container -->
-<div id="money-container" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;background:#383838;border:1px solid #484848;border-radius:10px;padding:12px;">
+<div id="money-container" style="display:none;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
-    <span style="font-size:0.78rem;font-weight:700;color:#888;letter-spacing:0.04em;">MONEY</span>
+    <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">MONEY</span>
     <div style="display:flex;align-items:center;gap:8px;">
       <button onclick="toggleSection('money-container-body','money-collapse-btn')" id="money-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
     </div>
@@ -429,17 +429,17 @@
   <div class="section" id="money-table-section">
     <div id="money-table" style="overflow-x:auto;"></div>
     <div id="money-more-wrap" style="text-align:center;margin-top:8px;display:none;">
-      <button class="secondary" onclick="showMoreMoney()">Show 10 more</button>
+      <button class="secondary" onclick="showMoreMoney()">Show more</button>
     </div>
   </div>
   </div><!-- end money-container-body -->
 </div>
 
 <!-- Project manager -->
-<div class="section" id="pm-section" style="background:#383838;border-color:#484848;margin-bottom:14px;">
+<div class="section" id="pm-section" style="background:#383838;border-color:#484848;margin-bottom:8px;padding:8px 10px;">
   <div class="section-header">
-    <span class="section-title">Subjects</span>
-    <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▼ show</button>
+    <span class="section-title">SUBJECTS</span>
+    <button class="collapse-btn" id="pm-toggle" onclick="togglePM()">▼</button>
   </div>
   <div id="pm-body" style="display:none;">
     <div class="pm-grid" id="pm-grid"></div>
@@ -467,10 +467,10 @@
 <select id="sel-project" style="display:none" onchange="setActiveProject(this.value)"></select>
 
 <!-- Data section -->
-<div class="section" style="background:#383838;border-color:#484848;margin-bottom:0;">
+<div class="section" style="background:#383838;border-color:#484848;margin-bottom:0;padding:8px 10px;">
   <div class="section-header">
-    <span class="section-title">Data</span>
-    <button class="collapse-btn" id="data-toggle" onclick="toggleData()">▼ show</button>
+    <span class="section-title">DATA</span>
+    <button class="collapse-btn" id="data-toggle" onclick="toggleData()">▼</button>
   </div>
   <div id="data-body" style="display:none;">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;">
@@ -1404,9 +1404,10 @@ function render() {
 
   renderProjChart(data, projects);
   renderHoursChart(fdata, projects);
-  if (!logVisible || logVisible < 10) logVisible = 10;
-  if (!measuresLogVisible || measuresLogVisible < 10) measuresLogVisible = 10;
-  if (!moneyLogVisible || moneyLogVisible < 10) moneyLogVisible = 10;
+  const _pageSize = isMobile() ? 5 : 10;
+  if (!logVisible || logVisible < _pageSize) logVisible = _pageSize;
+  if (!measuresLogVisible || measuresLogVisible < _pageSize) measuresLogVisible = _pageSize;
+  if (!moneyLogVisible || moneyLogVisible < _pageSize) moneyLogVisible = _pageSize;
   renderLogTable(fdata);
   renderMeasuresTable(getProjects().filter(p=>(p.type||'Hours')==='Measure'), load());
   renderMeasuresChart();
@@ -1777,12 +1778,12 @@ function blendColor(c1, c2, t) {
 let logVisible = 10;
 
 function showMoreLog() {
-  logVisible += 10;
+  logVisible += isMobile() ? 5 : 10;
   renderLogTable(filteredSessions());
 }
 
 function renderLogTable(data) {
-  logVisible = logVisible || 10;
+  logVisible = logVisible || (isMobile() ? 5 : 10);
   const hoursProjects = getProjects().filter(p => (p.type || 'Hours') === 'Hours' || p.type === 'Boolean');
   data = data.filter(r => hoursProjects.some(p => p.id === r.project));
   let tableData = data;
@@ -1838,7 +1839,7 @@ let _mobileInitDone = false;
 function toggleData() {
   dataVisible = !dataVisible;
   document.getElementById('data-body').style.display = dataVisible ? '' : 'none';
-  document.getElementById('data-toggle').textContent = dataVisible ? '▲ hide' : '▼ show';
+  document.getElementById('data-toggle').textContent = dataVisible ? '▲' : '▼';
 }
 
 function toggleSection(bodyId, btnId) {
@@ -1852,7 +1853,7 @@ function toggleSection(bodyId, btnId) {
 function togglePM() {
   pmVisible = !pmVisible;
   document.getElementById('pm-body').style.display = pmVisible ? '' : 'none';
-  document.getElementById('pm-toggle').textContent = pmVisible ? '▲ hide' : '▼ show';
+  document.getElementById('pm-toggle').textContent = pmVisible ? '▲' : '▼';
 }
 
 let pmEditingId = null;
@@ -2145,8 +2146,8 @@ function renderMeasuresChart() {
 
   const layout = {
     ...PLOTLY_DARK,
-    height: 380,
-    margin: plotlyMargin(false),
+    height: 260,
+    margin: { t: 6, r: 16, b: 50, l: 36 },
     barmode: 'stack', bargap: 0.15,
     hovermode: 'closest',
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
@@ -2166,7 +2167,7 @@ function renderMeasuresChart() {
 }
 
 function showMoreMeasures() {
-  measuresLogVisible += 10;
+  measuresLogVisible += isMobile() ? 5 : 10;
   const measProjects = getProjects().filter(p => (p.type || 'Hours') === 'Measure');
   renderMeasuresTable(measProjects, load());
 }
@@ -2201,7 +2202,7 @@ function renderMeasuresTable(visProjects, data) {
   const activeId = selectedMeasureProject || null;
   const filteredProjects = activeId ? measProjects.filter(p => p.id === activeId) : measProjects;
 
-  measuresLogVisible = measuresLogVisible || 10;
+  measuresLogVisible = measuresLogVisible || (isMobile() ? 5 : 10);
   const ids = new Set(filteredProjects.map(p => p.id));
   const rows = data.filter(r => ids.has(r.project))
     .sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
@@ -2497,12 +2498,12 @@ function moneyRescaleY(traces) {
 let moneyLogVisible = 10;
 
 function showMoreMoney() {
-  moneyLogVisible += 10;
+  moneyLogVisible += isMobile() ? 5 : 10;
   renderMoneyTable();
 }
 
 function renderMoneyTable() {
-  moneyLogVisible = moneyLogVisible || 10;
+  moneyLogVisible = moneyLogVisible || (isMobile() ? 5 : 10);
   const projects = getProjects();
   const moneyProjects = projects.filter(p => p.type === 'Money');
   const container = document.getElementById('money-container');
@@ -2654,9 +2655,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#money-range-btns .range-btn[onclick*="60"]').classList.add('active');
   }
   document.getElementById('inp-date').value=today();
-  logVisible = 10;
-  measuresLogVisible = 10;
-  moneyLogVisible = 10;
+  logVisible = isMobile() ? 5 : 10;
+  measuresLogVisible = isMobile() ? 5 : 10;
+  moneyLogVisible = isMobile() ? 5 : 10;
   ensureDefaultProject();
   render();
   updateGearBtn();
