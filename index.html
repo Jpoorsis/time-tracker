@@ -1090,7 +1090,7 @@ function updateLogFields() {
 
   // value fields — Money uses same hours input as Hours
   document.getElementById('inp-hours').style.display   = (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
-  document.getElementById('inp-hours').placeholder     = type === 'Money' ? '$0' : '00:00';
+  document.getElementById('inp-hours').placeholder     = type === 'Money' ? '$0' : (isMobile() ? '0.0' : '00:00');
   document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
   document.getElementById('inp-bool').style.display    = type === 'Boolean' ? '' : 'none';
   document.getElementById('inp-share-wrap').style.display = type === 'Money' ? 'flex' : 'none';
