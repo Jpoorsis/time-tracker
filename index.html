@@ -97,7 +97,6 @@
     #money-gran-toggle { display: none !important; }
     #money-ctrl-divider { display: none; }
     #money-gran-row { display: flex; }
-    #measures-section .measures-header-row { flex-direction: column; align-items: flex-start; }
   }
 
   /* ── Sections ── */
@@ -360,17 +359,15 @@
   <div id="measures-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
-    <div style="display:flex;flex-direction:column;margin-bottom:8px;gap:6px;">
-      <div class="measures-header-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <div id="measure-proj-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
-        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
-          <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
-          <button class="range-btn active" id="mrange-1m" onclick="setMeasureRange(30,this)">1m</button>
-          <button class="range-btn" onclick="setMeasureRange(60,this)">2m</button>
-          <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
-          <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
-          <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
-        </div>
+    <div style="display:flex;flex-direction:column;margin-bottom:6px;gap:4px;">
+      <div id="measure-proj-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:2px;flex-wrap:wrap;">
+        <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
+        <button class="range-btn active" id="mrange-1m" onclick="setMeasureRange(30,this)">1m</button>
+        <button class="range-btn" onclick="setMeasureRange(60,this)">2m</button>
+        <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
+        <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
+        <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
       </div>
     </div>
     <div id="measures-chart" style="width:100%;height:380px;"></div>
@@ -2049,8 +2046,16 @@ function setMeasureProject(id) {
 function renderMeasuresChart() {
   const el = document.getElementById('measures-chart');
   if (!el) return;
-  const n = measureChartRange === 0 ? 365 : (measureChartRange === 'week' ? 7 : measureChartRange);
-  const startDate = addDays(today(), -n + 1);
+  const allData = load();
+  const projRecs = selectedMeasureProject ? allData.filter(r => r.project === selectedMeasureProject) : [];
+  let startDate;
+  if (measureChartRange === 0) {
+    const earliest = projRecs.length ? projRecs.reduce((m,r) => r.date < m ? r.date : m, projRecs[0].date) : addDays(today(), -29);
+    startDate = earliest;
+  } else {
+    const n = measureChartRange === 'week' ? 7 : measureChartRange;
+    startDate = addDays(today(), -n + 1);
+  }
   const nDays = daysBetween(startDate, today()) + 1;
   const dates = Array.from({length: nDays}, (_, i) => addDays(startDate, i));
 
@@ -2069,7 +2074,6 @@ function renderMeasuresChart() {
     marker: { color: 'rgba(0,0,0,0)' }, showlegend: false, hoverinfo: 'skip',
   };
 
-  const allData = load();
   const projId = selectedMeasureProject;
   const proj = getProjects().find(p => p.id === projId);
   const projColor = proj ? proj.color : '#e8a428';
