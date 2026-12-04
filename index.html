@@ -104,7 +104,7 @@
   /* ── Sections ── */
   #money-gran-row { display: none; }
   .section { background: #252525; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
-  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .section-title { font-size: 0.78rem; font-weight: 700; color: #e8e8e8; letter-spacing: 0.04em; }
   .collapse-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.75rem; padding: 0 2px; line-height: 1; }
   .collapse-btn:hover { color: #aaa; background: none; }
@@ -2648,6 +2648,9 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
+  // ensure share button reflects initial state
+  const shareBtn = document.getElementById('money-share-btn');
+  if (shareBtn) { shareBtn.style.color = '#555'; shareBtn.style.borderColor = '#333'; }
   if (isMobile()) {
     chartRange = 'week';
     projChartRange = 'week';
