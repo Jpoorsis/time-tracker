@@ -227,6 +227,7 @@
 <div id="ls-warn" style="display:none;background:#3a2000;border:1px solid #7a4a00;border-radius:6px;padding:9px 14px;margin-bottom:10px;font-size:0.82rem;color:#e8c070;">
   <b>Note:</b> Edge is blocking local storage for this file. Use <b>Save data</b> / <b>Load data</b> to keep your sessions.
 </div>
+<div id="toast-msg" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#2e2e2e;border:1px solid #444;border-radius:6px;padding:8px 18px;font-size:0.82rem;color:#aaa;z-index:9999;white-space:nowrap;"></div>
 
 
 <!-- SETTINGS POPUP -->
@@ -286,7 +287,7 @@
     <input type="text" id="inp-time-m" placeholder="00:00" maxlength="5" onkeydown="timeKey(event)">
     <div id="inp-value-row" style="display:contents;">
       <input type="text" id="inp-hours" placeholder="00:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
-      <input type="number" id="inp-measure" placeholder="Value" step="0.1" onkeydown="measureKey(event)">
+      <input type="number" id="inp-measure" placeholder="0.0" step="0.1" onkeydown="measureKey(event)">
       <select id="inp-bool" style="display:none;">
         <option value="1">✓ Done</option>
         <option value="0">✗ Not done</option>
@@ -573,6 +574,16 @@ function fmtValue(val, pid) {
   if (type === 'Money') return '$' + Math.round(val);
   return toHMM(val);
 }
+let _toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast-msg');
+  if (!el) { alert(msg); return; }
+  el.textContent = msg;
+  el.style.display = 'block';
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2500);
+}
+
 function flashAddBtn() {
   const btn = document.querySelector('#log-entry-row button.primary');
   if (!btn) return;
@@ -1116,8 +1127,8 @@ function logEntry() {
   const note    = document.getElementById('inp-note').value.trim();
   const timeVal = document.getElementById('inp-time-m').value.trim();
 
-  if (!date)    { alert('Enter a valid date.'); return; }
-  if (!project) { alert('Select a subject.'); return; }
+  if (!date)    { showToast('Fill mandatory fields'); return; }
+  if (!project) { showToast('Fill mandatory fields'); return; }
 
   const projects = getProjects();
   const p = projects.find(p => p.id === project);
@@ -1129,7 +1140,7 @@ function logEntry() {
 
   if (type === 'Measure') {
     const val = parseFloat(document.getElementById('inp-measure').value);
-    if (isNaN(val)) { alert('Enter a numeric value.'); return; }
+    if (isNaN(val)) { showToast('Fill mandatory fields'); return; }
     const ex = data.find(r => r.date === date && r.project === project && (r.time||'') === timeVal);
     if (ex) { ex.hours = val; if (note) ex.note = note; }
     else data.push({ date, hours: val, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
@@ -1150,7 +1161,7 @@ function logEntry() {
     save(data);
   } else if (type === 'Money') {
     const hours = parseInt(document.getElementById('inp-hours').value, 10);
-    if (isNaN(hours)) { alert('Enter a whole number amount.'); return; }
+    if (isNaN(hours)) { showToast('Fill mandatory fields'); return; }
     const share = document.getElementById('inp-share-wrap').classList.contains('active');
     data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(share ? { share: true } : {}), ...(note ? { note } : {}) });
     data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
@@ -1159,7 +1170,7 @@ function logEntry() {
     document.getElementById('inp-share-wrap').classList.remove('active');
   } else {
     const hours = parseHMM(document.getElementById('inp-hours').value);
-    if (isNaN(hours)||hours<=0) { alert('Enter a valid duration e.g. 1:30'); return; }
+    if (isNaN(hours)||hours<=0) { showToast('Fill mandatory fields'); return; }
     const ex = data.find(r => r.date === date && r.project === project);
     if (ex) { ex.hours = Math.round((ex.hours+hours)*10000)/10000; if (subcat && !ex.subcat) ex.subcat = subcat; if (note) ex.note = note; }
     else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
