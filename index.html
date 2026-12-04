@@ -97,6 +97,7 @@
     #money-gran-toggle { display: none !important; }
     #money-ctrl-divider { display: none; }
     #money-gran-row { display: flex; }
+    #measures-section .measures-header-row { flex-direction: column; align-items: flex-start; }
   }
 
   /* ── Sections ── */
@@ -359,15 +360,17 @@
   <div id="measures-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-      <div id="measure-proj-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
-      <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
-        <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
-        <button class="range-btn active" id="mrange-1m" onclick="setMeasureRange(30,this)">1m</button>
-        <button class="range-btn" onclick="setMeasureRange(60,this)">2m</button>
-        <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
-        <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
-        <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
+    <div style="display:flex;flex-direction:column;margin-bottom:8px;gap:6px;">
+      <div class="measures-header-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <div id="measure-proj-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
+        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
+          <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
+          <button class="range-btn active" id="mrange-1m" onclick="setMeasureRange(30,this)">1m</button>
+          <button class="range-btn" onclick="setMeasureRange(60,this)">2m</button>
+          <button class="range-btn" onclick="setMeasureRange(90,this)">3m</button>
+          <button class="range-btn" onclick="setMeasureRange(365,this)">1y</button>
+          <button class="range-btn" onclick="setMeasureRange(0,this)">All</button>
+        </div>
       </div>
     </div>
     <div id="measures-chart" style="width:100%;height:380px;"></div>
