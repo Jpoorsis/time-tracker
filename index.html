@@ -283,7 +283,7 @@
     <input type="date" id="inp-date">
     <input type="text" id="inp-time-m" placeholder="00:00" maxlength="5" onkeydown="timeKey(event)">
     <div id="inp-value-row" style="display:contents;">
-      <input type="text" id="inp-hours" placeholder="00:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)" onclick="if(isMobile()&&currentLogType()==='Hours')openHmmPicker()">
+      <input type="text" id="inp-hours" placeholder="00:00" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
       <input type="number" id="inp-measure" placeholder="Value" step="0.1" onkeydown="measureKey(event)">
       <select id="inp-bool" style="display:none;">
         <option value="1">✓ Done</option>
@@ -359,11 +359,8 @@
   <div id="measures-container-body" style="display:flex;flex-direction:column;gap:10px;">
   <!-- Measures chart -->
   <div class="section" id="measures-section" style="display:none;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Measures</span>
-        <select id="measure-proj-select" onchange="setMeasureProject(this.value)" style="background:#1e1e1e;border:1px solid #444;border-radius:5px;color:#e8e8e8;font-size:0.78rem;padding:3px 7px;cursor:pointer;"></select>
-      </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+      <div id="measure-proj-tabs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
       <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <button class="range-btn" onclick="setMeasureRange('week',this)">W</button>
         <button class="range-btn active" id="mrange-1m" onclick="setMeasureRange(30,this)">1m</button>
@@ -1082,11 +1079,12 @@ function updateLogFields() {
   sel.disabled = type === 'Measure';
   sel.style.opacity = type === 'Measure' ? '0.35' : '';
 
-  // time — always shown, grayed out for Hours only
+  // time — always shown, grayed out for Hours/Money (and clear any leftover value)
   const timeEl = document.getElementById('inp-time-m');
   timeEl.style.display = '';
   timeEl.disabled = (type === 'Hours' || type === 'Money');
   timeEl.style.opacity = (type === 'Hours' || type === 'Money') ? '0.35' : '';
+  if (type === 'Hours' || type === 'Money') timeEl.value = '';
 
   // value fields — Money uses same hours input as Hours
   document.getElementById('inp-hours').style.display   = (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
@@ -2175,16 +2173,25 @@ function renderMeasuresTable(visProjects, data) {
   section.style.display = '';
   tableSection.style.display = '';
 
-  // populate dropdown
-  const sel = document.getElementById('measure-proj-select');
-  if (sel) {
-    const curVal = selectedMeasureProject || sel.value;
-    sel.innerHTML = measProjects.map(p => `<option value="${p.id}"${p.id===curVal?' selected':''}>${p.name}</option>`).join('');
-    if (!selectedMeasureProject && sel.value) selectedMeasureProject = sel.value;
+  // populate project tabs
+  const tabs = document.getElementById('measure-proj-tabs');
+  if (tabs) {
+    if (!selectedMeasureProject && measProjects.length) selectedMeasureProject = measProjects[0].id;
+    tabs.innerHTML = measProjects.map(p => `
+      <button onclick="setMeasureProject('${p.id}')" style="
+        display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;cursor:pointer;
+        font-size:0.78rem;font-weight:600;font-family:inherit;
+        background:transparent;
+        color:${p.id===selectedMeasureProject?'#e8e8e8':'#777'};
+        border:none;
+        transition:all .15s;">
+        <span style="width:8px;height:8px;border-radius:50%;background:${p.id===selectedMeasureProject?p.color:'#444'};flex-shrink:0;"></span>
+        ${p.name}
+      </button>`).join('');
   }
 
   // filter table to selected project
-  const activeId = selectedMeasureProject || (sel && sel.value) || null;
+  const activeId = selectedMeasureProject || null;
   const filteredProjects = activeId ? measProjects.filter(p => p.id === activeId) : measProjects;
 
   measuresLogVisible = measuresLogVisible || 10;
