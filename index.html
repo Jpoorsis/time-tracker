@@ -436,7 +436,7 @@
     <button tabindex="-1" onclick="setMobileLogType('Measure')">Measure</button>
     <button tabindex="-1" onclick="setMobileLogType('Money')">Money</button>
     <button tabindex="-1" onclick="setMobileLogType('Note')">Note</button>
-    <button tabindex="-1" onclick="setMobileLogType('ToDo')">ToDo</button>
+    <button tabindex="-1" onclick="setMobileLogType('ToDo')">To-Do</button>
   </div>
   <div id="log-entry-row" class="log-row" style="margin-bottom:0;">
     <select id="log-project" onchange="updateLogFields()">
@@ -458,7 +458,7 @@
 <!-- Hours container -->
 <!-- Hours container -->
 <div id="hours-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;" onclick="toggleSection('hours-container-body','hours-collapse-btn')">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('hours-container-body','hours-collapse-btn')">
     <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">Hours</span>
     <button onclick="event.stopPropagation();toggleSection('hours-container-body','hours-collapse-btn')" id="hours-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
   </div>
@@ -509,7 +509,7 @@
 
 <!-- Measures container -->
 <div id="measures-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;" onclick="toggleSection('measures-container-body','measures-collapse-btn')">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('measures-container-body','measures-collapse-btn')">
     <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">Measures</span>
     <button onclick="event.stopPropagation();toggleSection('measures-container-body','measures-collapse-btn')" id="measures-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
   </div>
@@ -541,7 +541,7 @@
 
 <!-- Money container -->
 <div id="money-container" style="display:none;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;" onclick="toggleSection('money-container-body','money-collapse-btn')">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('money-container-body','money-collapse-btn')">
     <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">Money</span>
     <div style="display:flex;align-items:center;gap:8px;">
       <button onclick="event.stopPropagation();toggleSection('money-container-body','money-collapse-btn')" id="money-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
@@ -594,7 +594,7 @@
 
 <!-- Notes container -->
 <div id="notes-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;" onclick="toggleSection('notes-container-body','notes-collapse-btn')">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('notes-container-body','notes-collapse-btn')">
     <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">Notes</span>
     <button onclick="event.stopPropagation();toggleSection('notes-container-body','notes-collapse-btn')" id="notes-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
   </div>
@@ -623,11 +623,11 @@
 
 <!-- ToDo container -->
 <div id="todo-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;" onclick="toggleSection('todo-container-body','todo-collapse-btn')">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('todo-container-body','todo-collapse-btn')">
     <span style="font-size:0.78rem;font-weight:700;color:#e8e8e8;letter-spacing:0.04em;">To-Do</span>
     <button onclick="event.stopPropagation();toggleSection('todo-container-body','todo-collapse-btn')" id="todo-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
   </div>
-  <div id="todo-container-body" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+  <div id="todo-container-body" style="display:flex;flex-direction:column;gap:4px;margin-top:2px;">
     <div class="section" id="todo-table-section">
       <div id="todo-table" style="overflow-x:auto;"></div>
       <div id="todo-more-wrap" style="text-align:center;margin-top:8px;display:none;">
@@ -1329,7 +1329,7 @@ let mobileLogType = 'Hours';
 function setMobileLogType(type) {
   mobileLogType = type;
   document.querySelectorAll('#mobile-type-tabs button').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('#mobile-type-tabs button').forEach(b => { if (b.textContent === type) b.classList.add('active'); });
+  document.querySelectorAll('#mobile-type-tabs button').forEach(b => { if (b.getAttribute('onclick')?.includes(`'${type}'`)) b.classList.add('active'); });
   // filter subject dropdown to this type
   const sel = document.getElementById('log-project');
   const projects = getProjects().filter(p => (p.type || 'Hours') === (type === 'ToDo' ? 'Hours' : type));
