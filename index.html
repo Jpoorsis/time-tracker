@@ -31,6 +31,8 @@
   @keyframes flash-success { 0%,100% { background:#404040; color:#fff; } 40% { background:#2d6a2d; color:#90e890; } }
   .flash-ok { animation: flash-success 1.4s ease; }
   @keyframes flash-error { 0%,100% { background:#404040; color:#fff; } 40% { background:#a06000; color:#ffd080; } }
+  @keyframes mob-save-flash { 0% { background:#1a5a1a; } 50% { background:#2ecc71; box-shadow:0 0 10px #2ecc71aa; } 100% { background:#1a5a1a; } }
+  .mob-save-flash { animation: mob-save-flash 0.35s ease; }
   .flash-error { animation: flash-error 1.4s ease; }
   input[type=text]   { width: 68px; }
   input:focus { border-color: #777; }
@@ -107,7 +109,6 @@
     /* Hide 1y range btn on mobile */
     .range-btn[onclick*="365"] { display: none !important; }
     .range-btn[onclick*="90"]  { display: none !important; }
-    /* Notes table: tighten first/last cell padding */
     #notes-table td:first-child, #notes-table th:first-child { padding-left: 2px; }
     #notes-table td:last-child, #notes-table th:last-child { padding-right: 2px; text-align: right; }
     #notes-table .dt-acts .action-btn:last-child { padding-right: 0; }
@@ -584,16 +585,10 @@
   <div id="notes-container-body" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
     <!-- Notes chart placeholder -->
     <div class="section" id="notes-chart-section" style="padding:4px 10px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-        <div id="notes-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
-          <span id="notes-gran-day" onclick="setNotesGranularity('day')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;cursor:pointer;">Day</span>
-          <span id="notes-gran-week" onclick="setNotesGranularity('week')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;cursor:pointer;">Week</span>
-        </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
         <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
-          <button class="range-btn" onclick="setNotesRange('week',this)">W</button>
           <button class="range-btn active" onclick="setNotesRange(30,this)">1m</button>
           <button class="range-btn" onclick="setNotesRange(60,this)">2m</button>
-          <button class="range-btn" onclick="setNotesRange(90,this)">3m</button>
           <button class="range-btn" onclick="setNotesRange(0,this)">All</button>
         </div>
       </div>
@@ -1561,7 +1556,15 @@ function closeMobileEdit(save) {
   _mobEdit = null;
 }
 
-function mobEditSave() { closeMobileEdit(true); }
+function mobEditSave() {
+  const btn = document.querySelector('#mob-edit-sheet button:last-child');
+  if (btn) {
+    btn.classList.add('mob-save-flash');
+    setTimeout(() => { btn.classList.remove('mob-save-flash'); closeMobileEdit(true); }, 320);
+  } else {
+    closeMobileEdit(true);
+  }
+}
 function mobEditDelete() {
   document.getElementById('mob-edit-overlay').style.display = 'none';
   if (_mobEdit?.deleteFn) _mobEdit.deleteFn();
@@ -1923,7 +1926,6 @@ function render() {
   if (!measuresLogVisible || measuresLogVisible < _pageSize) measuresLogVisible = _pageSize;
   if (!moneyLogVisible || moneyLogVisible < _pageSize) moneyLogVisible = _pageSize;
   if (!notesLogVisible || notesLogVisible < _pageSize) notesLogVisible = _pageSize;
-  renderLogTable(fdata);
   renderMeasuresTable(getProjects().filter(p=>(p.type||'Hours')==='Measure'), load());
   renderMeasuresChart();
   renderMoneyChart();
@@ -2540,11 +2542,24 @@ function pmMobSave() {
     saveProjects(projects);
     autoBackup();
   }
-  pmEditingId = null;
-  pmEditingOrigName = null;
-  document.getElementById('pm-mob-overlay').style.display = 'none';
-  renderProjectManager();
-  rebuildLogProjectDropdown();
+  const btn = document.querySelector('#pm-mob-sheet button:last-child');
+  if (btn) {
+    btn.classList.add('mob-save-flash');
+    setTimeout(() => {
+      btn.classList.remove('mob-save-flash');
+      pmEditingId = null;
+      pmEditingOrigName = null;
+      document.getElementById('pm-mob-overlay').style.display = 'none';
+      renderProjectManager();
+      rebuildLogProjectDropdown();
+    }, 320);
+  } else {
+    pmEditingId = null;
+    pmEditingOrigName = null;
+    document.getElementById('pm-mob-overlay').style.display = 'none';
+    renderProjectManager();
+    rebuildLogProjectDropdown();
+  }
 }
 
 function pmMobCancel() {
@@ -3276,22 +3291,11 @@ let notesLogVisible = 10;
 
 // ── Notes chart ──
 let notesChartRange = 30;
-let notesChartWly = 'day';
 
 function setNotesRange(n, btn) {
   notesChartRange = n;
   document.querySelectorAll('#notes-chart-section .range-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  renderNotesChart();
-}
-
-function setNotesGranularity(mode) {
-  notesChartWly = mode;
-  const active = '#e8a428', inactive = '#555';
-  const dayEl = document.getElementById('notes-gran-day');
-  const weekEl = document.getElementById('notes-gran-week');
-  if (dayEl)  { dayEl.style.color  = mode === 'day'  ? active : inactive; dayEl.style.borderRight  = '1px solid ' + (mode === 'day'  ? active : '#333'); }
-  if (weekEl) { weekEl.style.color = mode === 'week' ? active : inactive; }
   renderNotesChart();
 }
 
@@ -3306,43 +3310,26 @@ function renderNotesChart() {
   const ids = new Set(noteProjects.map(p => p.id));
   const allData = load().filter(r => ids.has(r.project));
 
-  // build buckets
-  let buckets = [];
-  if (notesChartWly === 'week') {
-    const wMap = {};
-    allData.forEach(r => {
-      const ws = weekStart(r.date);
-      if (!wMap[ws]) wMap[ws] = { date: ws, recs: [] };
-      wMap[ws].recs.push(r);
-    });
-    const startDate = notesChartRange === 0 && allData.length
-      ? weekStart(allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date))
-      : weekStart(rangeStartDate(notesChartRange, 30) || (allData.length ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date) : today()));
-    let ws = startDate;
-    while (ws <= weekStart(today())) {
-      buckets.push(wMap[ws] || { date: ws, recs: [] });
-      ws = addDays(ws, 7);
-    }
-  } else {
-    const startDate = notesChartRange === 0 && allData.length
-      ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date)
-      : (rangeStartDate(notesChartRange, 30) || (allData.length ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date) : today()));
-    const n = daysBetween(startDate, today()) + 1;
-    for (let i = n - 1; i >= 0; i--) {
-      const d = addDays(today(), -i);
-      buckets.push({ date: d, recs: allData.filter(r => r.date === d) });
-    }
+  // daily buckets only
+  const startDate = notesChartRange === 0 && allData.length
+    ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date)
+    : (rangeStartDate(notesChartRange, 30) || (allData.length ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date) : today()));
+  const endDate = notesChartRange === 'week' ? addDays(weekStart(today()), 6) : today();
+  const n = daysBetween(startDate, endDate) + 1;
+  const buckets = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = addDays(endDate, -i);
+    buckets.push({ date: d, recs: allData.filter(r => r.date === d) });
   }
 
-  const xs = buckets.map(b => notesChartWly === 'week' ? addDays(b.date, 6) : b.date);
+  const xs = buckets.map(b => b.date);
   const ys = buckets.map(b => b.recs.length || null);
 
   const tickvals = [], ticktext = [];
   buckets.forEach((b, i) => {
     let show = false;
     const dt = new Date(b.date + 'T00:00:00');
-    if (notesChartWly === 'week') show = true;
-    else if (notesChartRange === 'week') show = true;
+    if (notesChartRange === 'week') show = true;
     else if (isMobile()) show = dt.getDay() === 0;
     else if (notesChartRange <= 90) show = true;
     else show = b.date.slice(8) === '01';
@@ -3365,7 +3352,6 @@ function renderNotesChart() {
     ...PLOTLY_DARK,
     height: 220,
     margin: plotlyMargin(false),
-    barmode: 'stack',
     bargap: 0.2,
     hovermode: 'x unified',
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
@@ -3399,6 +3385,15 @@ function renderNotesChart() {
     el._hasPlotly = true;
     setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
   }
+}
+
+function deleteNoteSession(date, project, time) {
+  confirmDeleteRow('Delete note for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
+    renderNotesChart(); renderNotesTable();
+    autoBackup();
+  });
 }
 
 function showMoreNotes() {
@@ -3455,15 +3450,6 @@ function renderNotesTable() {
     </table>`;
 
   document.getElementById('notes-more-wrap').style.display = rows.length > notesLogVisible ? 'block' : 'none';
-}
-
-function deleteNoteSession(date, project, time) {
-  confirmDeleteRow('Delete note for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
-    if (!ok) return;
-    save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
-    renderNotesChart(); renderNotesTable();
-    autoBackup();
-  });
 }
 
 function startNoteEdit(date, project, time, curSub, curNote) {
