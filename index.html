@@ -3340,11 +3340,11 @@ function renderNotesChart() {
     type: 'bar',
     x: xs,
     y: ys,
-    marker: { color: '#7a9abf' },
+    marker: { color: noteProjects.length === 1 ? noteProjects[0].color : '#7a9abf' },
     hovertemplate: '<b>%{y}</b> note(s)<extra></extra>',
     text: isMobile() ? ys.map(v => v ? String(v) : '') : [],
     textposition: 'inside',
-    textfont: { size: 10, color: '#fff' },
+    textfont: { size: 10, color: '#000' },
     insidetextanchor: 'middle',
   };
 
@@ -3566,6 +3566,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.range-btn[onclick*="\'week\'"]').forEach(b => b.classList.add('active'));
     document.querySelectorAll('#money-range-btns .range-btn').forEach(b => b.classList.remove('active'));
     document.querySelector('#money-range-btns .range-btn[onclick*="60"]').classList.add('active');
+    document.querySelector('#notes-chart-section .range-btn[onclick*="30"]').classList.add('active');
   }
   document.getElementById('inp-date').value=today();
   logVisible = isMobile() ? 5 : 10;
