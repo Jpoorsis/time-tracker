@@ -178,6 +178,7 @@
     #money-table td:first-child, #money-table th:first-child { padding-left: 2px; }
     #money-table .hours-cell .edit-input { width: 100% !important; box-sizing: border-box; }
     #money-ctrl-divider { display: none; }
+    #money-share-btn { display: none; }
     #money-range-btns { display: none !important; }
     #money-gran-row { display: flex; }
   }
@@ -287,14 +288,17 @@
   .pm-footer { display: flex; justify-content: flex-end; margin-top: 6px; }
   .pm-new input { width: 150px; }
   .pm-new .pm-card-header { flex:1; gap:8px; }
-  .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 6px; border-radius:3px; color:#aaa; background:#333; letter-spacing:.03em; }
+  .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 7px; border-radius:10px; color:#7aabcf; background:transparent; border:1px solid #3a6a8a; letter-spacing:.04em; font-style:italic; }
 
   /* ── Mobile edit popup ── */
   #mob-edit-overlay { display: none; }
   #mob-edit-sheet input, #mob-edit-sheet select {
     width: 100%; box-sizing: border-box; background: #2a2a2a; border: 1px solid #444;
-    border-radius: 7px; color: #e8e8e8; padding: 10px 12px; font-size: 0.95rem;
-    font-family: inherit; outline: none;
+    border-radius: 7px; color: #e8e8e8; padding: 12px 14px; font-size: 1rem;
+    font-family: inherit; outline: none; height: 50px; -webkit-appearance: none; appearance: none;
+  }
+  #mob-edit-sheet textarea {
+    height: auto;
   }
   #mob-edit-sheet input:focus, #mob-edit-sheet select:focus { border-color: #777; }
   #mob-edit-sheet label { font-size: 0.75rem; color: #888; margin-bottom: 2px; display: block; }
@@ -365,12 +369,24 @@
 
 <!-- Mobile edit popup -->
 <div id="mob-edit-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:3000;align-items:flex-end;justify-content:center;" onclick="if(event.target===this)closeMobileEdit(false)">
-  <div id="mob-edit-sheet" style="background:#1e1e1e;border-radius:12px 12px 0 0;padding:16px 16px 32px;width:100%;max-width:480px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;">
-    <div id="mob-edit-fields" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <div style="display:flex;gap:8px;margin-top:4px;">
-      <button onclick="closeMobileEdit(false)" style="flex:1;background:#2e2e2e;color:#888;border:1px solid #444;border-radius:7px;padding:10px;font-size:0.9rem;cursor:pointer;">Cancel</button>
-      <button onclick="mobEditDelete()" style="flex:1;background:#3a1a1a;color:#c87070;border:1px solid #6a2020;border-radius:7px;padding:10px;font-size:0.9rem;cursor:pointer;">Delete</button>
-      <button onclick="mobEditSave()" style="flex:1;background:#1a5a1a;color:#90e890;border:1px solid #2a7a2a;border-radius:7px;padding:10px;font-size:0.9rem;font-weight:700;cursor:pointer;">Save</button>
+  <div id="mob-edit-sheet" style="background:#1e1e1e;border-radius:12px 12px 0 0;padding:20px 16px 36px;width:100%;max-width:480px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;">
+    <div id="mob-edit-fields" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button onclick="mobEditDelete()" style="flex:1;background:#3a1a1a;color:#c87070;border:1px solid #6a2020;border-radius:7px;padding:14px;font-size:1rem;cursor:pointer;">Delete</button>
+      <button onclick="closeMobileEdit(false)" style="flex:1;background:#2e2e2e;color:#888;border:1px solid #444;border-radius:7px;padding:14px;font-size:1rem;cursor:pointer;">Cancel</button>
+      <button onclick="mobEditSave()" style="flex:1;background:#1a5a1a;color:#90e890;border:1px solid #2a7a2a;border-radius:7px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile subjects edit popup -->
+<div id="pm-mob-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:3000;align-items:flex-end;justify-content:center;" onclick="if(event.target===this)pmMobCancel()">
+  <div id="pm-mob-sheet" style="background:#1e1e1e;border-radius:12px 12px 0 0;padding:20px 16px 36px;width:100%;max-width:480px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;">
+    <div id="pm-mob-fields" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div style="display:flex;gap:8px;margin-top:6px;">
+      <button onclick="pmMobDelete()" style="flex:1;background:#3a1a1a;color:#c87070;border:1px solid #6a2020;border-radius:7px;padding:14px;font-size:1rem;cursor:pointer;">Delete</button>
+      <button onclick="pmMobCancel()" style="flex:1;background:#2e2e2e;color:#888;border:1px solid #444;border-radius:7px;padding:14px;font-size:1rem;cursor:pointer;">Cancel</button>
+      <button onclick="pmMobSave()" style="flex:1;background:#1a5a1a;color:#90e890;border:1px solid #2a7a2a;border-radius:7px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;">Save</button>
     </div>
   </div>
 </div>
@@ -567,7 +583,22 @@
   </div>
   <div id="notes-container-body" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
     <!-- Notes chart placeholder -->
-    <div class="section" id="notes-chart-section" style="padding:4px 10px;"></div>
+    <div class="section" id="notes-chart-section" style="padding:4px 10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+        <div id="notes-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
+          <span id="notes-gran-day" onclick="setNotesGranularity('day')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;cursor:pointer;">Day</span>
+          <span id="notes-gran-week" onclick="setNotesGranularity('week')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;cursor:pointer;">Week</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
+          <button class="range-btn" onclick="setNotesRange('week',this)">W</button>
+          <button class="range-btn active" onclick="setNotesRange(30,this)">1m</button>
+          <button class="range-btn" onclick="setNotesRange(60,this)">2m</button>
+          <button class="range-btn" onclick="setNotesRange(90,this)">3m</button>
+          <button class="range-btn" onclick="setNotesRange(0,this)">All</button>
+        </div>
+      </div>
+      <div id="notes-chart" style="width:100%;height:220px;"></div>
+    </div>
     <!-- Notes table -->
     <div class="section" id="notes-table-section">
       <div id="notes-table" style="overflow-x:auto;"></div>
@@ -1503,9 +1534,10 @@ function openMobileEditPopup({ title, fields, saveFn, deleteFn }) {
     if (f.type === 'row') {
       const inner = f.fields.map(sf => {
         if (sf.type === 'checkbox') {
-          return `<input type="checkbox" id="mpe-${sf.id}" ${sf.checked?'checked':''} style="width:22px;height:22px;flex-shrink:0;">`;
+          const on = sf.checked;
+          return `<button type="button" id="mpe-${sf.id}" data-checked="${on?'1':'0'}" onclick="this.dataset.checked=this.dataset.checked==='1'?'0':'1';this.style.background=this.dataset.checked==='1'?'#1a5a9a':'#2e2e2e';this.style.color=this.dataset.checked==='1'?'#e8f4ff':'#666';this.style.borderColor=this.dataset.checked==='1'?'#4a8aca':'#444';" style="flex-shrink:0;height:50px;padding:0 14px;border-radius:7px;border:1px solid ${on?'#4a8aca':'#444'};background:${on?'#1a5a9a':'#2e2e2e'};color:${on?'#e8f4ff':'#666'};font-size:0.9rem;font-weight:600;cursor:pointer;white-space:nowrap;">${sf.label}</button>`;
         } else {
-          return `<input type="${sf.type||'text'}" id="mpe-${sf.id}" value="${sf.value||''}" placeholder="${sf.placeholder||''}" ${sf.step?'step="'+sf.step+'"':''} inputmode="${sf.inputmode||'text'}" style="flex:${sf.flex||1};min-width:0;width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:10px 12px;font-size:0.95rem;font-family:inherit;outline:none;">`;
+          return `<input type="${sf.type||'text'}" id="mpe-${sf.id}" value="${sf.value||''}" placeholder="${sf.placeholder||''}" ${sf.step?'step="'+sf.step+'"':''} inputmode="${sf.inputmode||'text'}" style="flex:${sf.flex||1};min-width:0;width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:12px 14px;font-size:1rem;font-family:inherit;outline:none;height:50px;">`;
         }
       }).join('');
       return `<div class="mob-field" style="flex-direction:row;align-items:center;gap:10px;">${inner}</div>`;
@@ -1537,7 +1569,12 @@ function mobEditDelete() {
 }
 
 function mpeVal(id) { return document.getElementById('mpe-' + id)?.value || ''; }
-function mpeChecked(id) { return document.getElementById('mpe-' + id)?.checked || false; }
+function mpeChecked(id) {
+  const el = document.getElementById('mpe-' + id);
+  if (!el) return false;
+  if (el.tagName === 'BUTTON') return el.dataset.checked === '1';
+  return el.checked || false;
+}
 
 // Intercept startEdit on mobile
 function startEditMobile(date, project, curH, curSub, curNote, rowId) {
@@ -1623,7 +1660,7 @@ function startNoteEditMobile(date, project, time, curSub, curNote) {
       const data = load();
       const rec = data.find(r => r.date===date && r.project===project && (r.time||'')===safeTime);
       if (rec) { rec.date=newDate; rec.time=newTime||undefined; rec.subcat=subcat||undefined; rec.note=note||undefined; save(data); }
-      renderNotesTable(); autoBackup();
+      renderNotesChart(); renderNotesTable(); autoBackup();
     },
     deleteFn: () => deleteNoteSession(date, project, safeTime),
   });
@@ -1891,6 +1928,7 @@ function render() {
   renderMeasuresChart();
   renderMoneyChart();
   renderMoneyTable();
+  renderNotesChart();
   renderNotesTable();
   renderProjectManager();
   if (!_mobileInitDone && isMobile()) {
@@ -2420,8 +2458,116 @@ function renderProjectManager() {
 function pmStartEdit(id) {
   pmEditingId = id;
   pmEditingOrigName = getProjects().find(p => p.id === id)?.name || null;
+  if (isMobile()) { pmMobOpen(id); return; }
   renderProjectManager();
 }
+
+function pmMobOpen(id) {
+  pmEditingId = id;
+  pmMobRender();
+  document.getElementById('pm-mob-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('pm-mob-name')?.focus(), 80);
+}
+
+function pmMobRender() {
+  const id = pmEditingId;
+  const projects = getProjects();
+  const p = projects.find(p => p.id === id);
+  if (!p) return;
+  const type = p.type || 'Hours';
+  const container = document.getElementById('pm-mob-fields');
+  container.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="pm-mob-swatch" style="width:28px;height:28px;border-radius:6px;background:${p.color};flex-shrink:0;cursor:pointer;border:2px solid #666;" onclick="pmMobPickColor(this)"></span>
+      <input id="pm-mob-name" value="${p.name}" style="flex:1;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:12px 14px;font-size:1rem;font-family:inherit;outline:none;height:50px;" placeholder="Name">
+    </div>
+    <select id="pm-mob-type" style="width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:12px 14px;font-size:1rem;font-family:inherit;outline:none;height:50px;-webkit-appearance:none;appearance:none;">
+      <option value="Hours"${type==='Hours'?' selected':''}>Hours</option>
+      <option value="Measure"${type==='Measure'?' selected':''}>Measure</option>
+      <option value="Note"${type==='Note'?' selected':''}>Note</option>
+      <option value="Money"${type==='Money'?' selected':''}>Money</option>
+    </select>
+    <div id="pm-mob-subcats" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:32px;">
+      ${p.subcats.map(s => `<span style="display:inline-flex;align-items:center;gap:4px;background:#333;border-radius:5px;padding:4px 8px;font-size:0.9rem;color:#ccc;">
+        ${s}<button onclick="pmMobRemoveSubcat('${id}','${s.replace(/'/g,"\\'")}',this)" style="background:none;border:none;color:#888;font-size:1rem;cursor:pointer;padding:0 0 0 2px;line-height:1;">×</button>
+      </span>`).join('')}
+    </div>
+    <input id="pm-mob-sc-input" placeholder="+ add subcat" style="width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:12px 14px;font-size:1rem;font-family:inherit;outline:none;height:50px;" onkeydown="if(event.key==='Enter'){pmMobAddSubcat();event.preventDefault();}">
+  `;
+}
+
+function pmMobPickColor(swatchEl) {
+  const id = pmEditingId;
+  const projects = getProjects();
+  const p = projects.find(p => p.id === id);
+  if (!p) return;
+  pickColor(id, swatchEl);
+}
+
+function pmMobAddSubcat() {
+  const inp = document.getElementById('pm-mob-sc-input');
+  const val = inp?.value.trim();
+  if (!val) return;
+  const id = pmEditingId;
+  const projects = getProjects();
+  const p = projects.find(p => p.id === id);
+  if (!p || p.subcats.includes(val)) { inp.value = ''; return; }
+  p.subcats.push(val);
+  saveProjects(projects);
+  inp.value = '';
+  pmMobRender();
+  setTimeout(() => document.getElementById('pm-mob-sc-input')?.focus(), 40);
+}
+
+function pmMobRemoveSubcat(id, subcat, btn) {
+  const projects = getProjects();
+  const p = projects.find(p => p.id === id);
+  if (!p) return;
+  p.subcats = p.subcats.filter(s => s !== subcat);
+  saveProjects(projects);
+  pmMobRender();
+}
+
+function pmMobSave() {
+  const id = pmEditingId;
+  const projects = getProjects();
+  const p = projects.find(p => p.id === id);
+  if (p) {
+    const name = document.getElementById('pm-mob-name')?.value.trim();
+    const type = document.getElementById('pm-mob-type')?.value;
+    if (name) p.name = name;
+    if (type) p.type = type;
+    saveProjects(projects);
+    autoBackup();
+  }
+  pmEditingId = null;
+  pmEditingOrigName = null;
+  document.getElementById('pm-mob-overlay').style.display = 'none';
+  renderProjectManager();
+  rebuildLogProjectDropdown();
+}
+
+function pmMobCancel() {
+  if (pmEditingOrigName !== null) {
+    const projects = getProjects();
+    const p = projects.find(p => p.id === pmEditingId);
+    if (p) { p.name = pmEditingOrigName; saveProjects(projects); }
+  }
+  pmEditingId = null;
+  pmEditingOrigName = null;
+  document.getElementById('pm-mob-overlay').style.display = 'none';
+  renderProjectManager();
+}
+
+function pmMobDelete() {
+  const id = pmEditingId;
+  document.getElementById('pm-mob-overlay').style.display = 'none';
+  pmEditingId = null;
+  pmEditingOrigName = null;
+  deleteProject(id);
+}
+
+
 
 function pmSaveDone(id, btn) {
   pmEditingId = null;
@@ -2792,7 +2938,10 @@ let moneyChartWly = 'monthly';
 let moneySelectedBarRange = null;
 let moneyShareMode = 'full'; // 'full' | 'half'
 
-function moneyVal(r) { return r.share && moneyShareMode === 'half' ? r.hours / 2 : r.hours; }
+function moneyVal(r) {
+  const shareActive = isMobile() ? true : moneyShareMode === 'half';
+  return r.share && shareActive ? r.hours / 2 : r.hours;
+}
 
 function toggleMoneyShareMode() {
   moneyShareMode = moneyShareMode === 'full' ? 'half' : 'full';
@@ -2914,17 +3063,27 @@ function renderMoneyChart() {
   });
 
   // one trace per subcat (stacked), subcats as legends
-  const traces = allSubcats.map((sc, idx) => ({
-    type: 'bar',
-    name: sc || '(none)',
-    x: xs,
-    y: buckets.map(b => {
+  const traces = allSubcats.map((sc, idx) => {
+    const yVals = buckets.map(b => {
       const v = b.recs.filter(r => (r.subcat || '') === sc).reduce((s, r) => s + moneyVal(r), 0);
       return v > 0 ? v : null;
-    }),
-    marker: { color: subcatColor(sc) },
-    hovertemplate: (sc || '(none)') + ': <b>$%{y:,.0f}</b><extra></extra>',
-  }));
+    });
+    const t = {
+      type: 'bar',
+      name: sc || '(none)',
+      x: xs,
+      y: yVals,
+      marker: { color: subcatColor(sc) },
+      hovertemplate: (sc || '(none)') + ': <b>$%{y:,.0f}</b><extra></extra>',
+    };
+    if (isMobile()) {
+      t.text = yVals.map(v => v ? '$' + Math.round(v) : '');
+      t.textposition = 'inside';
+      t.textfont = { size: 10, color: '#fff' };
+      t.insidetextanchor = 'middle';
+    }
+    return t;
+  });
 
   // invisible total trace for sum in hover (scatter so it doesn't affect bar scale)
   if (traces.length > 1) {
@@ -2954,7 +3113,7 @@ function renderMoneyChart() {
       tickfont: { size: 10, color: '#aaa' },
       gridcolor: '#2e2e2e',
       fixedrange: true,
-      automargin: false,
+      automargin: true,
       showspikes: false,
       showline: true, linecolor: '#444', linewidth: 1,
     },
@@ -3115,6 +3274,133 @@ function deleteMoneySession(idx) {
 // ── Notes table ──
 let notesLogVisible = 10;
 
+// ── Notes chart ──
+let notesChartRange = 30;
+let notesChartWly = 'day';
+
+function setNotesRange(n, btn) {
+  notesChartRange = n;
+  document.querySelectorAll('#notes-chart-section .range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNotesChart();
+}
+
+function setNotesGranularity(mode) {
+  notesChartWly = mode;
+  const active = '#e8a428', inactive = '#555';
+  const dayEl = document.getElementById('notes-gran-day');
+  const weekEl = document.getElementById('notes-gran-week');
+  if (dayEl)  { dayEl.style.color  = mode === 'day'  ? active : inactive; dayEl.style.borderRight  = '1px solid ' + (mode === 'day'  ? active : '#333'); }
+  if (weekEl) { weekEl.style.color = mode === 'week' ? active : inactive; }
+  renderNotesChart();
+}
+
+function renderNotesChart() {
+  const projects = getProjects();
+  const noteProjects = projects.filter(p => p.type === 'Note');
+  const el = document.getElementById('notes-chart');
+  const section = document.getElementById('notes-chart-section');
+  if (!noteProjects.length || !el) { if (section) section.style.display = 'none'; return; }
+  if (section) section.style.display = '';
+
+  const ids = new Set(noteProjects.map(p => p.id));
+  const allData = load().filter(r => ids.has(r.project));
+
+  // build buckets
+  let buckets = [];
+  if (notesChartWly === 'week') {
+    const wMap = {};
+    allData.forEach(r => {
+      const ws = weekStart(r.date);
+      if (!wMap[ws]) wMap[ws] = { date: ws, recs: [] };
+      wMap[ws].recs.push(r);
+    });
+    const startDate = notesChartRange === 0 && allData.length
+      ? weekStart(allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date))
+      : weekStart(rangeStartDate(notesChartRange, 30) || (allData.length ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date) : today()));
+    let ws = startDate;
+    while (ws <= weekStart(today())) {
+      buckets.push(wMap[ws] || { date: ws, recs: [] });
+      ws = addDays(ws, 7);
+    }
+  } else {
+    const startDate = notesChartRange === 0 && allData.length
+      ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date)
+      : (rangeStartDate(notesChartRange, 30) || (allData.length ? allData.reduce((m, r) => r.date < m ? r.date : m, allData[0].date) : today()));
+    const n = daysBetween(startDate, today()) + 1;
+    for (let i = n - 1; i >= 0; i--) {
+      const d = addDays(today(), -i);
+      buckets.push({ date: d, recs: allData.filter(r => r.date === d) });
+    }
+  }
+
+  const xs = buckets.map(b => notesChartWly === 'week' ? addDays(b.date, 6) : b.date);
+  const ys = buckets.map(b => b.recs.length || null);
+
+  const tickvals = [], ticktext = [];
+  buckets.forEach((b, i) => {
+    let show = false;
+    const dt = new Date(b.date + 'T00:00:00');
+    if (notesChartWly === 'week') show = true;
+    else if (notesChartRange === 'week') show = true;
+    else if (isMobile()) show = dt.getDay() === 0;
+    else if (notesChartRange <= 90) show = true;
+    else show = b.date.slice(8) === '01';
+    if (show) { tickvals.push(xs[i]); ticktext.push(xs[i]); }
+  });
+
+  const trace = {
+    type: 'bar',
+    x: xs,
+    y: ys,
+    marker: { color: '#7a9abf' },
+    hovertemplate: '<b>%{y}</b> note(s)<extra></extra>',
+    text: isMobile() ? ys.map(v => v ? String(v) : '') : [],
+    textposition: 'inside',
+    textfont: { size: 10, color: '#fff' },
+    insidetextanchor: 'middle',
+  };
+
+  const layout = {
+    ...PLOTLY_DARK,
+    height: 220,
+    margin: plotlyMargin(false),
+    barmode: 'stack',
+    bargap: 0.2,
+    hovermode: 'x unified',
+    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+    xaxis: {
+      tickvals, ticktext,
+      tickangle: -45,
+      tickfont: { size: 10, color: '#aaa' },
+      gridcolor: '#2e2e2e',
+      fixedrange: true,
+      automargin: true,
+      showspikes: false,
+      showline: true, linecolor: '#444', linewidth: 1,
+    },
+    yaxis: {
+      title: { text: '' },
+      gridcolor: '#2e2e2e',
+      tickfont: { size: 12, color: '#e8e8e8' },
+      fixedrange: true,
+      rangemode: 'tozero',
+      autorange: true,
+      showline: true, linecolor: '#444', linewidth: 1,
+      dtick: 1,
+    },
+  };
+
+  const config = { displayModeBar: false, responsive: true };
+  if (el._hasPlotly) {
+    Plotly.react('notes-chart', [trace], layout, config);
+  } else {
+    Plotly.newPlot('notes-chart', [trace], layout, config);
+    el._hasPlotly = true;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+  }
+}
+
 function showMoreNotes() {
   notesLogVisible += isMobile() ? 5 : 10;
   renderNotesTable();
@@ -3175,7 +3461,7 @@ function deleteNoteSession(date, project, time) {
   confirmDeleteRow('Delete note for ' + fmtDay(date) + (time ? ' at ' + time : '') + '?').then(ok => {
     if (!ok) return;
     save(load().filter(r => !(r.date === date && r.project === project && (r.time||'') === time)));
-    renderNotesTable();
+    renderNotesChart(); renderNotesTable();
     autoBackup();
   });
 }
@@ -3212,7 +3498,7 @@ function saveNoteEdit(date, project, time) {
   const data = load();
   const rec = data.find(r => r.date === date && r.project === project && (r.time||'') === time);
   if (rec) { rec.date = newDate; rec.time = newTime || undefined; rec.subcat = subcat || undefined; rec.note = note || undefined; save(data); }
-  renderNotesTable();
+  renderNotesChart(); renderNotesTable();
   autoBackup();
 }
 
@@ -3268,7 +3554,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('#measures-table .edit-input, #measures-table .edit-note')) { renderMeasuresTable(getProjects().filter(p=>(p.type||'Hours')==='Measure'), load()); return; }
   if (document.querySelector('#money-table .edit-input, #money-table .edit-note')) { renderMoneyTable(); return; }
   if (document.querySelector('#notes-table .edit-input, #notes-table .edit-note')) { renderNotesTable(); return; }
-  if (pmEditingId) { pmCancel(pmEditingId); return; }
+  if (pmEditingId) { pmCancel(pmEditingId); pmMobCancel(); return; }
 });
 
 // Left/right arrow switches data entry tabs (when no input focused, modal not open)
