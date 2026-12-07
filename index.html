@@ -444,7 +444,7 @@
           <button class="range-btn" onclick="setProjRange(0,this)">All</button>
         </div>
       </div>
-      <div id="proj-chart" style="width:100%;height:220px;"></div>
+      <div id="proj-chart" style="width:100%;"></div>
     </div>
     <div class="section" style="width:100%;padding:4px 16px;margin-bottom:0;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
@@ -1959,7 +1959,7 @@ function plotlyLegend(show, inside) {
 }
 function plotlyMargin(rightForLegend, chartId) {
   const mobile = isMobile();
-  if (mobile) return { t: 10, r: 16, b: 10, l: 42 };
+  if (mobile) return { t: 10, r: 16, b: 60, l: 42 };
   if (chartId === 'measures') return { t: 10, r: 16, b: 55, l: 28 };
   return { t: 10, r: rightForLegend ? 120 : 16, b: 55, l: 42 };
 }
@@ -2026,11 +2026,14 @@ function renderProjChart(allData, projects) {
     cliponaxis: false,
   };
 
+  const barH = isMobile() ? 32 : 24;
+  const chartH = Math.max(80, withHours.length * barH + (isMobile() ? 24 : 30));
+
   const layout = {
     ...PLOTLY_DARK,
     title: { text: '', font: { color: '#e8e8e8', size: 13 }, x: 0, xanchor: 'left', pad: { b: 6 } },
     margin: { t: 4, r: 55, b: 10, l: 10 },
-    height: 220,
+    height: chartH,
     xaxis: { visible: false, fixedrange: true },
     yaxis: { automargin: true, fixedrange: true, tickfont: { size: 13, color: '#e8e8e8' } },
     bargap: 0.3,
@@ -2195,7 +2198,7 @@ function renderHoursChart(data, projects) {
       tickfont: { size: 10, color: '#aaa' },
       gridcolor: '#2e2e2e',
       fixedrange: true,
-      automargin: false,
+      automargin: true,
       showspikes: false,
       showline: true,
       linecolor: '#444',
@@ -2207,6 +2210,7 @@ function renderHoursChart(data, projects) {
       tickfont: { size: 12, color: '#e8e8e8' },
       fixedrange: true,
       rangemode: 'tozero',
+      autorange: true,
       showline: true,
       linecolor: '#444',
       linewidth: 1,
