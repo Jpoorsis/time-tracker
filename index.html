@@ -96,6 +96,14 @@
     #money-container > div > span, #notes-container > div > span,
     #pm-section .section-header > span.section-title,
     .section > .section-header > span.section-title { padding-left: 0; }
+    /* Section header font size = data entry dropdown font size */
+    #hours-container > div:first-child > span,
+    #measures-container > div:first-child > span,
+    #money-container > div:first-child > span,
+    #notes-container > div:first-child > span,
+    .section-title,
+    #mobile-type-tabs button { font-size: 1rem !important; }
+    #money-chart-title { display: none; }
     /* Hide 1y range btn on mobile */
     .range-btn[onclick*="365"] { display: none !important; }
     .range-btn[onclick*="90"]  { display: none !important; }
@@ -109,14 +117,10 @@
     #mobile-type-tabs button { flex: 1; padding: 7px 2px; }
     #log-entry-row.log-row { flex-direction: column; align-items: stretch; gap: 5px; }
     #log-entry-row.log-row input,
-    #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 40px; font-size: 1rem; padding: 4px 8px; border-radius: 6px; color: #f0f0f0; }
+    #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 40px; font-size: 1rem; padding: 4px 8px; border-radius: 6px; color: #f0f0f0; -webkit-appearance: none; appearance: none; }
     #log-entry-row.log-row select {
-      padding-right: 36px;
-      -webkit-appearance: none;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aaa' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
+      padding-right: 10px;
+      background-image: none;
     }
     #log-entry-row.log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; height: 40px; font-size: 1rem; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
     #log-entry-row.log-row button.primary { min-width: 0 !important; width: 100%; padding: 4px 8px; font-size: 1rem; border-radius: 6px; }
@@ -430,7 +434,7 @@
   <div style="display:flex;flex-direction:column;gap:2px;">
     <div class="section" style="width:100%;padding:4px 16px;margin-bottom:0;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Subjects</span>
+        <div style="display:flex;align-items:center;gap:2px;"></div>
         <div id="proj-range-btns" style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
           <button class="range-btn" onclick="setProjRange('week',this)">W</button>
           <button class="range-btn active" onclick="setProjRange(30,this)">1m</button>
@@ -444,13 +448,11 @@
     </div>
     <div class="section" style="width:100%;padding:4px 16px;margin-bottom:0;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
-        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Data</span>
-        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <div id="granularity-toggle" onclick="toggleGranularity()" style="display:flex;align-items:center;cursor:pointer;border:1px solid #333;border-radius:5px;overflow:hidden;">
           <span id="gran-daily"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;border-right:1px solid #e8a428;">Day</span>
           <span id="gran-weekly" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;">Week</span>
         </div>
-        <div style="width:1px;height:14px;background:#3a3a3a;"></div>
+        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
         <button class="range-btn"        onclick="setRange('week',this)">W</button>
         <button class="range-btn active" onclick="setRange(30,this)">1m</button>
         <button class="range-btn"        onclick="setRange(60,this)">2m</button>
@@ -517,15 +519,15 @@
   <div class="section" id="money-chart-section">
     <div id="money-chart-header" style="margin-bottom:6px;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:0.82rem;font-weight:700;color:#e8e8e8;">Money</span>
         <div style="display:flex;align-items:center;gap:2px;">
-          <span id="money-share-btn" onclick="toggleMoneyShareMode()" style="padding:4px 8px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border:1px solid #333;border-radius:5px;cursor:pointer;">Share</span>
-          <div id="money-ctrl-divider" style="width:1px;height:14px;background:#3a3a3a;"></div>
           <div id="money-gran-toggle" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
             <span id="money-gran-daily"   onclick="setMoneyGranularity('daily')"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Day</span>
             <span id="money-gran-weekly"  onclick="setMoneyGranularity('weekly')"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Week</span>
             <span id="money-gran-monthly" onclick="setMoneyGranularity('monthly')" style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#e8a428;cursor:pointer;">Monthly</span>
           </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <span id="money-share-btn" onclick="toggleMoneyShareMode()" style="padding:4px 8px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border:1px solid #333;border-radius:5px;cursor:pointer;">Share</span>
           <div id="money-ctrl-divider" style="width:1px;height:14px;background:#3a3a3a;"></div>
           <div id="money-range-btns" style="display:flex;align-items:center;gap:2px;">
             <button class="range-btn"        onclick="setMoneyRange('week',this)">W</button>
@@ -537,7 +539,7 @@
           </div>
         </div>
       </div>
-      <div id="money-gran-row" style="justify-content:flex-end;margin-top:4px;">
+      <div id="money-gran-row" style="justify-content:flex-start;margin-top:4px;">
         <div id="money-gran-toggle-mobile" style="display:flex;align-items:center;border:1px solid #333;border-radius:5px;overflow:hidden;">
           <span onclick="setMoneyGranularity('daily')"   id="money-gran-daily-m"   style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Day</span>
           <span onclick="setMoneyGranularity('weekly')"  id="money-gran-weekly-m"  style="padding:4px 6px;font-size:0.75rem;font-weight:600;background:#1e1e1e;color:#555;border-right:1px solid #333;cursor:pointer;">Week</span>
@@ -1501,7 +1503,7 @@ function openMobileEditPopup({ title, fields, saveFn, deleteFn }) {
     if (f.type === 'row') {
       const inner = f.fields.map(sf => {
         if (sf.type === 'checkbox') {
-          return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="color:#888;font-size:0.75rem;">${sf.label}</span><input type="checkbox" id="mpe-${sf.id}" ${sf.checked?'checked':''} style="width:22px;height:22px;"></div>`;
+          return `<input type="checkbox" id="mpe-${sf.id}" ${sf.checked?'checked':''} style="width:22px;height:22px;flex-shrink:0;">`;
         } else {
           return `<input type="${sf.type||'text'}" id="mpe-${sf.id}" value="${sf.value||''}" placeholder="${sf.placeholder||''}" ${sf.step?'step="'+sf.step+'"':''} inputmode="${sf.inputmode||'text'}" style="flex:${sf.flex||1};min-width:0;width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:10px 12px;font-size:0.95rem;font-family:inherit;outline:none;">`;
         }
@@ -2083,9 +2085,10 @@ function renderHoursChart(data, projects) {
     const startDate = chartRange === 0 && data.length
       ? data.reduce((m, r) => r.date < m ? r.date : m, data[0].date)
       : (rangeStartDate(chartRange, 90) || (data.length ? data.reduce((m,r) => r.date < m ? r.date : m, data[0].date) : today()));
-    const n = daysBetween(startDate, today()) + 1;
+    const endDate = chartRange === 'week' ? addDays(weekStart(today()), 6) : today();
+    const n = daysBetween(startDate, endDate) + 1;
     for (let i = n - 1; i >= 0; i--) {
-      const d = addDays(today(), -i);
+      const d = addDays(endDate, -i);
       buckets.push({ date: d, recs: data.filter(r => r.date === d) });
     }
   }
@@ -2134,6 +2137,13 @@ function renderHoursChart(data, projects) {
       }),
       marker: { color: p.color },
       hovertemplate: p.name + ': <b>%{y:,.0f} h</b><extra></extra>',
+      text: buckets.map(b => {
+        const h = b.recs.filter(r => r.project === p.id).reduce((s, r) => s + r.hours, 0);
+        return h > 0 ? parseFloat(h.toFixed(1)) : '';
+      }),
+      textposition: 'inside',
+      textfont: { size: 10, color: '#fff' },
+      insidetextanchor: 'middle',
     }));
   } else {
     const pid = selProjs[0];
@@ -2149,6 +2159,13 @@ function renderHoursChart(data, projects) {
       }),
       marker: { color },
       hovertemplate: '<b>%{y:,.0f} h</b><extra></extra>',
+      text: buckets.map(b => {
+        const h = b.recs.reduce((s, r) => s + r.hours, 0);
+        return h > 0 ? parseFloat(h.toFixed(1)) : '';
+      }),
+      textposition: 'inside',
+      textfont: { size: 10, color: '#fff' },
+      insidetextanchor: 'middle',
     }];
   }
 
