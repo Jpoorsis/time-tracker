@@ -105,10 +105,8 @@
     #notes-table .dt-acts .action-btn:last-child { padding-right: 0; }
     #log-type-toggle { flex-direction: row; width: 100%; }
     #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
-    #mobile-type-tabs { display: flex; gap: 0; margin-bottom: 6px; border-radius: 6px; overflow: hidden; border: 1px solid #484848; }
-    #mobile-type-tabs button { flex: 1; background: #2e2e2e; color: #888; border: none; border-right: 1px solid #484848; padding: 7px 2px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background .12s; }
-    #mobile-type-tabs button:last-child { border-right: none; }
-    #mobile-type-tabs button.active { background: #1a5a9a; color: #e8f4ff; }
+    #mobile-type-tabs { width: 100%; }
+    #mobile-type-tabs button { flex: 1; padding: 7px 2px; }
     #log-entry-row.log-row { flex-direction: column; align-items: stretch; gap: 5px; }
     #log-entry-row.log-row input,
     #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 40px; font-size: 1rem; padding: 4px 8px; border-radius: 6px; color: #f0f0f0; }
@@ -138,7 +136,6 @@
     #log-table { overflow-x: hidden !important; }
     #log-table .hours-cell .edit-input { width: 40px !important; }
     #money-gran-toggle { display: none !important; }
-    #mobile-type-tabs { display: flex !important; }
     /* Notes table mobile: hide subcat, show date/time/note/edit */
     #notes-table .dt-subcat, #notes-table th.dt-subcat { display: none; }
     #notes-table table { table-layout: auto; width: 100%; }
@@ -183,16 +180,24 @@
 
   /* ── Sections ── */
   #money-gran-row { display: none; }
-  #mobile-type-tabs { display: none; }
+  #mobile-type-tabs { display: flex; gap: 0; margin-bottom: 6px; border-radius: 6px; overflow: hidden; border: 1px solid #484848; width: 100%; min-height: 32px; }
+  #mobile-type-tabs button { flex: 1; background: #2e2e2e; color: #888; border: none; border-right: 1px solid #484848; padding: 7px 14px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background .12s; }
+  #mobile-type-tabs button:last-child { border-right: none; }
+  #mobile-type-tabs button.active { background: #1a5a9a; color: #e8f4ff; }
   .section { background: #383838; border: 1px solid #484848; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   #hours-container-body .section,
   #measures-container-body .section,
   #money-container-body .section,
   #notes-container-body .section { background: #2c2c2c; border-color: #3a3a3a; }
-  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0; cursor: pointer; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0; cursor: pointer; min-height: 32px; }
   .section-title { font-size: 0.78rem; font-weight: 700; color: #e8e8e8; letter-spacing: 0.04em; }
   .collapse-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 0.75rem; padding: 0 2px; line-height: 1; }
   .collapse-btn:hover { color: #aaa; background: none; }
+  /* Consistent collapsed header height for Hours/Measures/Money/Notes containers */
+  #hours-container > div:first-child,
+  #measures-container > div:first-child,
+  #money-container > div:first-child,
+  #notes-container > div:first-child { min-height: 32px; }
 
   /* Tables */
   table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: auto; border: 1px solid #555; }
@@ -280,6 +285,17 @@
   .pm-new .pm-card-header { flex:1; gap:8px; }
   .type-badge { display:inline-block; font-size:0.68rem; font-weight:600; padding:1px 6px; border-radius:3px; color:#aaa; background:#333; letter-spacing:.03em; }
 
+  /* ── Mobile edit popup ── */
+  #mob-edit-overlay { display: none; }
+  #mob-edit-sheet input, #mob-edit-sheet select {
+    width: 100%; box-sizing: border-box; background: #2a2a2a; border: 1px solid #444;
+    border-radius: 7px; color: #e8e8e8; padding: 10px 12px; font-size: 0.95rem;
+    font-family: inherit; outline: none;
+  }
+  #mob-edit-sheet input:focus, #mob-edit-sheet select:focus { border-color: #777; }
+  #mob-edit-sheet label { font-size: 0.75rem; color: #888; margin-bottom: 2px; display: block; }
+  #mob-edit-sheet .mob-field { display: flex; flex-direction: column; gap: 2px; }
+
   /* ── H:MM picker overlay ── */
   #hmm-picker-overlay {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 2000;
@@ -337,8 +353,20 @@
     <div id="confirm-msg" style="font-size:0.9rem;color:#e8e8e8;line-height:1.5;white-space:pre-wrap;"></div>
     <input id="confirm-input" type="text" placeholder="Type DELETE to confirm" style="display:none;"/>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
-      <button class="secondary" id="confirm-cancel-btn" style="color:#e8e8e8;">Cancel</button>
-      <button class="secondary" id="confirm-ok-btn" style="color:#e8e8e8;">Delete</button>
+      <button class="secondary" id="confirm-cancel-btn">Cancel</button>
+      <button class="secondary" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile edit popup -->
+<div id="mob-edit-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:3000;align-items:flex-end;justify-content:center;" onclick="if(event.target===this)closeMobileEdit(false)">
+  <div id="mob-edit-sheet" style="background:#1e1e1e;border-radius:12px 12px 0 0;padding:16px 16px 32px;width:100%;max-width:480px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;">
+    <div id="mob-edit-fields" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button onclick="closeMobileEdit(false)" style="flex:1;background:#2e2e2e;color:#888;border:1px solid #444;border-radius:7px;padding:10px;font-size:0.9rem;cursor:pointer;">Cancel</button>
+      <button onclick="mobEditDelete()" style="flex:1;background:#3a1a1a;color:#c87070;border:1px solid #6a2020;border-radius:7px;padding:10px;font-size:0.9rem;cursor:pointer;">Delete</button>
+      <button onclick="mobEditSave()" style="flex:1;background:#1a5a1a;color:#90e890;border:1px solid #2a7a2a;border-radius:7px;padding:10px;font-size:0.9rem;font-weight:700;cursor:pointer;">Save</button>
     </div>
   </div>
 </div>
@@ -368,10 +396,10 @@
 <!-- Log row -->
 <div style="margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:8px;padding:8px 10px;">
   <div id="mobile-type-tabs">
-    <button onclick="setMobileLogType('Hours')" class="active">Hours</button>
-    <button onclick="setMobileLogType('Measure')">Measure</button>
-    <button onclick="setMobileLogType('Money')">Money</button>
-    <button onclick="setMobileLogType('Note')">Note</button>
+    <button tabindex="-1" onclick="setMobileLogType('Hours')" class="active">Hours</button>
+    <button tabindex="-1" onclick="setMobileLogType('Measure')">Measure</button>
+    <button tabindex="-1" onclick="setMobileLogType('Money')">Money</button>
+    <button tabindex="-1" onclick="setMobileLogType('Note')">Note</button>
   </div>
   <div id="log-entry-row" class="log-row" style="margin-bottom:0;">
     <select id="log-project" onchange="updateLogFields()">
@@ -830,15 +858,20 @@ function parseHMM(s) {
   }
   return isNaN(+s)?NaN:+s;
 }
-const today=()=>new Date().toISOString().slice(0,10);
+function localDateStr(d) {
+  const tz = new Date(d.toLocaleString('en-US', { timeZone: 'America/Toronto' }));
+  return tz.getFullYear() + '-' + String(tz.getMonth()+1).padStart(2,'0') + '-' + String(tz.getDate()).padStart(2,'0');
+}
+const today=()=>localDateStr(new Date());
 function addDays(ds,n) {
   const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()+n);
-  return d.toISOString().slice(0,10);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function weekStart(ds) {
   const d=new Date(ds+'T00:00:00');
   const diff=d.getDay()===0?-6:1-d.getDay();
-  d.setDate(d.getDate()+diff); return d.toISOString().slice(0,10);
+  d.setDate(d.getDate()+diff);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 // returns the start date string for a range value (number of days back, 0=all, 'week'=Mon of current week)
 function rangeStartDate(r, fallback) {
@@ -985,10 +1018,21 @@ function showModal(msg, requireTyping) {
     inp.style.display = requireTyping ? '' : 'none';
     inp.value = '';
     overlay.style.display = 'flex';
+
+    // style buttons: delete active (red), cancel gray; swap on arrow keys
+    function setFocused(focusOk) {
+      okBtn.style.cssText     = focusOk ? 'background:#8b2020;color:#fff;border-color:#c87070;font-weight:700;' : 'background:#2e2e2e;color:#666;border-color:#444;';
+      cancelBtn.style.cssText = focusOk ? 'background:#2e2e2e;color:#666;border-color:#444;' : 'background:#444;color:#e8e8e8;border-color:#666;font-weight:700;';
+    }
+    let okFocused = !requireTyping; // delete active by default for row deletes
+    setFocused(okFocused);
+
     if (requireTyping) setTimeout(() => inp.focus(), 50);
     else setTimeout(() => okBtn.focus(), 50);
     function cleanup(result) {
       overlay.style.display = 'none';
+      okBtn.style.cssText = '';
+      cancelBtn.style.cssText = '';
       okBtn.removeEventListener('click', onOk);
       cancelBtn.removeEventListener('click', onCancel);
       document.removeEventListener('keydown', onKey);
@@ -1002,6 +1046,12 @@ function showModal(msg, requireTyping) {
     function onKey(e) {
       if (e.key === 'Escape') { cleanup(false); return; }
       if (e.key === 'Enter') { onOk(); return; }
+      if (!requireTyping && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        okFocused = !okFocused;
+        setFocused(okFocused);
+        (okFocused ? okBtn : cancelBtn).focus();
+      }
     }
     okBtn.addEventListener('click', onOk);
     cancelBtn.addEventListener('click', onCancel);
@@ -1080,6 +1130,7 @@ function addSubcat(id, subcat) {
   saveProjects(projects);
   autoBackup();
   renderProjectManager();
+  rebuildLogProjectDropdown();
 }
 
 function removeSubcat(id, subcat) {
@@ -1092,6 +1143,7 @@ function removeSubcat(id, subcat) {
     saveProjects(projects);
     autoBackup();
     renderProjectManager();
+    rebuildLogProjectDropdown();
   });
 }
 
@@ -1204,7 +1256,7 @@ let activeLogType = 'Hours'; // kept for flashAddBtn compatibility
 function rebuildLogProjectDropdown() {
   const sel = document.getElementById('log-project');
   const allProjects = getProjects();
-  const projects = isMobile() ? allProjects.filter(p => (p.type || 'Hours') === mobileLogType) : allProjects;
+  const projects = allProjects.filter(p => (p.type || 'Hours') === mobileLogType);
   const cur = sel.value;
   sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' +
     projects.map(p => `<option value="${p.id}"${p.id===cur?' selected':''}>${p.name}</option>`).join('');
@@ -1236,12 +1288,12 @@ function updateLogFields() {
   const pid = document.getElementById('log-project').value;
   const projects = getProjects();
   const p = projects.find(p => p.id === pid);
-  const type = p ? (p.type || 'Hours') : (isMobile() ? mobileLogType : null);
+  const type = p ? (p.type || 'Hours') : mobileLogType;
   activeLogType = type === 'Measure' ? 'Measure' : 'Hours';
 
   // hide subject dropdown on mobile for Money and Note
   const projSel = document.getElementById('log-project');
-  projSel.style.display = (isMobile() && (type === 'Money' || type === 'Note')) ? 'none' : '';
+  projSel.style.display = (type === 'Money' || type === 'Note') ? 'none' : '';
 
   // sub-category — grayed out for Measure
   const sel = document.getElementById('inp-subcat');
@@ -1249,7 +1301,7 @@ function updateLogFields() {
   const subcats = p?.subcats || [];
   sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
   if (curSubcat && subcats.includes(curSubcat)) sel.value = curSubcat;
-  sel.style.display = (type === 'Measure' && isMobile()) ? 'none' : '';
+  sel.style.display = type === 'Measure' ? 'none' : '';
   sel.disabled = type === 'Measure';
   sel.style.opacity = type === 'Measure' ? '0.35' : '';
 
@@ -1439,7 +1491,177 @@ function saveEdit(date, project, uid, origSub, origNote) {
   autoBackup();
 }
 
-// ── Save / Load ──
+// ── Mobile Edit Popup ──
+let _mobEdit = null; // { type, saveFn, deleteFn }
+
+function openMobileEditPopup({ title, fields, saveFn, deleteFn }) {
+  _mobEdit = { saveFn, deleteFn };
+  const container = document.getElementById('mob-edit-fields');
+  container.innerHTML = fields.map(f => {
+    if (f.type === 'row') {
+      const inner = f.fields.map(sf => {
+        if (sf.type === 'checkbox') {
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><span style="color:#888;font-size:0.75rem;">${sf.label}</span><input type="checkbox" id="mpe-${sf.id}" ${sf.checked?'checked':''} style="width:22px;height:22px;"></div>`;
+        } else {
+          return `<input type="${sf.type||'text'}" id="mpe-${sf.id}" value="${sf.value||''}" placeholder="${sf.placeholder||''}" ${sf.step?'step="'+sf.step+'"':''} inputmode="${sf.inputmode||'text'}" style="flex:${sf.flex||1};min-width:0;width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:10px 12px;font-size:0.95rem;font-family:inherit;outline:none;">`;
+        }
+      }).join('');
+      return `<div class="mob-field" style="flex-direction:row;align-items:center;gap:10px;">${inner}</div>`;
+    } else if (f.type === 'select') {
+      return `<div class="mob-field"><select id="mpe-${f.id}">${f.opts}</select></div>`;
+    } else if (f.type === 'checkbox') {
+      return `<div class="mob-field" style="flex-direction:row;align-items:center;gap:10px;"><input type="checkbox" id="mpe-${f.id}" ${f.checked?'checked':''} style="width:20px;height:20px;flex-shrink:0;"><span style="color:#ccc;font-size:0.9rem;">${f.label}</span></div>`;
+    } else if (f.type === 'textarea') {
+      return `<div class="mob-field"><textarea id="mpe-${f.id}" rows="3" placeholder="${f.placeholder||''}" style="width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:10px 12px;font-size:0.95rem;font-family:inherit;outline:none;resize:none;">${f.value||''}</textarea></div>`;
+    } else {
+      return `<div class="mob-field"><input type="${f.type||'text'}" id="mpe-${f.id}" value="${f.value||''}" placeholder="${f.placeholder||''}" ${f.step?'step="'+f.step+'"':''} inputmode="${f.inputmode||'text'}"></div>`;
+    }
+  }).join('');
+  document.getElementById('mob-edit-overlay').style.display = 'flex';
+  setTimeout(() => container.querySelector('input,select,textarea')?.focus(), 80);
+}
+
+function closeMobileEdit(save) {
+  if (save && _mobEdit?.saveFn) _mobEdit.saveFn();
+  document.getElementById('mob-edit-overlay').style.display = 'none';
+  _mobEdit = null;
+}
+
+function mobEditSave() { closeMobileEdit(true); }
+function mobEditDelete() {
+  document.getElementById('mob-edit-overlay').style.display = 'none';
+  if (_mobEdit?.deleteFn) _mobEdit.deleteFn();
+  _mobEdit = null;
+}
+
+function mpeVal(id) { return document.getElementById('mpe-' + id)?.value || ''; }
+function mpeChecked(id) { return document.getElementById('mpe-' + id)?.checked || false; }
+
+// Intercept startEdit on mobile
+function startEditMobile(date, project, curH, curSub, curNote, rowId) {
+  if (!isMobile()) { startEdit(date, project, curH, curSub, curNote, rowId); return; }
+  const type = projectType(project);
+  const subcats = getProjects().find(p => p.id === project)?.subcats || [];
+  const subcatOpts = '<option value="">—</option>' + subcats.map(s => `<option value="${s}"${s===curSub?' selected':''}>${s}</option>`).join('');
+  const fields = [
+    { id: 'date', label: 'Date', type: 'date', value: date },
+    ...(type !== 'Note' ? [{ id: 'hours', label: 'Value', type: 'number', value: parseFloat(curH.toFixed(2)), step: '0.25', inputmode: 'decimal' }] : []),
+    { id: 'subcat', label: 'Sub-category', type: 'select', opts: subcatOpts },
+    { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
+  ];
+  openMobileEditPopup({
+    title: projectName(project),
+    fields,
+    saveFn: () => {
+      const newDate = mpeVal('date') || date;
+      const hours = type === 'Note' ? 0 : parseFloat(mpeVal('hours'));
+      if (type !== 'Note' && (isNaN(hours) || hours < 0)) { alert('Enter a valid number'); return; }
+      const subcat = mpeVal('subcat');
+      const note = mpeVal('note').trim();
+      const data = load();
+      const rec = data.find(r => r.date===date && r.project===project && (r.subcat||'')===(curSub||'') && (r.note||'')===(curNote||''));
+      if (rec) {
+        if (type === 'Hours' && hours === 0) save(data.filter(r => r !== rec));
+        else { rec.date=newDate; rec.hours=Math.round(hours*10000)/10000; rec.subcat=subcat||undefined; rec.note=note||undefined; save(data); }
+      }
+      render(); autoBackup();
+    },
+    deleteFn: () => deleteSession(date, project, curSub, curNote),
+  });
+}
+
+// Intercept startMeasureEdit on mobile
+function startMeasureEditMobile(date, project, time, curH, curNote) {
+  if (!isMobile()) { startMeasureEdit(date, project, time, curH, curNote); return; }
+  const safeTime = time || '';
+  openMobileEditPopup({
+    title: projectName(project),
+    fields: [
+      { id: 'date', label: 'Date', type: 'date', value: date },
+      { id: 'time', label: 'Time', type: 'text', value: safeTime, placeholder: 'HH:MM' },
+      { id: 'hours', label: 'Value', type: 'number', value: curH, step: '0.1', inputmode: 'decimal' },
+      { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
+    ],
+    saveFn: () => {
+      const hours = parseFloat(mpeVal('hours'));
+      if (isNaN(hours)) { alert('Enter a numeric value.'); return; }
+      const newDate = mpeVal('date') || date;
+      const newTime = mpeVal('time').trim() || safeTime;
+      const note = mpeVal('note').trim();
+      const data = load();
+      const rec = data.find(r => r.date===date && r.project===project && (r.time||'')===safeTime);
+      if (rec) { rec.hours=hours; rec.date=newDate; rec.time=newTime; rec.note=note; save(data); }
+      _measEditActive = false;
+      renderMeasuresTable(getProjects().filter(p=>(p.type||'Hours')==='Measure'), load());
+      renderMeasuresChart(); autoBackup();
+    },
+    deleteFn: () => deleteMeasureSession(date, project, safeTime),
+  });
+}
+
+// Intercept startNoteEdit on mobile
+function startNoteEditMobile(date, project, time, curSub, curNote) {
+  if (!isMobile()) { startNoteEdit(date, project, time, curSub, curNote); return; }
+  const safeTime = time || '';
+  const subcats = getProjects().find(p => p.id === project)?.subcats || [];
+  const subcatOpts = '<option value="">—</option>' + subcats.map(s => `<option value="${s}"${s===curSub?' selected':''}>${s}</option>`).join('');
+  openMobileEditPopup({
+    title: projectName(project),
+    fields: [
+      { id: 'date', label: 'Date', type: 'date', value: date },
+      { id: 'time', label: 'Time', type: 'text', value: safeTime, placeholder: 'HH:MM' },
+      { id: 'subcat', label: 'Sub-category', type: 'select', opts: subcatOpts },
+      { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
+    ],
+    saveFn: () => {
+      const newDate = mpeVal('date') || date;
+      const newTime = mpeVal('time').trim() || '';
+      const subcat = mpeVal('subcat');
+      const note = mpeVal('note').trim();
+      const data = load();
+      const rec = data.find(r => r.date===date && r.project===project && (r.time||'')===safeTime);
+      if (rec) { rec.date=newDate; rec.time=newTime||undefined; rec.subcat=subcat||undefined; rec.note=note||undefined; save(data); }
+      renderNotesTable(); autoBackup();
+    },
+    deleteFn: () => deleteNoteSession(date, project, safeTime),
+  });
+}
+
+// Intercept startMoneyEdit on mobile
+function startMoneyEditMobile(idx, date, project, time, curH, curSub, curNote, curShare) {
+  if (!isMobile()) { startMoneyEdit(idx, date, project, time, curH, curSub, curNote, curShare); return; }
+  const safeTime = time || '';
+  const subcats = getProjects().find(p => p.id === project)?.subcats || [];
+  const subcatOpts = '<option value="">—</option>' + subcats.map(s => `<option value="${s}"${s===curSub?' selected':''}>${s}</option>`).join('');
+  openMobileEditPopup({
+    title: projectName(project),
+    fields: [
+      { id: 'date', label: 'Date', type: 'date', value: date },
+      { id: 'subcat', label: 'Sub-category', type: 'select', opts: subcatOpts },
+      { id: 'hours-share-row', type: 'row', fields: [
+        { id: 'hours', label: 'Value ($)', type: 'number', value: Math.round(curH), step: '1', inputmode: 'numeric', flex: 1 },
+        { id: 'share', label: 'Shared', type: 'checkbox', checked: !!curShare },
+      ]},
+      { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
+    ],
+    saveFn: () => {
+      const val = parseFloat(mpeVal('hours'));
+      if (isNaN(val)) { alert('Enter a valid value.'); return; }
+      const newDate = mpeVal('date');
+      const newTime = safeTime;
+      const subcat = mpeVal('subcat');
+      const note = mpeVal('note').trim();
+      const share = mpeChecked('share');
+      const data = load();
+      const rec = data[idx];
+      if (rec) { rec.date=newDate||rec.date; rec.hours=Math.round(val); rec.time=newTime||undefined; rec.subcat=subcat||undefined; rec.note=note||undefined; rec.share=share||undefined; save(data); }
+      renderMoneyChart(); renderMoneyTable(); autoBackup();
+    },
+    deleteFn: () => deleteMoneySession(idx),
+  });
+}
+
+
 let _unsaved = false;
 function markDirty() { _unsaved = true; }
 function markClean() { _unsaved = false; }
@@ -2054,7 +2276,7 @@ function renderLogTable(data) {
       : selectedBarRange.from + ' – ' + selectedBarRange.to;
   }
   if (!tableData.length) { document.getElementById('log-table').innerHTML=`<div class="empty">${barLabel ? 'No sessions for ' + barLabel + '. <a href="#" onclick="selectedBarRange=null;renderLogTable(filteredSessions());return false">Clear</a>' : 'No sessions logged yet.'}</div>`; document.getElementById('log-more-wrap').style.display='none'; return; }
-  const sorted=[...tableData].sort((a,b)=>b.date.localeCompare(a.date)||(a.project||'').localeCompare(b.project||''));
+  const sorted=[...tableData].sort((a,b)=>b.date.localeCompare(a.date)||(b.hours-a.hours));
   const slice=sorted.slice(0,logVisible);
   const rows=slice.map((r, i)=>{
     const safeSub=(r.subcat||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -2069,7 +2291,7 @@ function renderLogTable(data) {
       <td class="dt-hours hours-cell">${fmtValue(r.hours, r.project)}</td>
       <td class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startEdit('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}','${rowId}')" title="Edit">✏️</button>
+        <button class="action-btn edit-btn" onclick="startEditMobile('${r.date}','${r.project}',${r.hours},'${safeSub}','${safeNote}','${rowId}')" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -2152,7 +2374,7 @@ function renderProjectManager() {
                   <span class="pm-tag-label" style="cursor:pointer;" title="Click to rename" onclick="startRenameSubcat('${p.id}','${s.replace(/'/g,"\\'")}',this)">${s}</span>
                   <button class="pm-tag-x" onclick="removeSubcat('${p.id}','${s.replace(/'/g,"\\'")}')">×</button>
                 </span>`).join('')}
-            <input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:1px 6px;height:20px;box-sizing:border-box;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}if(event.key==='Escape')pmCancel('${p.id}');">
+            <input type="text" id="pm-sc-${p.id}" placeholder="+ subcat" style="width:80px;font-size:0.75rem;padding:1px 6px;height:20px;box-sizing:border-box;" onkeydown="if(event.key==='Enter'){addSubcat('${p.id}',this.value);this.value='';}if(event.key==='Escape')pmCancel('${p.id}');" onblur="if(this.value.trim()){addSubcat('${p.id}',this.value);this.value='';}">
           </div>
         </div>
         ` : `
@@ -2184,7 +2406,7 @@ function pmSaveDone(id, btn) {
   pmEditingId = null;
   pmEditingOrigName = null;
   if (btn) { btn.textContent = '✓ saved'; btn.style.color = '#90c890'; }
-  setTimeout(() => renderProjectManager(), 500);
+  setTimeout(() => { renderProjectManager(); rebuildLogProjectDropdown(); }, 500);
 }
 
 function pmNameKey(event, id) {
@@ -2225,7 +2447,7 @@ function startRenameSubcat(pid, oldName, el) {
     if (saved) return;
     saved = true;
     const newName = inp.value.trim();
-    if (!newName || newName === oldName) { renderProjectManager(); return; }
+    if (!newName || newName === oldName) { renderProjectManager(); rebuildLogProjectDropdown(); return; }
     const projects = getProjects();
     const p = projects.find(p => p.id === pid);
     if (!p) return;
@@ -2237,9 +2459,10 @@ function startRenameSubcat(pid, oldName, el) {
     saveProjects(projects);
     autoBackup();
     renderProjectManager();
+    rebuildLogProjectDropdown();
   };
   inp.addEventListener('blur', done);
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { inp.blur(); } if (e.key === 'Escape') { saved = true; renderProjectManager(); } });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { inp.blur(); } if (e.key === 'Escape') { saved = true; renderProjectManager(); rebuildLogProjectDropdown(); } });
 }
 
 function startMeasureEdit(date, project, time, curH, curNote) {
@@ -2510,7 +2733,7 @@ function renderMeasuresTable(visProjects, data) {
       <td class="dt-hours hours-cell">${r.hours}</td>
       <td class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startMeasureEdit('${r.date}','${r.project}','${safeTime}',${r.hours},'${safeNote}')" title="Edit">✏️</button>
+        <button class="action-btn edit-btn" onclick="startMeasureEditMobile('${r.date}','${r.project}','${safeTime}',${r.hours},'${safeNote}')" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -2832,7 +3055,7 @@ function renderMoneyTable() {
       <td class="dt-proj" style="text-align:center;">${r.share ? '✓' : '-'}</td>
       <td class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startMoneyEdit(${r._idx},'${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}',${r.share?'true':'false'})" title="Edit">✏️</button>
+        <button class="action-btn edit-btn" onclick="startMoneyEditMobile(${r._idx},'${r.date}','${r.project}','${r.time||''}',${r.hours},'${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}',${r.share?'true':'false'})" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -2907,7 +3130,7 @@ function renderNotesTable() {
       <td class="dt-subcat subcat-cell">${r.subcat||''}</td>
       <td class="note-cell">${r.note||''}</td>
       <td class="dt-acts">
-        <button class="action-btn edit-btn" onclick="startNoteEdit('${r.date}','${r.project}','${safeTime}','${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}')" title="Edit">✏️</button>
+        <button class="action-btn edit-btn" onclick="startNoteEditMobile('${r.date}','${r.project}','${safeTime}','${(r.subcat||'').replace(/'/g,"\\'")}','${safeNote}')" title="Edit">✏️</button>
       </td>
     </tr>`;
   }).join('');
@@ -3025,6 +3248,18 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('#money-table .edit-input, #money-table .edit-note')) { renderMoneyTable(); return; }
   if (document.querySelector('#notes-table .edit-input, #notes-table .edit-note')) { renderNotesTable(); return; }
   if (pmEditingId) { pmCancel(pmEditingId); return; }
+});
+
+// Left/right arrow switches data entry tabs (when no input focused, modal not open)
+const _logTypes = ['Hours', 'Measure', 'Money', 'Note'];
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (document.getElementById('confirm-overlay')?.style.display === 'flex') return;
+  const cur = _logTypes.indexOf(mobileLogType);
+  const next = e.key === 'ArrowRight' ? (cur + 1) % _logTypes.length : (cur - 1 + _logTypes.length) % _logTypes.length;
+  setMobileLogType(_logTypes[next]);
 });
 document.addEventListener('DOMContentLoaded', () => {
   if (!_hasLS) document.getElementById('ls-warn').style.display='block';
