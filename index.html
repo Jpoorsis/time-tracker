@@ -85,9 +85,11 @@
   #inp-share-wrap.active { color: #e8e8e8; border-color: #aaa; background: #333; box-shadow: none; }
   #inp-note     { flex: 1; min-width: 0; }
   .log-row button.primary { flex: 0 0 10%; min-width: 0; }
+  #inp-value-row { display: contents; }
+  #inp-time-row  { display: contents; }
 
   @media (max-width: 760px) {
-    body { padding-left: 5px; padding-right: 5px; }
+    body { padding-left: 5px; padding-right: 5px; min-height: unset; }
     .section { padding-left: 5px !important; padding-right: 5px !important; }
     #hours-container, #measures-container, #money-container, #notes-container, #todo-container,
     div[style*="background:#383838"] { padding-left: 5px !important; padding-right: 5px !important; }
@@ -126,9 +128,20 @@
     }
     #log-entry-row.log-row button { width: 100% !important; min-width: 0 !important; flex: none; box-sizing: border-box; height: 40px; font-size: 1rem; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
     #log-entry-row.log-row button.primary { min-width: 0 !important; width: 100%; padding: 4px 8px; font-size: 1rem; border-radius: 6px; }
-    #inp-value-row { display: flex !important; flex-direction: row; gap: 8px; }
+    #inp-value-row { display: flex !important; flex-direction: row; gap: 0; align-items: center; flex: none !important; width: 100% !important; box-sizing: border-box; }
     #inp-value-row.hidden { display: none !important; }
+    #inp-time-row { display: contents; flex-direction: row; gap: 0; align-items: center; flex: none; width: 100%; box-sizing: border-box; }
+    #inp-time-row #inp-time-m { flex: 1 !important; width: auto !important; }
     #inp-value-row #inp-hours { flex: 1 !important; width: auto !important; }
+    #inp-value-row.stepping #inp-hours { border-radius: 6px 0 0 6px !important; border-right: none !important; }
+    #inp-hours-minus, #inp-hours-plus, #inp-measure-minus, #inp-measure-plus, #inp-time-minus, #inp-time-plus { display: none; align-items: center; justify-content: center; width: 36px; height: 40px; flex-shrink: 0; background: #2a2a2a; border: 1px solid #444; color: #e8e8e8; font-size: 1.2rem; cursor: pointer; padding: 0; box-sizing: border-box; user-select: none; }
+    #inp-hours-minus { border-radius: 0; border-right: none; }
+    #inp-hours-plus  { border-radius: 0 6px 6px 0; }
+    #inp-measure-minus { border-radius: 0; border-right: none; }
+    #inp-measure-plus  { border-radius: 0 6px 6px 0; }
+    #inp-time-minus { border-radius: 0; border-right: none; }
+    #inp-time-plus  { border-radius: 0 6px 6px 0; }
+    #inp-value-row #inp-measure { flex: 1 !important; width: auto !important; }
     #inp-value-row #inp-share-wrap { flex: 0 0 auto !important; width: auto !important; padding: 0 16px; }
     .note-cell, .note-th { display: none; }
     #todo-table .note-cell, #todo-table .note-th { display: table-cell !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 0; }
@@ -444,10 +457,18 @@
     </select>
     <select id="inp-subcat"></select>
     <input type="date" id="inp-date">
-    <input type="text" id="inp-time-m" placeholder="00:00" maxlength="5" onkeydown="timeKey(event)">
-    <div id="inp-value-row" style="display:contents;">
+    <div id="inp-time-row">
+      <input type="text" id="inp-time-m" placeholder="00:00" maxlength="5" onkeydown="timeKey(event)">
+      <span id="inp-time-minus" onclick="stepTime(-15)" style="display:none;">−</span>
+      <span id="inp-time-plus" onclick="stepTime(15)" style="display:none;">+</span>
+    </div>
+    <div id="inp-value-row">
       <input type="text" id="inp-hours" placeholder="0.0" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
-      <input type="number" id="inp-measure" placeholder="0.0" step="0.1" onkeydown="measureKey(event)">
+      <span id="inp-hours-minus" onclick="stepHours(-0.25)" style="display:none;">−</span>
+      <span id="inp-hours-plus" onclick="stepHours(0.25)" style="display:none;">+</span>
+      <input type="number" id="inp-measure" placeholder="0.0" step="0.1" onkeydown="measureKey(event)" style="display:none;">
+      <span id="inp-measure-minus" onclick="stepMeasure(-0.1)" style="display:none;">−</span>
+      <span id="inp-measure-plus" onclick="stepMeasure(0.1)" style="display:none;">+</span>
       <button type="button" id="inp-share-wrap" onclick="this.classList.toggle('active')" style="display:none;">Share</button>
     </div>
     <input type="text" id="inp-note" placeholder="Note" maxlength="4000" style="flex:1;min-width:60px;" onkeydown="if(event.key==='Enter') logEntry()">
@@ -818,6 +839,31 @@ function flashAddBtnError() {
   setTimeout(() => btn.classList.remove('flash-error'), 1400);
 }
 
+function stepHours(delta) {
+  const inp = document.getElementById('inp-hours');
+  if (mobileLogType === 'Money') {
+    const cur = parseInt(inp.value, 10) || 0;
+    inp.value = Math.max(0, cur + (delta > 0 ? 5 : -5));
+  } else {
+    const cur = parseHMM(inp.value);
+    inp.value = parseFloat((Math.max(0, (isNaN(cur) ? 0 : cur) + delta)).toFixed(2));
+  }
+}
+
+function stepMeasure(delta) {
+  const inp = document.getElementById('inp-measure');
+  const cur = parseFloat(inp.value) || 0;
+  inp.value = parseFloat((Math.max(0, cur + delta)).toFixed(2));
+}
+
+function stepTime(deltaMin) {
+  const inp = document.getElementById('inp-time-m');
+  const match = inp.value.match(/^(\d{1,2}):(\d{2})$/);
+  let total = match ? parseInt(match[1],10)*60 + parseInt(match[2],10) : 0;
+  total = ((total + deltaMin) % 1440 + 1440) % 1440;
+  setTimePicker(Math.floor(total/60), total%60);
+}
+
 function hoursKey(e) {
   if (e.key === 'Enter') { logEntry(); return; }
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -1153,14 +1199,8 @@ function pickColor(id, swatchEl) {
   if (!p) return;
   const pop = document.createElement('div');
   pop.className = 'color-popover';
-  pop.style.cssText = 'position:absolute;z-index:999;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;width:160px;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+  pop.style.cssText = 'position:absolute;z-index:999;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;width:160px;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
   PALETTE_ROWS.forEach(row => {
-    const rowEl = document.createElement('div');
-    rowEl.style.cssText = 'display:flex;align-items:center;gap:6px;';
-    const lbl = document.createElement('span');
-    lbl.textContent = row.label;
-    lbl.style.cssText = 'font-size:0.68rem;color:#888;width:44px;flex-shrink:0;';
-    rowEl.appendChild(lbl);
     row.colors.forEach(c => {
       const dot = document.createElement('div');
       dot.style.cssText = `width:22px;height:22px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===p.color?'#fff':'transparent'};box-sizing:border-box;flex-shrink:0;`;
@@ -1177,9 +1217,8 @@ function pickColor(id, swatchEl) {
           render();
         }
       });
-      rowEl.appendChild(dot);
+      pop.appendChild(dot);
     });
-    pop.appendChild(rowEl);
   });
   const rect = swatchEl.getBoundingClientRect();
   pop.style.top = (rect.bottom + window.scrollY + 4) + 'px';
@@ -1390,10 +1429,12 @@ function updateLogFields() {
 
   // time — grayed out for Hours/Money; hidden on mobile for Hours/Money/ToDo; hidden always for ToDo
   const timeEl = document.getElementById('inp-time-m');
-  timeEl.style.display = ((type === 'Hours' || type === 'Money' || type === 'ToDo') && isMobile()) ? 'none' : (type === 'ToDo' ? 'none' : '');
-  timeEl.disabled = (type === 'Hours' || type === 'Money' || type === 'ToDo');
-  timeEl.style.opacity = (type === 'Hours' || type === 'Money' || type === 'ToDo') ? '0.35' : '';
-  if (type === 'Hours' || type === 'Money' || type === 'ToDo') timeEl.value = '';
+  const hideTime = (type === 'Hours' || type === 'Money' || type === 'ToDo');
+  timeEl.style.display = (hideTime && isMobile()) ? 'none' : (type === 'ToDo' ? 'none' : '');
+  timeEl.disabled = hideTime;
+  timeEl.style.opacity = hideTime ? '0.35' : '';
+  if (hideTime) timeEl.value = '';
+  if (isMobile()) document.getElementById('inp-time-row').style.display = hideTime ? 'none' : 'flex';
 
   // date — hidden for ToDo (auto-set to today on save)
   const dateEl = document.getElementById('inp-date');
@@ -1404,15 +1445,32 @@ function updateLogFields() {
   const hideHours = type === 'Measure' || type === 'ToDo';
   document.getElementById('inp-hours').style.display = hideHours ? 'none' : (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
   document.getElementById('inp-hours').placeholder     = type === 'Money' ? '$0' : '0.0';
+  const showHrsSteppers     = isMobile() && type === 'Hours';
+  const showMoneySteppers   = isMobile() && type === 'Money';
+  const showMeasureSteppers = isMobile() && type === 'Measure';
+  const showTimeSteppers    = isMobile() && (type === 'Measure' || type === 'Note');
+
+  document.getElementById('inp-hours-minus').style.display = (showHrsSteppers || showMoneySteppers) ? 'flex' : 'none';
+  document.getElementById('inp-hours-plus').style.display  = (showHrsSteppers || showMoneySteppers) ? 'flex' : 'none';
+  document.getElementById('inp-value-row').classList.toggle('stepping', showHrsSteppers || showMoneySteppers);
+
   document.getElementById('inp-measure').style.display = type === 'Measure' ? '' : 'none';
+  document.getElementById('inp-measure-minus').style.display = showMeasureSteppers ? 'flex' : 'none';
+  document.getElementById('inp-measure-plus').style.display  = showMeasureSteppers ? 'flex' : 'none';
+  document.getElementById('inp-measure').style.borderRadius = showMeasureSteppers ? '6px 0 0 6px' : '';
+  document.getElementById('inp-measure').style.borderRight  = showMeasureSteppers ? 'none' : '';
+
+  document.getElementById('inp-time-minus').style.display = showTimeSteppers ? 'flex' : 'none';
+  document.getElementById('inp-time-plus').style.display  = showTimeSteppers ? 'flex' : 'none';
+  document.getElementById('inp-time-m').style.borderRadius = showTimeSteppers ? '6px 0 0 6px' : '';
+  document.getElementById('inp-time-m').style.borderRight  = showTimeSteppers ? 'none' : '';
+
   document.getElementById('inp-share-wrap').style.display = type === 'Money' ? 'flex' : 'none';
   const valueRowEl = document.getElementById('inp-value-row');
   if (type === 'Note' || type === 'ToDo') {
     valueRowEl.classList.add('hidden');
-    valueRowEl.style.display = 'none';
   } else {
     valueRowEl.classList.remove('hidden');
-    valueRowEl.style.display = 'contents';
   }
 
   // set default measure value to avg of past values for this subject
@@ -1644,6 +1702,9 @@ function openMobileEditPopup({ title, fields, saveFn, deleteFn, saveLabel }) {
       return `<div class="mob-field"><select id="mpe-${f.id}">${f.opts}</select></div>`;
     } else if (f.type === 'checkbox') {
       return `<div class="mob-field" style="flex-direction:row;align-items:center;gap:10px;"><input type="checkbox" id="mpe-${f.id}" ${f.checked?'checked':''} style="width:20px;height:20px;flex-shrink:0;"><span style="color:#ccc;font-size:0.9rem;">${f.label}</span></div>`;
+    } else if (f.type === 'stepper') {
+      const isMoney = f.inputmode === 'numeric';
+      return `<div class="mob-field"><div style="display:flex;align-items:center;"><input type="number" id="mpe-${f.id}" value="${f.value||''}" placeholder="${f.placeholder||''}" step="${f.step||0.25}" inputmode="${f.inputmode||'decimal'}" style="flex:1;min-width:0;background:#2a2a2a;border:1px solid #444;border-radius:7px 0 0 7px;border-right:none;color:#e8e8e8;padding:12px 14px;font-size:1rem;font-family:inherit;outline:none;height:50px;"><span onclick="mpeStep('${f.id}',${isMoney?-5:-0.25})" style="display:flex;align-items:center;justify-content:center;width:40px;height:50px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;border-right:none;color:#e8e8e8;font-size:1.2rem;cursor:pointer;user-select:none;">−</span><span onclick="mpeStep('${f.id}',${isMoney?5:0.25})" style="display:flex;align-items:center;justify-content:center;width:40px;height:50px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;border-radius:0 7px 7px 0;color:#e8e8e8;font-size:1.2rem;cursor:pointer;user-select:none;">+</span></div></div>`;
     } else if (f.type === 'textarea') {
       return `<div class="mob-field"><textarea id="mpe-${f.id}" rows="3" placeholder="${f.placeholder||''}" style="width:100%;box-sizing:border-box;background:#2a2a2a;border:1px solid #444;border-radius:7px;color:#e8e8e8;padding:10px 12px;font-size:0.95rem;font-family:inherit;outline:none;resize:none;">${f.value||''}</textarea></div>`;
     } else {
@@ -1677,6 +1738,13 @@ function mobEditDelete() {
   _mobEdit = null;
 }
 
+function mpeStep(id, delta) {
+  const inp = document.getElementById('mpe-' + id);
+  if (!inp) return;
+  const cur = parseFloat(inp.value) || 0;
+  inp.value = parseFloat(Math.max(0, cur + delta).toFixed(2));
+}
+
 function mpeVal(id) { return document.getElementById('mpe-' + id)?.value || ''; }
 function mpeChecked(id) {
   const el = document.getElementById('mpe-' + id);
@@ -1693,7 +1761,7 @@ function startEditMobile(date, project, curH, curSub, curNote, rowId) {
   const subcatOpts = '<option value="">—</option>' + subcats.map(s => `<option value="${s}"${s===curSub?' selected':''}>${s}</option>`).join('');
   const fields = [
     { id: 'date', label: 'Date', type: 'date', value: date },
-    ...(type !== 'Note' ? [{ id: 'hours', label: 'Value', type: 'number', value: parseFloat(curH.toFixed(2)), step: '0.25', inputmode: 'decimal' }] : []),
+    ...(type !== 'Note' ? [{ id: 'hours', label: 'Value', type: 'stepper', value: parseFloat(curH.toFixed(2)), step: '0.25', inputmode: 'decimal' }] : []),
     { id: 'subcat', label: 'Sub-category', type: 'select', opts: subcatOpts },
     { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
   ];
@@ -1727,7 +1795,7 @@ function startMeasureEditMobile(date, project, time, curH, curNote) {
     fields: [
       { id: 'date', label: 'Date', type: 'date', value: date },
       { id: 'time', label: 'Time', type: 'text', value: safeTime, placeholder: 'HH:MM' },
-      { id: 'hours', label: 'Value', type: 'number', value: curH, step: '0.1', inputmode: 'decimal' },
+      { id: 'hours', label: 'Value', type: 'stepper', value: curH, step: '0.1', inputmode: 'decimal' },
       { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
     ],
     saveFn: () => {
@@ -1787,7 +1855,7 @@ function startMoneyEditMobile(idx, date, project, time, curH, curSub, curNote, c
       { id: 'date', label: 'Date', type: 'date', value: date },
       { id: 'subcat', label: 'Sub-category', type: 'select', opts: subcatOpts },
       { id: 'hours-share-row', type: 'row', fields: [
-        { id: 'hours', label: 'Value ($)', type: 'number', value: Math.round(curH), step: '1', inputmode: 'numeric', flex: 1 },
+        { id: 'hours', label: 'Value ($)', type: 'stepper', value: Math.round(curH), step: '5', inputmode: 'numeric', flex: 1 },
         { id: 'share', label: 'Shared', type: 'checkbox', checked: !!curShare },
       ]},
       { id: 'note', label: 'Note', type: 'textarea', value: curNote || '', placeholder: 'note' },
@@ -1857,7 +1925,7 @@ function gistStatus(msg, color) {
 
 async function gistSave() {
   if (!GIST_TOKEN() || !GIST_ID()) { gistStatus('Set token & ID in ⚙ settings', '#c66'); return; }
-  const payload = { projects: getProjects(), sessions: load(), target: getTarget(), exam: getExam() };
+  const payload = { projects: getProjects(), sessions: load(), target: getTarget(), exam: getExam(), lastCsvExport: parseInt(lsGet('last_csv_export') || '0', 10) || undefined };
   gistStatus('Saving…', '#aaa');
   try {
     const res = await fetch(`https://api.github.com/gists/${GIST_ID()}`, {
@@ -1898,6 +1966,10 @@ async function gistLoad() {
     lsSet('study_sessions', JSON.stringify(sessions));
     if (d.target) lsSet('study_target', d.target);
     if (d.exam)   lsSet('study_exam',   d.exam);
+    if (d.lastCsvExport) {
+      const local = parseInt(lsGet('last_csv_export') || '0', 10);
+      if (d.lastCsvExport > local) lsSet('last_csv_export', d.lastCsvExport.toString());
+    }
     markClean();
     gistStatus('Loaded ✓', '#6c6');
     setTimeout(() => gistStatus('', ''), 3000);
@@ -2618,14 +2690,8 @@ function pmMobPickColor(swatchEl) {
   if (existing) { existing.remove(); return; }
   const picker = document.createElement('div');
   picker.id = 'pm-mob-color-picker';
-  picker.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 0;';
+  picker.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;';
   PALETTE_ROWS.forEach(row => {
-    const rowEl = document.createElement('div');
-    rowEl.style.cssText = 'display:flex;align-items:center;gap:8px;';
-    const lbl = document.createElement('span');
-    lbl.textContent = row.label;
-    lbl.style.cssText = 'font-size:0.75rem;color:#888;width:52px;flex-shrink:0;';
-    rowEl.appendChild(lbl);
     row.colors.forEach(c => {
       const dot = document.createElement('div');
       dot.style.cssText = `width:30px;height:30px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${c===p.color?'#fff':'transparent'};box-sizing:border-box;flex-shrink:0;`;
@@ -2636,9 +2702,8 @@ function pmMobPickColor(swatchEl) {
         picker.remove();
         pmMobRender();
       });
-      rowEl.appendChild(dot);
+      picker.appendChild(dot);
     });
-    picker.appendChild(rowEl);
   });
   swatchEl.parentElement.insertAdjacentElement('afterend', picker);
 }
@@ -3744,7 +3809,7 @@ function todoMarkDone(idx) {
       { id: 'date', type: 'date', value: today() },
       { id: 'project', type: 'select', opts: '<option value="" disabled selected hidden>Subject</option>' + projOpts },
       { id: 'subcat', type: 'select', opts: '<option value="">Sub-category</option>' },
-      { id: 'hours', type: 'number', value: '', placeholder: 'Hours (e.g. 1.5)', step: '0.25', inputmode: 'decimal' },
+      { id: 'hours', type: 'stepper', value: '', placeholder: 'Hours (e.g. 1.5)', step: '0.25', inputmode: 'decimal' },
       { id: 'note', type: 'textarea', value: r.note || '' },
     ],
     saveFn: () => {
