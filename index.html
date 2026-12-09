@@ -108,7 +108,6 @@
     #todo-container > div:first-child > span,
     .section-title,
     #mobile-type-tabs button { font-size: 1rem !important; }
-    #money-chart-title { display: none; }
     /* Hide 1y range btn on mobile */
     .range-btn[onclick*="365"] { display: none !important; }
     .range-btn[onclick*="90"]  { display: none !important; }
@@ -238,13 +237,6 @@
   td { padding: 4px 10px; border: 1px solid #3a3a3a; vertical-align: middle; color: #e8e8e8; font-size: 0.82rem; height: 32px; max-height: 32px; overflow: hidden; }
   tr:last-child td { border-bottom: 1px solid #2a2a2a; }
   tr:hover td { background: #2a2a2a; }
-
-  /* Wly table col widths */
-  .wt-date  { width: 28%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wt-hours { width: 10%; white-space: nowrap; }
-  .wt-proj  { width: 20%; }
-  .wt-prog  { width: 25%; }
-  .wt-vs    { width: 17%; white-space: nowrap; }
 
   /* Daily table col widths */
   .dt-hours, .hours-cell { text-align: center; }
@@ -476,7 +468,6 @@
   </div>
 </div>
 
-<!-- Hours container -->
 <!-- Hours container -->
 <div id="hours-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('hours-container-body','hours-collapse-btn')">
@@ -1045,12 +1036,6 @@ function newProjectObj(name, projects) {
   return { id, name, color, type: 'Hours', subcats:[] };
 }
 
-function promptNewProject() {
-  const name = prompt('Project name:');
-  if (!name || !name.trim()) return;
-  addProject(name.trim());
-}
-
 function addProject(name) {
   const projects = getProjects();
   if (projects.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Subject already exists.'); return; }
@@ -1489,11 +1474,8 @@ function updateLogFields() {
   }
 }
 
-// stubs kept for any remaining callers
-function setLogType(type) {}
-function rebuildMeasureProjectDropdown() {}
+// stubs kept for callers
 function updateSubcatList() { updateLogFields(); }
-function updateMeasureSubject() {}
 
 // ── Unified submit ──
 function logEntry() {
@@ -1576,8 +1558,7 @@ function logEntry() {
   autoBackup();
 }
 
-// legacy stubs
-function logSession() { logEntry(); }
+// legacy stub
 function logMeasure() { logEntry(); }
 
 function deleteSession(date, project, origSub, origNote) {
@@ -2119,7 +2100,6 @@ function render() {
   const sel = document.getElementById('sel-project');
   // remove projects that no longer exist from selection
   for (const id of selectedProjects) { if (!projects.find(p=>p.id===id)) selectedProjects.delete(id); }
-  const hoursProjects = projects;
   sel.innerHTML = `<option value="all">All</option>`
     + projects.map(p=>`<option value="${p.id}"${selectedProjects.has(p.id)?' selected':''}>${p.name}</option>`).join('');
   if (selectedProjects.size===1) sel.value=[...selectedProjects][0];
@@ -2244,8 +2224,6 @@ function toggleGranularity() {
   document.getElementById('gran-weekly').style.color       = chartWly ? '#e8a428' : '#555';
   renderHoursChart(filteredSessions(), getProjects());
 }
-
-function setGranularity(mode) { toggleGranularity(); }
 
 // ── Project bar chart (left) ──
 function renderProjChart(allData, projects) {
@@ -2521,15 +2499,6 @@ function renderHoursChart(data, projects) {
   }
 }
 
-function blendColor(c1, c2, t) {
-  const p1=parseInt(c1.slice(1),16), p2=parseInt(c2.slice(1),16);
-  const r=Math.round(((p1>>16)+(((p2>>16)-(p1>>16))*t)));
-  const g=Math.round((((p1>>8)&0xff)+((((p2>>8)&0xff)-((p1>>8)&0xff))*t)));
-  const b=Math.round(((p1&0xff)+(((p2&0xff)-(p1&0xff))*t)));
-  return `rgb(${r},${g},${b})`;
-}
-
-// ── Wly table ──
 // ── Log table ──
 let logVisible = 10;
 
@@ -3239,8 +3208,6 @@ function setMoneyGranularity(mode) {
   renderMoneyChart();
 }
 
-function toggleMoneyGranularity() { setMoneyGranularity(moneyChartWly === 'daily' ? 'weekly' : 'daily'); }
-
 function renderMoneyChart() {
   const projects = getProjects();
   const moneyProjects = projects.filter(p => p.type === 'Money');
@@ -3340,7 +3307,6 @@ function renderMoneyChart() {
 
   // on mobile: show column total as text above the stacked bar
   if (isMobile()) {
-    const isLastVisible = idx => idx === traces.length - 1;
     traces.push({
       type: 'bar',
       x: xs,
@@ -3600,31 +3566,25 @@ function renderNotesChart() {
     type: 'bar',
     x: xs,
     y: ys,
-    marker: { color: noteProjects.length === 1 ? noteProjects[0].color : '#7a9abf' },
+    marker: { color: noteProjects[0].color },
     hovertemplate: isMobile() ? undefined : '<b>%{y}</b> note(s)<extra></extra>',
     hoverinfo: isMobile() ? 'none' : undefined,
+    text: ys.map(v => v ? String(v) : ''),
+    textposition: 'inside',
+    textfont: { size: 11, color: '#fff', weight: 'bold' },
+    insidetextanchor: 'middle',
+    showlegend: false,
   };
 
   const traces = [trace];
-  if (isMobile()) {
-    const maxY = ys.length ? Math.max(...ys.filter(Boolean)) : 0;
-    traces.push({
-      type: 'bar', x: xs,
-      y: ys.map(() => 0), base: ys,
-      text: ys.map(v => v ? String(v) : ''),
-      textposition: 'outside',
-      textfont: { size: 10, color: '#e8e8e8', weight: 'bold' },
-      marker: { color: 'rgba(0,0,0,0)' },
-      hoverinfo: 'none', showlegend: false, name: '_totals',
-    });
-  }
 
   const layout = {
     ...PLOTLY_DARK,
     height: 220,
-    margin: isMobile() ? { t: 0, r: 16, b: 60, l: 42 } : plotlyMargin(false),
+    margin: plotlyMargin(false),
     bargap: 0.2,
-    hovermode: isMobile() ? false : 'x unified',
+    showlegend: false,
+    hovermode: 'x unified',
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
     xaxis: {
       tickvals, ticktext,
@@ -3642,13 +3602,13 @@ function renderNotesChart() {
       tickfont: { size: 12, color: '#e8e8e8' },
       fixedrange: true,
       rangemode: 'tozero',
-      range: isMobile() ? [0, (Math.max(...(ys.filter(Boolean).length ? ys.filter(Boolean) : [1])) || 1) * 1.3] : undefined,
-      autorange: !isMobile(),
+      autorange: true,
       showline: true, linecolor: '#444', linewidth: 1,
       dtick: 1,
     },
   };
 
+  el._xs = xs;
   const config = { displayModeBar: false, responsive: true };
   if (el._hasPlotly) {
     Plotly.react('notes-chart', traces, layout, config);
@@ -3656,9 +3616,13 @@ function renderNotesChart() {
     Plotly.newPlot('notes-chart', traces, layout, config);
     el._hasPlotly = true;
     setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+  }
+  if (!el._clickBound) {
+    el._clickBound = true;
     el.on('plotly_click', function(eventData) {
       if (!eventData.points.length) return;
-      const clickedDate = eventData.points[0].x;
+      const xi = eventData.points[0].pointIndex;
+      const clickedDate = el._xs ? el._xs[xi] : eventData.points[0].x;
       notesDateFilter = (notesDateFilter === clickedDate) ? null : clickedDate;
       notesLogVisible = isMobile() ? 5 : 10;
       renderNotesTable();
