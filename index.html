@@ -704,7 +704,18 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
   };
 }
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const PALETTE=['#e85c5c','#c84040','#e84080','#e85ca0','#d040b0','#b06ae8','#8040e8','#4060e8','#5c78e8','#5aaee8','#30b8d0','#40d4d4','#40c870','#4fc87a','#90c840','#c8e840','#e8d040','#e8a428','#e86830','#e8784a','#a05030','#60a890','#888888','#aaaaaa'];
+const PALETTE_ROWS=[
+  {label:'Red',    colors:['#a01010','#e82020','#ff8080']},
+  {label:'Orange', colors:['#8c2e00','#e04800','#ff9050']},
+  {label:'Yellow', colors:['#c8a000','#f0c800','#ffe590']},
+  {label:'Green',  colors:['#0a6e0a','#18c018','#80f080']},
+  {label:'Blue',   colors:['#0a3ca8','#1e6eff','#80b4ff']},
+  {label:'Purple', colors:['#4a0ea8','#7c28ff','#c090ff']},
+  {label:'Pink',   colors:['#a0006a','#e8189a','#ff80c8']},
+  {label:'Brown',  colors:['#5a2800','#a05020','#d4a070']},
+  {label:'Gray',   colors:['#303030','#787878','#c0c0c0']},
+];
+const PALETTE = PALETTE_ROWS.flatMap(r => r.colors);
 
 // ── Storage (localStorage with in-memory fallback) ──
 let _mem = { study_sessions:'[]', study_projects:'[]', study_target:'20', study_exam:'' };
@@ -1142,21 +1153,33 @@ function pickColor(id, swatchEl) {
   if (!p) return;
   const pop = document.createElement('div');
   pop.className = 'color-popover';
-  pop.style.cssText = 'position:absolute;z-index:999;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;width:180px;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
-  PALETTE.forEach(c => {
-    const dot = document.createElement('div');
-    dot.style.cssText = `width:22px;height:22px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===p.color?'#fff':'transparent'};box-sizing:border-box;`;
-    dot.title = c;
-    dot.addEventListener('mouseenter', () => dot.style.transform = 'scale(1.2)');
-    dot.addEventListener('mouseleave', () => dot.style.transform = '');
-    dot.addEventListener('click', () => {
-      p.color = c;
-      saveProjects(projects);
-      autoBackup();
-      pop.remove();
-      render();
+  pop.style.cssText = 'position:absolute;z-index:999;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;width:160px;box-shadow:0 4px 12px rgba(0,0,0,0.5);';
+  PALETTE_ROWS.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.style.cssText = 'display:flex;align-items:center;gap:6px;';
+    const lbl = document.createElement('span');
+    lbl.textContent = row.label;
+    lbl.style.cssText = 'font-size:0.68rem;color:#888;width:44px;flex-shrink:0;';
+    rowEl.appendChild(lbl);
+    row.colors.forEach(c => {
+      const dot = document.createElement('div');
+      dot.style.cssText = `width:22px;height:22px;border-radius:50%;background:${c};cursor:pointer;border:2px solid ${c===p.color?'#fff':'transparent'};box-sizing:border-box;flex-shrink:0;`;
+      dot.addEventListener('mouseenter', () => dot.style.transform = 'scale(1.2)');
+      dot.addEventListener('mouseleave', () => dot.style.transform = '');
+      dot.addEventListener('click', () => {
+        p.color = c;
+        saveProjects(projects);
+        autoBackup();
+        pop.remove();
+        if (document.getElementById('pm-mob-overlay')?.style.display === 'flex') {
+          pmMobRender();
+        } else {
+          render();
+        }
+      });
+      rowEl.appendChild(dot);
     });
-    pop.appendChild(dot);
+    pop.appendChild(rowEl);
   });
   const rect = swatchEl.getBoundingClientRect();
   pop.style.top = (rect.bottom + window.scrollY + 4) + 'px';
@@ -2590,7 +2613,33 @@ function pmMobPickColor(swatchEl) {
   const projects = getProjects();
   const p = projects.find(p => p.id === id);
   if (!p) return;
-  pickColor(id, swatchEl);
+  const existing = document.getElementById('pm-mob-color-picker');
+  if (existing) { existing.remove(); return; }
+  const picker = document.createElement('div');
+  picker.id = 'pm-mob-color-picker';
+  picker.style.cssText = 'display:flex;flex-direction:column;gap:6px;padding:8px 0;';
+  PALETTE_ROWS.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.style.cssText = 'display:flex;align-items:center;gap:8px;';
+    const lbl = document.createElement('span');
+    lbl.textContent = row.label;
+    lbl.style.cssText = 'font-size:0.75rem;color:#888;width:52px;flex-shrink:0;';
+    rowEl.appendChild(lbl);
+    row.colors.forEach(c => {
+      const dot = document.createElement('div');
+      dot.style.cssText = `width:30px;height:30px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${c===p.color?'#fff':'transparent'};box-sizing:border-box;flex-shrink:0;`;
+      dot.addEventListener('click', () => {
+        p.color = c;
+        saveProjects(projects);
+        autoBackup();
+        picker.remove();
+        pmMobRender();
+      });
+      rowEl.appendChild(dot);
+    });
+    picker.appendChild(rowEl);
+  });
+  swatchEl.parentElement.insertAdjacentElement('afterend', picker);
 }
 
 function pmMobAddSubcat() {
@@ -3165,6 +3214,7 @@ function renderMoneyChart() {
   });
 
   // one trace per subcat (stacked), subcats as legends
+  const colTotals = buckets.map(b => b.recs.reduce((s, r) => s + moneyVal(r), 0));
   const traces = allSubcats.map((sc, idx) => {
     const yVals = buckets.map(b => {
       const v = b.recs.filter(r => (r.subcat || '') === sc).reduce((s, r) => s + moneyVal(r), 0);
@@ -3176,22 +3226,35 @@ function renderMoneyChart() {
       x: xs,
       y: yVals,
       marker: { color: subcatColor(sc) },
-      hovertemplate: (sc || '(none)') + ': <b>$%{y:,.0f}</b><extra></extra>',
+      hovertemplate: isMobile() ? undefined : (sc || '(none)') + ': <b>$%{y:,.0f}</b><extra></extra>',
+      hoverinfo: isMobile() ? 'none' : undefined,
     };
-    if (isMobile()) {
-      t.text = yVals.map(v => v ? '$' + Math.round(v) : '');
-      t.textposition = 'inside';
-      t.textfont = { size: 10, color: '#fff' };
-      t.insidetextanchor = 'middle';
-    }
     return t;
   });
 
-  // invisible total trace for sum in hover (scatter so it doesn't affect bar scale)
-  if (traces.length > 1) {
+  // on mobile: show column total as text above the stacked bar
+  if (isMobile()) {
+    const isLastVisible = idx => idx === traces.length - 1;
+    traces.push({
+      type: 'bar',
+      x: xs,
+      y: colTotals.map(() => 0),
+      base: colTotals,
+      text: colTotals.map(v => v > 0 ? '$' + Math.round(v).toLocaleString() : ''),
+      textposition: 'outside',
+      textfont: { size: 10, color: '#e8e8e8', weight: 'bold' },
+      marker: { color: 'rgba(0,0,0,0)' },
+      hoverinfo: 'none',
+      showlegend: false,
+      name: '_totals',
+    });
+  }
+
+  // on desktop: invisible total trace for sum in hover
+  if (!isMobile() && traces.length > 1) {
     traces.push({
       type: 'scatter', x: xs,
-      y: buckets.map(b => { const t = b.recs.reduce((s, r) => s + moneyVal(r), 0); return t > 0 ? t : null; }),
+      y: colTotals.map(t => t > 0 ? t : null),
       mode: 'markers',
       marker: { color: 'rgba(0,0,0,0)', size: 0 },
       hovertemplate: '<b>Total: $%{y:,.0f}</b><extra></extra>',
@@ -3201,14 +3264,16 @@ function renderMoneyChart() {
 
   if (!traces.length) return;
 
+  const maxColTotal = colTotals.length ? Math.max(...colTotals) : 0;
+
   const layout = {
     ...PLOTLY_DARK,
     height: 380,
-    margin: plotlyMargin(traces.length > 1, 'money'),
+    margin: isMobile() ? { t: 0, r: 16, b: 60, l: 42 } : plotlyMargin(traces.length > 1, 'money'),
     barmode: 'stack',
     bargap: 0.15,
-    hovermode: 'x unified',
-    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+    hovermode: isMobile() ? false : 'x unified',
+    hoverlabel: isMobile() ? undefined : { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
     xaxis: {
       tickvals, ticktext,
       tickangle: -45,
@@ -3224,6 +3289,7 @@ function renderMoneyChart() {
       gridcolor: '#2e2e2e',
       tickfont: { size: 12, color: '#e8e8e8' },
       fixedrange: true,
+      range: isMobile() ? [0, maxColTotal * 1.12] : undefined,
       rangemode: 'tozero',
       showline: true, linecolor: '#444', linewidth: 1,
       tickprefix: '$',
@@ -3278,7 +3344,7 @@ function renderMoneyChart() {
 function moneyRescaleY(traces) {
   const perX = {};
   traces.forEach(t => {
-    if (t.visible === 'legendonly' || t.type !== 'bar') return;
+    if (t.visible === 'legendonly' || t.type !== 'bar' || t.name === '_totals') return;
     t.x.forEach((x, i) => { if (t.y[i]) perX[x] = (perX[x] || 0) + t.y[i]; });
   });
   const vals = Object.values(perX);
@@ -3375,6 +3441,7 @@ function deleteMoneySession(idx) {
 
 // ── Notes table ──
 let notesLogVisible = 10;
+let notesDateFilter = null;
 
 // ── Notes chart ──
 let notesChartRange = 30;
@@ -3471,6 +3538,13 @@ function renderNotesChart() {
     Plotly.newPlot('notes-chart', [trace], layout, config);
     el._hasPlotly = true;
     setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+    el.on('plotly_click', function(eventData) {
+      if (!eventData.points.length) return;
+      const clickedDate = eventData.points[0].x;
+      notesDateFilter = (notesDateFilter === clickedDate) ? null : clickedDate;
+      notesLogVisible = isMobile() ? 5 : 10;
+      renderNotesTable();
+    });
   }
 }
 
@@ -3493,17 +3567,21 @@ function renderNotesTable() {
   const projects = getProjects();
   const noteProjects = projects.filter(p => p.type === 'Note');
   const container = document.getElementById('notes-container');
-  const tableSection = document.getElementById('notes-table-section');
   if (!noteProjects.length) { if (container) container.style.display = 'none'; return; }
   if (container) container.style.display = 'flex';
   const ids = new Set(noteProjects.map(p => p.id));
   const data = load();
-  const rows = data.filter(r => ids.has(r.project))
+  let rows = data.filter(r => ids.has(r.project))
     .sort((a,b) => b.date.localeCompare(a.date) || (b.time||'').localeCompare(a.time||'') || (a.project||'').localeCompare(b.project||''));
+  if (notesDateFilter) rows = rows.filter(r => r.date === notesDateFilter);
   const slice = rows.slice(0, notesLogVisible);
 
+  const filterBanner = notesDateFilter
+    ? `<div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Showing: <b style="color:#e8e8e8">${fmtDay(notesDateFilter)}</b> <a href="#" onclick="notesDateFilter=null;renderNotesTable();return false" style="color:#c87070;margin-left:8px;">✕ clear</a></div>`
+    : '';
+
   if (!slice.length) {
-    document.getElementById('notes-table').innerHTML = '<div class="empty">No notes yet.</div>';
+    document.getElementById('notes-table').innerHTML = filterBanner + '<div class="empty">No notes yet.</div>';
     document.getElementById('notes-more-wrap').style.display = 'none';
     return;
   }
@@ -3524,7 +3602,7 @@ function renderNotesTable() {
     </tr>`;
   }).join('');
 
-  document.getElementById('notes-table').innerHTML = `
+  document.getElementById('notes-table').innerHTML = filterBanner + `
     <table>
       <thead><tr>
         <th class="dt-date">Date</th>
@@ -3594,7 +3672,7 @@ function renderTodoTable() {
     .filter(r => r.done !== undefined)
     .sort((a, b) => {
       if (!!a.done !== !!b.done) return a.done ? 1 : -1;
-      return b.date.localeCompare(a.date);
+      return b._idx - a._idx;
     });
   const slice = rows.slice(0, todoLogVisible);
 
