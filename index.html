@@ -1974,6 +1974,14 @@ async function gistLoad() {
     gistStatus('Loaded ✓', '#6c6');
     setTimeout(() => gistStatus('', ''), 3000);
     render();
+    // Check CSV backup reminder after Gist sync (so cross-device export timestamp is up to date)
+    const lastExport = parseInt(lsGet('last_csv_export') || '0', 10);
+    const daysSince = (Date.now() - lastExport) / (1000 * 60 * 60 * 24);
+    if (load().length && daysSince > 7) {
+      setTimeout(() => {
+        if (confirm('💾 You haven\'t exported a CSV backup in over a week.\n\nExport now?')) exportCSV();
+      }, 1200);
+    }
   } catch(e) {
     gistStatus('Load failed', '#c66');
   }
@@ -3963,13 +3971,15 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
   updateGearBtn();
   gistLoad();
-  // Check if CSV export is overdue (> 7 days or never exported)
-  const lastExport = parseInt(lsGet('last_csv_export') || '0', 10);
-  const daysSince = (Date.now() - lastExport) / (1000 * 60 * 60 * 24);
-  if (load().length && daysSince > 7) {
-    setTimeout(() => {
-      if (confirm('💾 You haven\'t exported a CSV backup in over a week.\n\nExport now?')) exportCSV();
-    }, 1200);
+  // If no Gist configured, check CSV reminder locally (Gist path handles it otherwise)
+  if (!GIST_TOKEN() || !GIST_ID()) {
+    const lastExport = parseInt(lsGet('last_csv_export') || '0', 10);
+    const daysSince = (Date.now() - lastExport) / (1000 * 60 * 60 * 24);
+    if (load().length && daysSince > 7) {
+      setTimeout(() => {
+        if (confirm('💾 You haven\'t exported a CSV backup in over a week.\n\nExport now?')) exportCSV();
+      }, 1200);
+    }
   }
   window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); if (!_measEditActive) renderMeasuresChart(); });
   // re-render charts after layout settles so isMobile() reads correct width
