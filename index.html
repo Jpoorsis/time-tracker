@@ -802,7 +802,7 @@ function fmtValue(val, pid) {
   if (type === 'Note') return '—';
   if (type === 'Measure') return String(val);
   if (type === 'Money') return '$' + Math.round(val);
-  return parseFloat(val.toFixed(2)).toString();
+  return isMobile() ? parseFloat(val.toFixed(1)).toString() : parseFloat(val.toFixed(2)).toString();
 }
 let _toastTimer = null;
 function showToast(msg, type) {
@@ -1714,12 +1714,15 @@ function openMobileEditPopup({ title, fields, saveFn, deleteFn, saveLabel }) {
   document.getElementById('mob-edit-overlay').style.display = 'flex';
   const saveBtn = document.querySelector('#mob-edit-sheet button:last-child');
   if (saveBtn) saveBtn.textContent = saveLabel || 'Save';
+  _attachKeyboardAvoid('mob-edit-overlay', 'mob-edit-sheet');
   setTimeout(() => container.querySelector('input,select,textarea')?.focus(), 80);
 }
 
 function closeMobileEdit(save) {
   if (save && _mobEdit?.saveFn) _mobEdit.saveFn();
-  document.getElementById('mob-edit-overlay').style.display = 'none';
+  const overlay = document.getElementById('mob-edit-overlay');
+  overlay.style.display = 'none';
+  if (overlay._kbCleanup) { overlay._kbCleanup(); overlay._kbCleanup = null; }
   _mobEdit = null;
 }
 
@@ -1733,7 +1736,9 @@ function mobEditSave() {
   }
 }
 function mobEditDelete() {
-  document.getElementById('mob-edit-overlay').style.display = 'none';
+  const overlay = document.getElementById('mob-edit-overlay');
+  overlay.style.display = 'none';
+  if (overlay._kbCleanup) { overlay._kbCleanup(); overlay._kbCleanup = null; }
   if (_mobEdit?.deleteFn) _mobEdit.deleteFn();
   _mobEdit = null;
 }
@@ -1751,6 +1756,24 @@ function mpeChecked(id) {
   if (!el) return false;
   if (el.tagName === 'BUTTON') return el.dataset.checked === '1';
   return el.checked || false;
+}
+
+function _attachKeyboardAvoid(overlayId, sheetId) {
+  const overlay = document.getElementById(overlayId);
+  const sheet   = document.getElementById(sheetId);
+  if (!overlay || !sheet || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  function reposition() {
+    if (overlay.style.display === 'none') return;
+    const keyboardHeight = window.innerHeight - vv.height - vv.offsetTop;
+    const gap = Math.max(0, keyboardHeight);
+    sheet.style.marginBottom = gap ? gap + 'px' : '';
+  }
+  function cleanup() { vv.removeEventListener('resize', reposition); vv.removeEventListener('scroll', reposition); sheet.style.marginBottom = ''; }
+  vv.addEventListener('resize', reposition);
+  vv.addEventListener('scroll', reposition);
+  overlay._kbCleanup = cleanup;
+  reposition();
 }
 
 // Intercept startEdit on mobile
@@ -2658,7 +2681,9 @@ function pmStartEdit(id) {
 function pmMobOpen(id) {
   pmEditingId = id;
   pmMobRender();
-  document.getElementById('pm-mob-overlay').style.display = 'flex';
+  const pmOverlay = document.getElementById('pm-mob-overlay');
+  pmOverlay.style.display = 'flex';
+  _attachKeyboardAvoid('pm-mob-overlay', 'pm-mob-sheet');
   setTimeout(() => document.getElementById('pm-mob-name')?.focus(), 80);
 }
 
@@ -2753,20 +2778,23 @@ function pmMobSave() {
     autoBackup();
   }
   const btn = document.querySelector('#pm-mob-sheet button:last-child');
+  function _closePmMob() {
+    pmEditingId = null;
+    pmEditingOrigName = null;
+    const pmOverlay = document.getElementById('pm-mob-overlay');
+    pmOverlay.style.display = 'none';
+    if (pmOverlay._kbCleanup) { pmOverlay._kbCleanup(); pmOverlay._kbCleanup = null; }
+  }
   if (btn) {
     btn.classList.add('mob-save-flash');
     setTimeout(() => {
       btn.classList.remove('mob-save-flash');
-      pmEditingId = null;
-      pmEditingOrigName = null;
-      document.getElementById('pm-mob-overlay').style.display = 'none';
+      _closePmMob();
       renderProjectManager();
       rebuildLogProjectDropdown();
     }, 320);
   } else {
-    pmEditingId = null;
-    pmEditingOrigName = null;
-    document.getElementById('pm-mob-overlay').style.display = 'none';
+    _closePmMob();
     renderProjectManager();
     rebuildLogProjectDropdown();
   }
@@ -2780,13 +2808,17 @@ function pmMobCancel() {
   }
   pmEditingId = null;
   pmEditingOrigName = null;
-  document.getElementById('pm-mob-overlay').style.display = 'none';
+  const pmOverlay = document.getElementById('pm-mob-overlay');
+  pmOverlay.style.display = 'none';
+  if (pmOverlay._kbCleanup) { pmOverlay._kbCleanup(); pmOverlay._kbCleanup = null; }
   renderProjectManager();
 }
 
 function pmMobDelete() {
   const id = pmEditingId;
-  document.getElementById('pm-mob-overlay').style.display = 'none';
+  const pmOverlay = document.getElementById('pm-mob-overlay');
+  pmOverlay.style.display = 'none';
+  if (pmOverlay._kbCleanup) { pmOverlay._kbCleanup(); pmOverlay._kbCleanup = null; }
   pmEditingId = null;
   pmEditingOrigName = null;
   deleteProject(id);
@@ -3569,19 +3601,30 @@ function renderNotesChart() {
     x: xs,
     y: ys,
     marker: { color: noteProjects.length === 1 ? noteProjects[0].color : '#7a9abf' },
-    hovertemplate: '<b>%{y}</b> note(s)<extra></extra>',
-    text: isMobile() ? ys.map(v => v ? String(v) : '') : [],
-    textposition: 'inside',
-    textfont: { size: 10, color: '#000' },
-    insidetextanchor: 'middle',
+    hovertemplate: isMobile() ? undefined : '<b>%{y}</b> note(s)<extra></extra>',
+    hoverinfo: isMobile() ? 'none' : undefined,
   };
+
+  const traces = [trace];
+  if (isMobile()) {
+    const maxY = ys.length ? Math.max(...ys.filter(Boolean)) : 0;
+    traces.push({
+      type: 'bar', x: xs,
+      y: ys.map(() => 0), base: ys,
+      text: ys.map(v => v ? String(v) : ''),
+      textposition: 'outside',
+      textfont: { size: 10, color: '#e8e8e8', weight: 'bold' },
+      marker: { color: 'rgba(0,0,0,0)' },
+      hoverinfo: 'none', showlegend: false, name: '_totals',
+    });
+  }
 
   const layout = {
     ...PLOTLY_DARK,
     height: 220,
-    margin: plotlyMargin(false),
+    margin: isMobile() ? { t: 0, r: 16, b: 60, l: 42 } : plotlyMargin(false),
     bargap: 0.2,
-    hovermode: 'x unified',
+    hovermode: isMobile() ? false : 'x unified',
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
     xaxis: {
       tickvals, ticktext,
@@ -3599,7 +3642,8 @@ function renderNotesChart() {
       tickfont: { size: 12, color: '#e8e8e8' },
       fixedrange: true,
       rangemode: 'tozero',
-      autorange: true,
+      range: isMobile() ? [0, (Math.max(...(ys.filter(Boolean).length ? ys.filter(Boolean) : [1])) || 1) * 1.3] : undefined,
+      autorange: !isMobile(),
       showline: true, linecolor: '#444', linewidth: 1,
       dtick: 1,
     },
@@ -3607,9 +3651,9 @@ function renderNotesChart() {
 
   const config = { displayModeBar: false, responsive: true };
   if (el._hasPlotly) {
-    Plotly.react('notes-chart', [trace], layout, config);
+    Plotly.react('notes-chart', traces, layout, config);
   } else {
-    Plotly.newPlot('notes-chart', [trace], layout, config);
+    Plotly.newPlot('notes-chart', traces, layout, config);
     el._hasPlotly = true;
     setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
     el.on('plotly_click', function(eventData) {
