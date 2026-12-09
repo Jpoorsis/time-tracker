@@ -1999,6 +1999,7 @@ function exportCSV() {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
   a.download=exportTimestamp()+'.csv'; a.click();
+  lsSet('last_csv_export', Date.now().toString());
 }
 
 // ── Render ──
@@ -3897,6 +3898,14 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
   updateGearBtn();
   gistLoad();
+  // Check if CSV export is overdue (> 7 days or never exported)
+  const lastExport = parseInt(lsGet('last_csv_export') || '0', 10);
+  const daysSince = (Date.now() - lastExport) / (1000 * 60 * 60 * 24);
+  if (load().length && daysSince > 7) {
+    setTimeout(() => {
+      if (confirm('💾 You haven\'t exported a CSV backup in over a week.\n\nExport now?')) exportCSV();
+    }, 1200);
+  }
   window.addEventListener('resize', () => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); if (!_measEditActive) renderMeasuresChart(); });
   // re-render charts after layout settles so isMobile() reads correct width
   setTimeout(() => { renderProjChart(load(), getProjects()); renderHoursChart(filteredSessions(), getProjects()); }, 100);
