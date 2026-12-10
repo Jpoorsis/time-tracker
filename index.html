@@ -3986,6 +3986,7 @@ function renderSleepChart() {
     hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
     xaxis: {
       tickvals, ticktext,
+      range: [addDays(startDate, -1) + 'T12:00:00', addDays(endDate, 0) + 'T12:00:00'],
       tickangle: -45, tickfont: { size: 10, color: '#aaa' },
       gridcolor: '#2e2e2e', fixedrange: true, automargin: true,
       showspikes: false, showline: true, linecolor: '#444', linewidth: 1,
@@ -4074,11 +4075,11 @@ function renderSleepTable() {
     const wake = decToTime(am);
     const dur  = durLabel(pm, am);
     return `<tr>
-      <td class="dt-date date-cell" style="white-space:nowrap;">${fmtDay(date)}</td>
-      <td class="dt-val" style="white-space:nowrap;">${bed}</td>
-      <td class="dt-val" style="white-space:nowrap;">${wake}</td>
-      <td class="dt-val" style="white-space:nowrap;color:#7ab8b8;font-weight:600;">${dur}</td>
-      <td class="dt-acts">
+      <td class="dt-date date-cell" style="white-space:nowrap;text-align:center;">${fmtDay(date)}</td>
+      <td class="dt-val" style="white-space:nowrap;text-align:center;">${bed}</td>
+      <td class="dt-val" style="white-space:nowrap;text-align:center;">${wake}</td>
+      <td class="dt-val" style="white-space:nowrap;text-align:center;color:#7ab8b8;font-weight:600;">${dur}</td>
+      <td class="dt-acts" style="text-align:center;">
         <button class="action-btn edit-btn" onclick="startSleepEditMobile('${date}',${pm??'null'},${am??'null'})" title="Edit">✏️</button>
       </td>
     </tr>`;
@@ -4086,11 +4087,11 @@ function renderSleepTable() {
 
   tableEl.innerHTML = filterBanner + `<table>
     <thead><tr>
-      <th class="dt-date">Date</th>
-      <th class="dt-val">Bedtime</th>
-      <th class="dt-val">Wake</th>
-      <th class="dt-val">Duration</th>
-      <th class="dt-acts"></th>
+      <th class="dt-date" style="text-align:center;">Date</th>
+      <th class="dt-val" style="text-align:center;">PM</th>
+      <th class="dt-val" style="text-align:center;">AM</th>
+      <th class="dt-val" style="text-align:center;">Duration</th>
+      <th class="dt-acts" style="text-align:center;">Edit</th>
     </tr></thead>
     <tbody>${tableRows}</tbody>
   </table>`;
@@ -4161,8 +4162,11 @@ function startSleepEditMobile(date, curBed, curWake) {
       renderSleepChart(); renderSleepTable(); autoBackup();
     },
     deleteFn: () => {
-      save(load().filter(r => !(r.project === '__sleep__' && r.date === date)));
-      renderSleepChart(); renderSleepTable(); autoBackup();
+      confirmDeleteRow('Delete sleep entry for ' + fmtDay(date) + '?').then(ok => {
+        if (!ok) return;
+        save(load().filter(r => !(r.project === '__sleep__' && r.date === date)));
+        renderSleepChart(); renderSleepTable(); autoBackup();
+      });
     },
   });
   wireTimeField('bed');
