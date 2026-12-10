@@ -117,7 +117,7 @@
     #log-type-toggle { flex-direction: row; width: 100%; }
     #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
     #mobile-type-tabs { width: 100%; }
-    #mobile-type-tabs button { flex: 1; padding: 7px 2px; }
+    #mobile-type-tabs button { flex: 1; padding: 7px 0; font-size: 0.85rem !important; }
     #log-entry-row.log-row { flex-direction: column; align-items: stretch; gap: 5px; }
     #log-entry-row.log-row input,
     #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 40px; font-size: 1rem; padding: 4px 8px; border-radius: 6px; color: #f0f0f0; -webkit-appearance: none; appearance: none; }
@@ -129,6 +129,9 @@
     #log-entry-row.log-row button.primary { min-width: 0 !important; width: 100%; padding: 4px 8px; font-size: 1rem; border-radius: 6px; }
     #inp-value-row { display: flex !important; flex-direction: row; gap: 0; align-items: center; flex: none !important; width: 100% !important; box-sizing: border-box; }
     #inp-value-row.hidden { display: none !important; }
+    #inp-sleep-row { width: 100% !important; box-sizing: border-box; }
+    #inp-sleep-row > div { width: 100%; box-sizing: border-box; min-width: 0; }
+    #log-entry-row #inp-sleep-row input { flex: 1 !important; min-width: 0 !important; width: auto !important; box-sizing: border-box; }
     #inp-time-row { display: contents; flex-direction: row; gap: 0; align-items: center; flex: none; width: 100%; box-sizing: border-box; }
     #inp-time-row #inp-time-m { flex: 1 !important; width: auto !important; }
     #inp-value-row #inp-hours { flex: 1 !important; width: auto !important; }
@@ -145,7 +148,7 @@
     .note-cell, .note-th { display: none; }
     #todo-table .note-cell, #todo-table .note-th { display: table-cell !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 0; }
     /* All tables: consistent edit column */
-    #log-table .dt-acts, #measures-table .dt-acts, #notes-table .dt-acts, #money-table .dt-acts, #todo-table .dt-acts { width: 1% !important; white-space: nowrap; }
+    #log-table .dt-acts, #measures-table .dt-acts, #notes-table .dt-acts, #money-table .dt-acts, #todo-table .dt-acts, #sleep-table .dt-acts { width: 1% !important; white-space: nowrap; }
     #log-table td:last-child, #log-table th:last-child,
     #measures-table td:last-child, #measures-table th:last-child,
     #notes-table td:last-child, #notes-table th:last-child,
@@ -212,12 +215,13 @@
   /* ── Sections ── */
   #money-gran-row { display: none; }
   #mobile-type-tabs { display: flex; gap: 0; margin-bottom: 6px; border-radius: 6px; overflow: hidden; border: 1px solid #484848; width: 100%; min-height: 32px; }
-  #mobile-type-tabs button { flex: 1; background: #2e2e2e; color: #888; border: none; border-right: 1px solid #484848; padding: 7px 14px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background .12s; }
+  #mobile-type-tabs button { flex: 1; background: #2e2e2e; color: #888; border: none; border-right: 1px solid #484848; padding: 7px 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background .12s; }
   #mobile-type-tabs button:last-child { border-right: none; }
   #mobile-type-tabs button.active { background: #1a5a9a; color: #e8f4ff; }
   .section { background: #383838; border: 1px solid #484848; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   #hours-container-body .section,
   #measures-container-body .section,
+  #sleep-container-body .section,
   #money-container-body .section,
   #notes-container-body .section,
   #todo-container-body .section { background: #2c2c2c; border-color: #3a3a3a; }
@@ -439,6 +443,7 @@
   <div id="mobile-type-tabs">
     <button tabindex="-1" onclick="setMobileLogType('Hours')" class="active">Hours</button>
     <button tabindex="-1" onclick="setMobileLogType('Measure')">Measure</button>
+    <button tabindex="-1" onclick="setMobileLogType('Sleep')">Sleep</button>
     <button tabindex="-1" onclick="setMobileLogType('Money')">Money</button>
     <button tabindex="-1" onclick="setMobileLogType('Note')">Note</button>
     <button tabindex="-1" onclick="setMobileLogType('ToDo')">To-Do</button>
@@ -453,6 +458,20 @@
       <input type="text" id="inp-time-m" placeholder="00:00" maxlength="5" onkeydown="timeKey(event)">
       <span id="inp-time-minus" onclick="stepTime(-15)" style="display:none;">−</span>
       <span id="inp-time-plus" onclick="stepTime(15)" style="display:none;">+</span>
+    </div>
+    <div id="inp-sleep-row" style="display:none;flex-direction:column;gap:5px;width:100%;box-sizing:border-box;">
+      <div style="display:flex;flex-direction:row;gap:0;align-items:center;width:100%;box-sizing:border-box;min-width:0;">
+        <span style="flex-shrink:0;width:34px;text-align:center;font-size:0.75rem;font-weight:600;color:#aaa;padding:0 4px 0 2px;">PM</span>
+        <input type="text" id="inp-sleep-bed" placeholder="22:00" maxlength="5" onkeydown="sleepBedKey(event)" style="flex:1;min-width:0;border-radius:6px 0 0 6px;border-right:none;box-sizing:border-box;">
+        <span onclick="stepSleepField('bed',-15)" style="display:flex;align-items:center;justify-content:center;width:36px;height:40px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;border-right:none;color:#e8e8e8;font-size:1.2rem;cursor:pointer;padding:0;box-sizing:border-box;user-select:none;">−</span>
+        <span onclick="stepSleepField('bed',15)" style="display:flex;align-items:center;justify-content:center;width:36px;height:40px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;border-radius:0 6px 6px 0;color:#e8e8e8;font-size:1.2rem;cursor:pointer;padding:0;box-sizing:border-box;user-select:none;">+</span>
+      </div>
+      <div style="display:flex;flex-direction:row;gap:0;align-items:center;width:100%;box-sizing:border-box;min-width:0;">
+        <span style="flex-shrink:0;width:34px;text-align:center;font-size:0.75rem;font-weight:600;color:#aaa;padding:0 4px 0 2px;">AM</span>
+        <input type="text" id="inp-sleep-wake" placeholder="08:00" maxlength="5" onkeydown="sleepWakeKey(event)" style="flex:1;min-width:0;border-radius:6px 0 0 6px;border-right:none;box-sizing:border-box;">
+        <span onclick="stepSleepField('wake',-15)" style="display:flex;align-items:center;justify-content:center;width:36px;height:40px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;border-right:none;color:#e8e8e8;font-size:1.2rem;cursor:pointer;padding:0;box-sizing:border-box;user-select:none;">−</span>
+        <span onclick="stepSleepField('wake',15)" style="display:flex;align-items:center;justify-content:center;width:36px;height:40px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;border-radius:0 6px 6px 0;color:#e8e8e8;font-size:1.2rem;cursor:pointer;padding:0;box-sizing:border-box;user-select:none;">+</span>
+      </div>
     </div>
     <div id="inp-value-row">
       <input type="text" id="inp-hours" placeholder="0.0" maxlength="10" inputmode="decimal" onkeydown="hoursKey(event)">
@@ -549,6 +568,35 @@
     </div>
   </div>
   </div><!-- end measures-container-body -->
+</div>
+
+<!-- Sleep container -->
+<div id="sleep-container" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:10px;padding:8px 10px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0;cursor:pointer;min-height:36px;" onclick="toggleSection('sleep-container-body','sleep-collapse-btn')">
+    <span class="section-title">Sleep</span>
+    <button onclick="event.stopPropagation();toggleSection('sleep-container-body','sleep-collapse-btn')" id="sleep-collapse-btn" style="background:none;border:none;color:#555;cursor:pointer;font-size:0.75rem;padding:0 2px;line-height:1;">▲</button>
+  </div>
+  <div id="sleep-container-body" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+    <!-- Sleep chart -->
+    <div class="section" id="sleep-chart-section">
+      <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:6px;flex-wrap:wrap;gap:5px;">
+        <div style="display:flex;align-items:center;gap:2px;flex-wrap:wrap;">
+          <button class="range-btn active" onclick="setSleepRange('week',this)">W</button>
+          <button class="range-btn" onclick="setSleepRange(30,this)">1m</button>
+          <button class="range-btn" onclick="setSleepRange(90,this)">3m</button>
+          <button class="range-btn" onclick="setSleepRange(0,this)">All</button>
+        </div>
+      </div>
+      <div id="sleep-chart" style="width:100%;height:260px;"></div>
+    </div>
+    <!-- Sleep table -->
+    <div class="section" id="sleep-table-section">
+      <div id="sleep-table" style="overflow-x:auto;"></div>
+      <div id="sleep-more-wrap" style="text-align:center;margin-top:8px;display:none;">
+        <button class="secondary" onclick="showMoreSleep()">Show more</button>
+      </div>
+    </div>
+  </div><!-- end sleep-container-body -->
 </div>
 
 <!-- Money container -->
@@ -774,6 +822,7 @@ function subcatColor(name) {
   return color;
 }
 function projectName(pid) {
+  if (pid === '__sleep__') return 'Sleep';
   const p = getProjects().find(p => p.id === pid);
   return p ? p.name : pid;
 }
@@ -845,6 +894,22 @@ function stepMeasure(delta) {
   const inp = document.getElementById('inp-measure');
   const cur = parseFloat(inp.value) || 0;
   inp.value = parseFloat((Math.max(0, cur + delta)).toFixed(2));
+}
+
+function stepSleepField(field, deltaMin) {
+  const inp = document.getElementById(field === 'bed' ? 'inp-sleep-bed' : 'inp-sleep-wake');
+  const match = inp.value.match(/^(\d{1,2}):(\d{2})$/);
+  let total = match ? parseInt(match[1],10)*60 + parseInt(match[2],10) : (field === 'bed' ? 22*60 : 8*60);
+  total = ((total + deltaMin) % 1440 + 1440) % 1440;
+  inp.value = String(Math.floor(total/60)).padStart(2,'0') + ':' + String(total%60).padStart(2,'0');
+}
+function sleepBedKey(e) {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepSleepField('bed', e.key === 'ArrowUp' ? 15 : -15); }
+  if (e.key === 'Enter') logEntry();
+}
+function sleepWakeKey(e) {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); stepSleepField('wake', e.key === 'ArrowUp' ? 15 : -15); }
+  if (e.key === 'Enter') logEntry();
 }
 
 function stepTime(deltaMin) {
@@ -1017,6 +1082,19 @@ function migrate(data, projects) {
   const defaultId = projects[0]?.id || 'celpip';
   let changed = false;
   data.forEach(r => { if (!r.project) { r.project = defaultId; changed = true; } });
+  // migrate old-format sleep records: { bedtime, waketime } → two records { subcat:'pm', hours } + { subcat:'am', hours }
+  const toAdd = [], toRemove = [];
+  data.forEach(r => {
+    if (r.project === '__sleep__' && (r.bedtime !== undefined || r.waketime !== undefined)) {
+      toRemove.push(r);
+      if (r.bedtime !== undefined) toAdd.push({ date: r.date, project: '__sleep__', subcat: 'pm', hours: r.bedtime });
+      if (r.waketime !== undefined) toAdd.push({ date: r.date, project: '__sleep__', subcat: 'am', hours: r.waketime });
+      changed = true;
+    }
+  });
+  toRemove.forEach(r => { const i = data.indexOf(r); if (i !== -1) data.splice(i, 1); });
+  toAdd.forEach(r => data.push(r));
+  if (changed) save(data);
   if (changed) save(data);
   // ensure all projects have a type; migrate Boolean → Note
   let projChanged = false;
@@ -1363,7 +1441,7 @@ let activeLogType = 'Hours'; // kept for flashAddBtn compatibility
 function rebuildLogProjectDropdown() {
   const sel = document.getElementById('log-project');
   const allProjects = getProjects();
-  const projects = allProjects.filter(p => (p.type || 'Hours') === (mobileLogType === 'ToDo' ? 'Hours' : mobileLogType));
+  const projects = allProjects.filter(p => (p.type || 'Hours') === (mobileLogType === 'ToDo' ? 'Hours' : mobileLogType === 'Sleep' ? '__none__' : mobileLogType));
   const cur = sel.value;
   sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' +
     projects.map(p => `<option value="${p.id}"${p.id===cur?' selected':''}>${p.name}</option>`).join('');
@@ -1379,7 +1457,7 @@ function setMobileLogType(type) {
   document.querySelectorAll('#mobile-type-tabs button').forEach(b => { if (b.getAttribute('onclick')?.includes(`'${type}'`)) b.classList.add('active'); });
   // filter subject dropdown to this type
   const sel = document.getElementById('log-project');
-  const projects = getProjects().filter(p => (p.type || 'Hours') === (type === 'ToDo' ? 'Hours' : type));
+  const projects = getProjects().filter(p => (p.type || 'Hours') === (type === 'ToDo' ? 'Hours' : type === 'Sleep' ? '__none__' : type));
   sel.innerHTML = '<option value="" disabled selected hidden>Subject</option>' +
     projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
   // auto-select first project for Money and Note (subject field is hidden for these)
@@ -1395,39 +1473,48 @@ function updateLogFields() {
   const pid = document.getElementById('log-project').value;
   const projects = getProjects();
   const p = projects.find(p => p.id === pid);
-  const type = mobileLogType === 'ToDo' ? 'ToDo' : (p ? (p.type || 'Hours') : mobileLogType);
+  const type = mobileLogType === 'ToDo' ? 'ToDo' : mobileLogType === 'Sleep' ? 'Sleep' : (p ? (p.type || 'Hours') : mobileLogType);
   activeLogType = type === 'Measure' ? 'Measure' : 'Hours';
 
-  // hide subject dropdown on mobile for Money, Note, and ToDo
-  const projSel = document.getElementById('log-project');
-  projSel.style.display = (type === 'Money' || type === 'Note' || type === 'ToDo') ? 'none' : '';
+  // Sleep mode: show only sleep row, hide everything else
+  const isSleep = type === 'Sleep';
+  document.getElementById('inp-sleep-row').style.display = isSleep ? 'flex' : 'none';
+  if (isSleep) {
+    const bedEl  = document.getElementById('inp-sleep-bed');
+    const wakeEl = document.getElementById('inp-sleep-wake');
+    if (!bedEl.value)  bedEl.value  = '22:00';
+    if (!wakeEl.value) wakeEl.value = '08:00';
+  }
 
-  // sub-category — grayed out for Measure
+  // hide subject dropdown on mobile for Money, Note, ToDo, and Sleep
+  const projSel = document.getElementById('log-project');
+  projSel.style.display = (type === 'Money' || type === 'Note' || type === 'ToDo' || type === 'Sleep') ? 'none' : '';
+
+  // sub-category — hidden for Sleep
   const sel = document.getElementById('inp-subcat');
   const curSubcat = sel.value;
   const subcats = p?.subcats || [];
   sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
   if (curSubcat && subcats.includes(curSubcat)) sel.value = curSubcat;
-  sel.style.display = (type === 'Measure' || type === 'ToDo') ? 'none' : '';
-  sel.disabled = (type === 'Measure' || type === 'ToDo');
-  sel.style.opacity = (type === 'Measure' || type === 'ToDo') ? '0.35' : '';
+  sel.style.display = (type === 'Measure' || type === 'ToDo' || type === 'Sleep') ? 'none' : '';
+  sel.disabled = (type === 'Measure' || type === 'ToDo' || type === 'Sleep');
+  sel.style.opacity = (type === 'Measure' || type === 'ToDo' || type === 'Sleep') ? '0.35' : '';
 
-  // time — grayed out for Hours/Money; hidden on mobile for Hours/Money/ToDo; hidden always for ToDo
+  // time row — hidden for Sleep (uses its own sleep row)
   const timeEl = document.getElementById('inp-time-m');
-  const hideTime = (type === 'Hours' || type === 'Money' || type === 'ToDo');
+  const hideTime = (type === 'Hours' || type === 'Money' || type === 'ToDo' || type === 'Sleep');
   timeEl.style.display = (hideTime && isMobile()) ? 'none' : (type === 'ToDo' ? 'none' : '');
   timeEl.disabled = hideTime;
   timeEl.style.opacity = hideTime ? '0.35' : '';
   if (hideTime) timeEl.value = '';
   if (isMobile()) document.getElementById('inp-time-row').style.display = hideTime ? 'none' : 'flex';
 
-  // date — hidden for ToDo (auto-set to today on save)
+  // date — hidden for ToDo
   const dateEl = document.getElementById('inp-date');
   dateEl.style.display = type === 'ToDo' ? 'none' : '';
 
-  // value fields
-  const isValueless = (type === 'Note' || type === 'ToDo');
-  const hideHours = type === 'Measure' || type === 'ToDo';
+  // value fields — all hidden for Sleep
+  const hideHours = type === 'Measure' || type === 'ToDo' || type === 'Sleep';
   document.getElementById('inp-hours').style.display = hideHours ? 'none' : (type === 'Hours' || type === 'Money' || type === null) ? '' : 'none';
   document.getElementById('inp-hours').placeholder     = type === 'Money' ? '$0' : '0.0';
   const showHrsSteppers     = isMobile() && type === 'Hours';
@@ -1452,10 +1539,16 @@ function updateLogFields() {
 
   document.getElementById('inp-share-wrap').style.display = type === 'Money' ? 'flex' : 'none';
   const valueRowEl = document.getElementById('inp-value-row');
-  if (type === 'Note' || type === 'ToDo') {
+  if (type === 'Note' || type === 'ToDo' || type === 'Sleep') {
     valueRowEl.classList.add('hidden');
   } else {
     valueRowEl.classList.remove('hidden');
+  }
+
+  // note field — hidden for Sleep
+  const noteEl = document.getElementById('inp-note');
+  if (noteEl) {
+    noteEl.style.display = type === 'Sleep' ? 'none' : '';
   }
 
   // set default measure value to avg of past values for this subject
@@ -1486,11 +1579,11 @@ function logEntry() {
   const timeVal = document.getElementById('inp-time-m').value.trim();
 
   if (!date)    { flashAddBtnError(); return; }
-  if (!project && mobileLogType !== 'ToDo') { flashAddBtnError(); return; }
+  if (!project && mobileLogType !== 'ToDo' && mobileLogType !== 'Sleep') { flashAddBtnError(); return; }
 
   const projects = getProjects();
   const p = projects.find(p => p.id === project);
-  const type = mobileLogType === 'ToDo' ? 'ToDo' : (p ? (p.type || 'Hours') : 'Hours');
+  const type = mobileLogType === 'ToDo' ? 'ToDo' : mobileLogType === 'Sleep' ? 'Sleep' : (p ? (p.type || 'Hours') : 'Hours');
 
   if (subcat && p && !p.subcats.includes(subcat)) { p.subcats.push(subcat); saveProjects(projects); }
 
@@ -1539,14 +1632,30 @@ function logEntry() {
     save(data);
     document.getElementById('inp-hours').value = '';
     document.getElementById('inp-share-wrap').classList.remove('active');
+  } else if (type === 'Sleep') {
+    const bedVal  = document.getElementById('inp-sleep-bed').value.trim();
+    const wakeVal = document.getElementById('inp-sleep-wake').value.trim();
+    if (!bedVal.match(/^\d{1,2}:\d{2}$/) || !wakeVal.match(/^\d{1,2}:\d{2}$/)) { flashAddBtnError(); return; }
+    const [bh, bm] = bedVal.split(':').map(Number);
+    const [wh, wm] = wakeVal.split(':').map(Number);
+    const bedH  = bh + bm / 60;
+    const wakeH = wh + wm / 60;
+    // remove any existing pm/am records for this date, then add fresh ones
+    const filtered = data.filter(r => !(r.project === '__sleep__' && r.date === date));
+    const ts = new Date().toISOString();
+    filtered.push({ date, project: '__sleep__', subcat: 'pm', hours: bedH, createdAt: ts });
+    filtered.push({ date, project: '__sleep__', subcat: 'am', hours: wakeH, createdAt: ts });
+    filtered.sort((a,b) => a.date.localeCompare(b.date));
+    save(filtered);
+    document.getElementById('inp-sleep-bed').value  = '22:00';
+    document.getElementById('inp-sleep-wake').value = '08:00';
   } else {
-    const hours = parseHMM(document.getElementById('inp-hours').value);
     if (isNaN(hours)||hours<=0) { flashAddBtnError(); return; }
     if (!project) { flashAddBtnError(); return; }
     if (!subcat) { flashAddBtnError(); return; }
     const ex = data.find(r => r.date === date && r.project === project && (r.subcat||'') === subcat && (r.note||'') === note);
-    if (ex) { ex.hours = Math.round((ex.hours+hours)*10000)/10000; }
-    else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
+    if (ex) { ex.hours = Math.round((ex.hours+hours)*10000)/10000; ex.createdAt = ex.createdAt || new Date().toISOString(); }
+    else data.push({ date, hours, project, subcat: subcat||undefined, ...(note ? { note } : {}), createdAt: new Date().toISOString() });
     data.sort((a,b) => a.date.localeCompare(b.date)||(a.project||'').localeCompare(b.project||''));
     save(data);
     document.getElementById('inp-hours').value = '';
@@ -2011,7 +2120,7 @@ function handleLoad(e) {
         const iDate=header.indexOf('date'), iHour=header.indexOf('hour'),
               iSubj=header.indexOf('subject'), iSub=header.indexOf('sub-category'),
               iVal=header.indexOf('value'), iNote=header.indexOf('note'),
-              iShare=header.indexOf('share');
+              iShare=header.indexOf('share'), iCreated=header.indexOf('created');
         const unquote=s=>{s=s.trim();if(s.startsWith('"')&&s.endsWith('"'))s=s.slice(1,-1);return s.replace(/""/g,'"');};
         // Build project map from existing projects or create new ones
         const existingProjects = JSON.parse(lsGet('study_projects')||'[]');
@@ -2040,6 +2149,7 @@ function handleLoad(e) {
             hours,
             note: iNote>=0?unquote(cols[iNote]||''):'',
             share: iShare>=0?unquote(cols[iShare]||'').toLowerCase()==='true':false,
+            ...(iCreated>=0 && cols[iCreated] ? { createdAt: unquote(cols[iCreated]||'') } : {}),
             type: 'Hours'
           });
         }
@@ -2078,8 +2188,8 @@ function exportTimestamp() {
 function exportCSV() {
   const data=load(); if(!data.length){showToast('No data.');return;}
   const esc=v=>'"'+(String(v||'').replace(/"/g,'""'))+'"';
-  const rows=['Date,Hour,Subject,Sub-category,Value,Note,Share',
-    ...data.map(r=>`${r.date},${r.time||''},${esc(projectName(r.project)||'')},${esc(r.subcat||'')},${r.hours},${esc(r.note||'')},${r.share?'true':''}`)];
+  const rows=['Date,Hour,Subject,Sub-category,Value,Note,Share,Created',
+    ...data.map(r=>`${r.date},${r.time||''},${esc(projectName(r.project)||'')},${esc(r.subcat||'')},${r.hours},${esc(r.note||'')},${r.share?'true':''},${r.createdAt||''}`)];
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
   a.download=exportTimestamp()+'.csv'; a.click();
@@ -2120,6 +2230,8 @@ function render() {
   if (!todoLogVisible  || todoLogVisible  < _pageSize) todoLogVisible  = _pageSize;
   renderMeasuresTable(getProjects().filter(p=>(p.type||'Hours')==='Measure'), load());
   renderMeasuresChart();
+  renderSleepChart();
+  renderSleepTable();
   renderMoneyChart();
   renderMoneyTable();
   renderNotesChart();
@@ -2131,6 +2243,7 @@ function render() {
     const collapseMap = {
       'hours-container-body':    'hours-collapse-btn',
       'measures-container-body': 'measures-collapse-btn',
+      'sleep-container-body':    'sleep-collapse-btn',
       'money-container-body':    'money-collapse-btn',
       'notes-container-body':    'notes-collapse-btn',
       'todo-container-body':     'todo-collapse-btn',
@@ -2147,6 +2260,12 @@ function render() {
     const wBtn = document.querySelector('#measures-section .range-btn');
     if (wBtn) wBtn.classList.add('active');
     renderMeasuresChart();
+    // default sleep chart to W on mobile
+    sleepChartRange = 'week';
+    document.querySelectorAll('#sleep-chart-section .range-btn').forEach(b => b.classList.remove('active'));
+    const swBtn = document.querySelector('#sleep-chart-section .range-btn');
+    if (swBtn) swBtn.classList.add('active');
+    renderSleepChart();
   }
 }
 
@@ -3733,6 +3852,330 @@ function saveNoteEdit(date, project, time) {
   if (rec) { rec.date = newDate; rec.time = newTime || undefined; rec.subcat = subcat || undefined; rec.note = note || undefined; save(data); }
   renderNotesChart(); renderNotesTable();
   autoBackup();
+}
+
+// ── Sleep ──
+let sleepLogVisible = 10;
+let sleepChartRange = 'week';
+let sleepDateFilter = null;
+
+function setSleepRange(n, btn) {
+  sleepChartRange = n;
+  sleepDateFilter = null;
+  document.querySelectorAll('#sleep-chart-section .range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const el = document.getElementById('sleep-chart');
+  if (el) { el._hasPlotly = false; el._clickBound = false; }
+  renderSleepChart();
+  renderSleepTable();
+}
+
+function showMoreSleep() {
+  sleepLogVisible += isMobile() ? 5 : 10;
+  renderSleepTable();
+}
+
+function deleteSleepEntry(date, ampm) {
+  confirmDeleteRow('Delete ' + ampm.toUpperCase() + ' sleep entry for ' + fmtDay(date) + '?').then(ok => {
+    if (!ok) return;
+    save(load().filter(r => !(r.project === '__sleep__' && r.date === date && r.subcat === ampm)));
+    renderSleepChart(); renderSleepTable();
+    autoBackup();
+  });
+}
+
+function renderSleepChart() {
+  const el = document.getElementById('sleep-chart');
+  if (!el) return;
+  const allData = load().filter(r => r.project === '__sleep__');
+
+  // date range
+  let startDate, endDate = today();
+  if (sleepChartRange === 'week') {
+    startDate = weekStart(today());
+    endDate   = addDays(startDate, 6);
+  } else if (sleepChartRange === 0) {
+    startDate = allData.length
+      ? allData.reduce((m,r) => r.date < m ? r.date : m, allData[0].date)
+      : today();
+  } else {
+    startDate = addDays(today(), -sleepChartRange + 1);
+  }
+
+  const n = daysBetween(startDate, endDate) + 1;
+  const dates = [];
+  for (let i = 0; i < n; i++) dates.push(addDays(startDate, i));
+
+  function decToHHMM(h) {
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+  }
+
+  // build floating bar data: base=bedtime (shifted), top=waketime
+  const xs = [], yBase = [], yTop = [], labels = [];
+  dates.forEach(d => {
+    const pm = allData.find(r => r.date === d && r.subcat === 'pm');
+    const am = allData.find(r => r.date === d && r.subcat === 'am');
+    xs.push(d);
+    if (pm && am) {
+      const bedPlot = pm.hours >= 12 ? pm.hours - 24 : pm.hours;
+      const dur = am.hours - bedPlot;
+      yBase.push(bedPlot);
+      yTop.push(dur > 0 ? dur : null);
+      labels.push(dur > 0 ? parseFloat(dur.toFixed(1)) + 'h' : '');
+    } else {
+      yBase.push(null);
+      yTop.push(null);
+      labels.push('');
+    }
+  });
+
+  const barTrace = {
+    type: 'bar',
+    x: xs, y: yTop, base: yBase,
+    marker: { color: '#2d5a8e' },
+    text: labels,
+    textposition: 'inside',
+    textfont: { size: 10, color: '#fff' },
+    insidetextanchor: 'middle',
+    hovertemplate: isMobile() ? undefined : '<b>%{text}</b><extra></extra>',
+    hoverinfo: isMobile() ? 'none' : undefined,
+    showlegend: false,
+  };
+
+  // average PM (bedtime) and AM (waketime) dotted lines — as layout shapes so they render behind bars
+  const validRecs = dates.map(d => ({
+    pm: allData.find(r => r.date === d && r.subcat === 'pm'),
+    am: allData.find(r => r.date === d && r.subcat === 'am'),
+  })).filter(p => p.pm && p.am);
+  const traces = [barTrace];
+  const shapes = [];
+  if (validRecs.length > 0) {
+    const avgBed  = validRecs.reduce((s,p) => s + (p.pm.hours >= 12 ? p.pm.hours - 24 : p.pm.hours), 0) / validRecs.length;
+    const avgWake = validRecs.reduce((s,p) => s + p.am.hours, 0) / validRecs.length;
+    const shapeBase = { type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', layer: 'above' };
+    shapes.push({ ...shapeBase, y0: avgBed,  y1: avgBed,  line: { color: '#e8a040', width: 1, dash: 'dot' } });
+    shapes.push({ ...shapeBase, y0: avgWake, y1: avgWake, line: { color: '#60b8b8', width: 1, dash: 'dot' } });
+  }
+
+  // y-axis: 20:00 (−4) to 12:00 (+12), labeled as clock times
+  const yTickvals = [-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12];
+  const yTicktext = yTickvals.map(v => { const h = ((v % 24) + 24) % 24; return String(h).padStart(2,'0') + ':00'; });
+
+  // x-axis tick thinning — based on actual span, not selected range
+  const spanDays = daysBetween(startDate, endDate) + 1;
+  const tickvals = [], ticktext = [];
+  dates.forEach(d => {
+    const dt = new Date(d + 'T00:00:00');
+    let show = false;
+    if (spanDays <= 14)        show = true;
+    else if (spanDays <= 60)   show = !isMobile() || dt.getDay() === 0;
+    else if (spanDays <= 180)  show = dt.getDay() === 0;
+    else                       show = d.slice(8) === '01';
+    if (show) { tickvals.push(d); ticktext.push(d); }
+  });
+
+  const layout = {
+    ...PLOTLY_DARK,
+    height: 260,
+    margin: plotlyMargin(false),
+    bargap: 0.4,
+    showlegend: false,
+    shapes,
+    hovermode: 'x unified',
+    hoverlabel: { bgcolor: '#222', bordercolor: '#3d3d3d', font: { color: '#e8e8e8', size: 12 } },
+    xaxis: {
+      tickvals, ticktext,
+      tickangle: -45, tickfont: { size: 10, color: '#aaa' },
+      gridcolor: '#2e2e2e', fixedrange: true, automargin: true,
+      showspikes: false, showline: true, linecolor: '#444', linewidth: 1,
+    },
+    yaxis: {
+      title: { text: '' },
+      gridcolor: '#2e2e2e', tickfont: { size: 10, color: '#aaa' },
+      fixedrange: true, range: [-4, 12],
+      zeroline: false,
+      tickvals: yTickvals, ticktext: yTicktext,
+      showline: true, linecolor: '#444', linewidth: 1,
+    },
+  };
+
+  el._xs = xs;
+  const config = { displayModeBar: false, responsive: true };
+  if (el._hasPlotly) {
+    Plotly.react('sleep-chart', traces, layout, config);
+  } else {
+    Plotly.newPlot('sleep-chart', traces, layout, config);
+    el._hasPlotly = true;
+    el._clickBound = false;
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+  }
+  if (!el._clickBound) {
+    el._clickBound = true;
+    el.on('plotly_click', function(eventData) {
+      if (!eventData.points.length) return;
+      const xi = eventData.points[0].pointIndex;
+      // date axis returns Date objects; normalise to YYYY-MM-DD via _xs
+      const clickedDate = el._xs ? el._xs[xi] : null;
+      if (!clickedDate) return;
+      sleepDateFilter = sleepDateFilter === clickedDate ? null : clickedDate;
+      sleepLogVisible = isMobile() ? 5 : 10;
+      renderSleepTable();
+    });
+  }
+}
+
+function renderSleepTable() {
+  sleepLogVisible = sleepLogVisible || (isMobile() ? 5 : 10);
+  const tableEl = document.getElementById('sleep-table');
+  const moreWrap = document.getElementById('sleep-more-wrap');
+  if (!tableEl) return;
+
+  const allData = load()
+    .filter(r => r.project === '__sleep__')
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  // group by date — keep unique dates in order
+  const datesSeen = [], dateMap = {};
+  allData.forEach(r => {
+    if (!dateMap[r.date]) { dateMap[r.date] = {}; datesSeen.push(r.date); }
+    if (r.subcat === 'pm') dateMap[r.date].pm = r.hours;
+    if (r.subcat === 'am') dateMap[r.date].am = r.hours;
+  });
+
+  const filtered = sleepDateFilter ? datesSeen.filter(d => d === sleepDateFilter) : datesSeen;
+  const slice = filtered.slice(0, sleepLogVisible);
+  if (moreWrap) moreWrap.style.display = filtered.length > sleepLogVisible ? '' : 'none';
+
+  const filterBanner = sleepDateFilter
+    ? `<div style="font-size:0.8rem;color:#aaa;margin-bottom:6px;">Showing: <b style="color:#e8e8e8">${fmtDay(sleepDateFilter)}</b> <a href="#" onclick="sleepDateFilter=null;renderSleepTable();return false" style="color:#c87070;margin-left:8px;">✕ clear</a></div>`
+    : '';
+
+  if (!slice.length) {
+    tableEl.innerHTML = filterBanner + '<p style="color:#666;font-size:0.8rem;padding:4px 0;">No sleep entries yet.</p>';
+    return;
+  }
+
+  function decToTime(h) {
+    if (h === null || h === undefined) return '—';
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+  }
+  function durLabel(bedH, wakeH) {
+    if (bedH === undefined || wakeH === undefined) return '—';
+    const bedPlot = bedH >= 12 ? bedH - 24 : bedH;
+    const dur = wakeH - bedPlot;
+    return dur > 0 ? parseFloat(dur.toFixed(1)) + 'h' : '—';
+  }
+
+  const tableRows = slice.map(date => {
+    const { pm, am } = dateMap[date];
+    const bed  = decToTime(pm);
+    const wake = decToTime(am);
+    const dur  = durLabel(pm, am);
+    return `<tr>
+      <td class="dt-date date-cell" style="white-space:nowrap;">${fmtDay(date)}</td>
+      <td class="dt-val" style="white-space:nowrap;">${bed}</td>
+      <td class="dt-val" style="white-space:nowrap;">${wake}</td>
+      <td class="dt-val" style="white-space:nowrap;color:#7ab8b8;font-weight:600;">${dur}</td>
+      <td class="dt-acts">
+        <button class="action-btn edit-btn" onclick="startSleepEditMobile('${date}',${pm??'null'},${am??'null'})" title="Edit">✏️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  tableEl.innerHTML = filterBanner + `<table>
+    <thead><tr>
+      <th class="dt-date">Date</th>
+      <th class="dt-val">Bedtime</th>
+      <th class="dt-val">Wake</th>
+      <th class="dt-val">Duration</th>
+      <th class="dt-acts"></th>
+    </tr></thead>
+    <tbody>${tableRows}</tbody>
+  </table>`;
+}
+
+function startSleepEditMobile(date, curBed, curWake) {
+  const decToHHMM = h => {
+    if (h === null || h === undefined) return '';
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+  };
+  function wireTimeField(id) {
+    setTimeout(() => {
+      const tf = document.getElementById('mpe-' + id);
+      if (!tf) return;
+      // arrow keys
+      tf.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        stepMpeTime(id, e.key === 'ArrowUp' ? 15 : -15);
+      });
+      // wrap input + buttons in a flex row with PM/AM badge
+      tf.style.flex = '1';
+      tf.style.minWidth = '0';
+      tf.style.borderRadius = '6px 0 0 6px';
+      tf.style.borderRight = 'none';
+      const badge = document.createElement('span');
+      badge.textContent = id === 'bed' ? 'PM' : 'AM';
+      badge.setAttribute('style', 'flex-shrink:0;width:34px;text-align:center;font-size:0.75rem;font-weight:600;color:#aaa;padding:0 4px 0 2px;');
+      const btnStyle = 'display:inline-flex;align-items:center;justify-content:center;width:40px;height:50px;flex-shrink:0;background:#2a2a2a;border:1px solid #444;color:#e8e8e8;font-size:1.2rem;cursor:pointer;user-select:none;box-sizing:border-box;';
+      const minus = document.createElement('span');
+      minus.setAttribute('style', btnStyle + 'border-right:none;');
+      minus.textContent = '−';
+      minus.onclick = () => stepMpeTime(id, -15);
+      const plus = document.createElement('span');
+      plus.setAttribute('style', btnStyle + 'border-radius:0 6px 6px 0;');
+      plus.textContent = '+';
+      plus.onclick = () => stepMpeTime(id, 15);
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-direction:row;align-items:center;width:100%;';
+      tf.parentNode.insertBefore(row, tf);
+      row.appendChild(badge);
+      row.appendChild(tf);
+      row.appendChild(minus);
+      row.appendChild(plus);
+    }, 100);
+  }
+  openMobileEditPopup({
+    title: 'Sleep session',
+    fields: [
+    { id: 'date', label: 'Date', type: 'date', value: date },
+      { id: 'bed',  label: 'PM (HH:MM)', type: 'text', value: decToHHMM(curBed),  placeholder: '22:00' },
+      { id: 'wake', label: 'AM (HH:MM)', type: 'text', value: decToHHMM(curWake), placeholder: '08:00' },
+    ],
+    saveFn: () => {
+      const newDate = mpeVal('date') || date;
+      const bedStr  = mpeVal('bed').trim();
+      const wakeStr = mpeVal('wake').trim();
+      const bm = bedStr.match(/^(\d{1,2}):(\d{2})$/);
+      const wm = wakeStr.match(/^(\d{1,2}):(\d{2})$/);
+      const data = load();
+      const filtered = data.filter(r => !(r.project === '__sleep__' && r.date === date));
+      const ts = new Date().toISOString();
+      if (bm)  filtered.push({ date: newDate, project: '__sleep__', subcat: 'pm', hours: parseInt(bm[1],10) + parseInt(bm[2],10)/60, createdAt: ts });
+      if (wm)  filtered.push({ date: newDate, project: '__sleep__', subcat: 'am', hours: parseInt(wm[1],10) + parseInt(wm[2],10)/60, createdAt: ts });
+      filtered.sort((a,b) => a.date.localeCompare(b.date));
+      save(filtered);
+      renderSleepChart(); renderSleepTable(); autoBackup();
+    },
+    deleteFn: () => {
+      save(load().filter(r => !(r.project === '__sleep__' && r.date === date)));
+      renderSleepChart(); renderSleepTable(); autoBackup();
+    },
+  });
+  wireTimeField('bed');
+  wireTimeField('wake');
+}
+
+function stepMpeTime(id, delta) {
+  const tf = document.getElementById('mpe-' + id);
+  if (!tf) return;
+  const m = tf.value.match(/^(\d{1,2}):(\d{2})$/);
+  let total = m ? parseInt(m[1],10)*60 + parseInt(m[2],10) : 0;
+  total = ((total + delta) % 1440 + 1440) % 1440;
+  tf.value = String(Math.floor(total/60)).padStart(2,'0') + ':' + String(total%60).padStart(2,'0');
 }
 
 // ── To-Do ──
