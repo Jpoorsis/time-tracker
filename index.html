@@ -1650,6 +1650,7 @@ function logEntry() {
     document.getElementById('inp-sleep-bed').value  = '22:00';
     document.getElementById('inp-sleep-wake').value = '08:00';
   } else {
+    const hours = parseFloat(document.getElementById('inp-hours').value);
     if (isNaN(hours)||hours<=0) { flashAddBtnError(); return; }
     if (!project) { flashAddBtnError(); return; }
     if (!subcat) { flashAddBtnError(); return; }
