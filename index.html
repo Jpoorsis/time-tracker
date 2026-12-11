@@ -116,11 +116,12 @@
     #notes-table .dt-acts .action-btn:last-child { padding-right: 0; }
     #log-type-toggle { flex-direction: row; width: 100%; }
     #log-type-toggle span { flex: 1; text-align: center; padding: 10px 0; font-size: 0.9rem; }
-    #mobile-type-tabs { width: 100%; }
-    #mobile-type-tabs button { flex: 1; padding: 7px 0; font-size: 0.85rem !important; }
+    #mobile-type-tabs { width: auto; flex-shrink: 0; }
+    #mobile-type-tabs button { padding: 0 4px; font-size: 0.85rem !important; }
     #log-entry-row.log-row { flex-direction: column; align-items: stretch; gap: 5px; }
     #log-entry-row.log-row input,
-    #log-entry-row.log-row select { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 40px; font-size: 1rem; padding: 4px 8px; border-radius: 6px; color: #f0f0f0; -webkit-appearance: none; appearance: none; }
+    #log-entry-row.log-row select,
+    #inp-subject-label { width: 100% !important; min-width: 0 !important; flex: none !important; box-sizing: border-box; height: 40px; font-size: 1rem; padding: 4px 8px; border-radius: 6px; color: #f0f0f0; -webkit-appearance: none; appearance: none; }
     #log-entry-row.log-row select {
       padding-right: 10px;
       background-image: none;
@@ -214,9 +215,9 @@
 
   /* ── Sections ── */
   #money-gran-row { display: none; }
-  #mobile-type-tabs { display: flex; gap: 0; margin-bottom: 6px; border-radius: 6px; overflow: hidden; border: 1px solid #484848; width: 100%; min-height: 32px; }
-  #mobile-type-tabs button { flex: 1; background: #2e2e2e; color: #888; border: none; border-right: 1px solid #484848; padding: 7px 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background .12s; }
-  #mobile-type-tabs button:last-child { border-right: none; }
+  #mobile-type-tabs { display: flex; flex-direction: column; gap: 5px; border-radius: 6px; overflow: visible; border: none; width: 78px; flex-shrink: 0; justify-content: flex-end; }
+  #mobile-type-tabs button { flex: none; background: #2e2e2e; color: #888; border: 1px solid #484848; border-radius: 6px; padding: 0 4px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: background .12s; writing-mode: horizontal-tb; display: flex; align-items: center; justify-content: center; height: 40px; line-height: 1.1; text-align: center; }
+  #mobile-type-tabs button:last-child { border-bottom: 1px solid #484848; }
   #mobile-type-tabs button.active { background: #1a5a9a; color: #e8f4ff; }
   .section { background: #383838; border: 1px solid #484848; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
   #hours-container-body .section,
@@ -440,18 +441,12 @@
 
 <!-- Log row -->
 <div style="margin-bottom:8px;background:#383838;border:1px solid #484848;border-radius:8px;padding:8px 10px;">
-  <div id="mobile-type-tabs">
-    <button tabindex="-1" onclick="setMobileLogType('Hours')" class="active">Hours</button>
-    <button tabindex="-1" onclick="setMobileLogType('Measure')">Measure</button>
-    <button tabindex="-1" onclick="setMobileLogType('Sleep')">Sleep</button>
-    <button tabindex="-1" onclick="setMobileLogType('Money')">Money</button>
-    <button tabindex="-1" onclick="setMobileLogType('Note')">Note</button>
-    <button tabindex="-1" onclick="setMobileLogType('ToDo')">To-Do</button>
-  </div>
-  <div id="log-entry-row" class="log-row" style="margin-bottom:0;">
+  <div id="log-entry-wrap" style="display:flex;flex-direction:row;gap:0;align-items:flex-end;">
+    <div id="log-entry-row" class="log-row" style="margin-bottom:0;flex:1;min-width:0;">
     <select id="log-project" onchange="updateLogFields()">
       <option value="" disabled selected hidden>Subject</option>
     </select>
+    <div id="inp-subject-label" style="display:none;height:40px;border:1px solid #444;border-radius:6px;padding:4px 8px;font-size:1rem;color:#aaa;align-items:center;box-sizing:border-box;background:#2a2a2a;"></div>
     <select id="inp-subcat"></select>
     <input type="date" id="inp-date">
     <div id="inp-time-row">
@@ -484,6 +479,16 @@
     </div>
     <input type="text" id="inp-note" placeholder="Note" maxlength="4000" style="flex:1;min-width:60px;" onkeydown="if(event.key==='Enter') logEntry()">
     <button class="primary" onclick="logEntry()" style="min-width:120px;">Add</button>
+    </div>
+    <div style="width:1px;background:#484848;align-self:stretch;margin:0 6px;flex-shrink:0;"></div>
+    <div id="mobile-type-tabs">
+      <button tabindex="-1" onclick="setMobileLogType('Hours')" class="active">Hours</button>
+      <button tabindex="-1" onclick="setMobileLogType('Measure')">Measure</button>
+      <button tabindex="-1" onclick="setMobileLogType('Sleep')">Sleep</button>
+      <button tabindex="-1" onclick="setMobileLogType('Money')">Money</button>
+      <button tabindex="-1" onclick="setMobileLogType('Note')">Note</button>
+      <button tabindex="-1" onclick="setMobileLogType('ToDo')">To-Do</button>
+    </div>
   </div>
 </div>
 
@@ -1467,6 +1472,22 @@ function setMobileLogType(type) {
     sel.value = '';
   }
   updateLogFields();
+  // expand matching section, collapse others (mobile only)
+  if (isMobile()) {
+    const sectionMap = { Hours: 'hours', Measure: 'measures', Sleep: 'sleep', Money: 'money', Note: 'notes', ToDo: 'todo' };
+    Object.entries(sectionMap).forEach(([t, key]) => {
+      const body = document.getElementById(key + '-container-body');
+      const btn  = document.getElementById(key + '-collapse-btn');
+      if (!body) return;
+      if (t === type) {
+        body.style.display = '';
+        if (btn) btn.textContent = '▲';
+      } else {
+        body.style.display = 'none';
+        if (btn) btn.textContent = '▼';
+      }
+    });
+  }
 }
 
 function updateLogFields() {
@@ -1486,32 +1507,38 @@ function updateLogFields() {
     if (!wakeEl.value) wakeEl.value = '08:00';
   }
 
-  // hide subject dropdown on mobile for Money, Note, ToDo, and Sleep
+  // hide subject dropdown on mobile for Money, Note, ToDo, and Sleep — show read-only label instead for Money, Note, Sleep, ToDo
   const projSel = document.getElementById('log-project');
-  projSel.style.display = (type === 'Money' || type === 'Note' || type === 'ToDo' || type === 'Sleep') ? 'none' : '';
+  const labelEl = document.getElementById('inp-subject-label');
+  const showLabel = type === 'Money' || type === 'Note' || type === 'Sleep' || type === 'ToDo';
+  projSel.style.display = showLabel ? 'none' : '';
+  if (labelEl) {
+    labelEl.style.display = showLabel ? 'flex' : 'none';
+    if (showLabel) labelEl.textContent = type === 'ToDo' ? 'To-Do' : type;
+  }
 
-  // sub-category — hidden for Sleep
+  // sub-category — hidden for Sleep only
   const sel = document.getElementById('inp-subcat');
   const curSubcat = sel.value;
   const subcats = p?.subcats || [];
   sel.innerHTML = '<option value="">Sub-category</option>' + subcats.map(s => `<option value="${s}">${s}</option>`).join('');
   if (curSubcat && subcats.includes(curSubcat)) sel.value = curSubcat;
-  sel.style.display = (type === 'Measure' || type === 'ToDo' || type === 'Sleep') ? 'none' : '';
-  sel.disabled = (type === 'Measure' || type === 'ToDo' || type === 'Sleep');
-  sel.style.opacity = (type === 'Measure' || type === 'ToDo' || type === 'Sleep') ? '0.35' : '';
+  sel.style.display = (type === 'Measure' || type === 'Sleep') ? 'none' : '';
+  sel.disabled = (type === 'Measure' || type === 'Sleep');
+  sel.style.opacity = (type === 'Measure' || type === 'Sleep') ? '0.35' : '';
 
-  // time row — hidden for Sleep (uses its own sleep row)
+  // time row — hidden for Hours, Money, Sleep only
   const timeEl = document.getElementById('inp-time-m');
-  const hideTime = (type === 'Hours' || type === 'Money' || type === 'ToDo' || type === 'Sleep');
-  timeEl.style.display = (hideTime && isMobile()) ? 'none' : (type === 'ToDo' ? 'none' : '');
+  const hideTime = (type === 'Hours' || type === 'Money' || type === 'Sleep');
+  timeEl.style.display = (hideTime && isMobile()) ? 'none' : (hideTime ? 'none' : '');
   timeEl.disabled = hideTime;
   timeEl.style.opacity = hideTime ? '0.35' : '';
   if (hideTime) timeEl.value = '';
   if (isMobile()) document.getElementById('inp-time-row').style.display = hideTime ? 'none' : 'flex';
 
-  // date — hidden for ToDo
+  // date — always shown
   const dateEl = document.getElementById('inp-date');
-  dateEl.style.display = type === 'ToDo' ? 'none' : '';
+  dateEl.style.display = '';
 
   // value fields — all hidden for Sleep
   const hideHours = type === 'Measure' || type === 'ToDo' || type === 'Sleep';
@@ -1520,7 +1547,7 @@ function updateLogFields() {
   const showHrsSteppers     = isMobile() && type === 'Hours';
   const showMoneySteppers   = isMobile() && type === 'Money';
   const showMeasureSteppers = isMobile() && type === 'Measure';
-  const showTimeSteppers    = isMobile() && (type === 'Measure' || type === 'Note');
+  const showTimeSteppers    = isMobile() && (type === 'Measure' || type === 'Note' || type === 'ToDo');
 
   document.getElementById('inp-hours-minus').style.display = (showHrsSteppers || showMoneySteppers) ? 'flex' : 'none';
   document.getElementById('inp-hours-plus').style.display  = (showHrsSteppers || showMoneySteppers) ? 'flex' : 'none';
@@ -1545,10 +1572,10 @@ function updateLogFields() {
     valueRowEl.classList.remove('hidden');
   }
 
-  // note field — hidden for Sleep
+  // note field — shown for all types
   const noteEl = document.getElementById('inp-note');
   if (noteEl) {
-    noteEl.style.display = type === 'Sleep' ? 'none' : '';
+    noteEl.style.display = '';
   }
 
   // set default measure value to avg of past values for this subject
@@ -1560,8 +1587,8 @@ function updateLogFields() {
     }
   }
 
-  // set default time for Measure and Note
-  if (type === 'Measure' || type === 'Note') {
+  // set default time for Measure, Note, and ToDo
+  if (type === 'Measure' || type === 'Note' || type === 'ToDo') {
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Toronto' }));
     if (!document.getElementById('inp-time-m').value) setTimePicker(now.getHours(), now.getMinutes());
   }
@@ -1618,10 +1645,18 @@ function logEntry() {
     }
   } else if (type === 'ToDo') {
     if (!note) { flashAddBtnError(); return; }
-    data.push({ date: today(), note, done: false });
-    data.sort((a,b) => a.date.localeCompare(b.date));
+    const todoRec = { date: date || today(), note, done: false };
+    if (subcat) todoRec.subcat = subcat;
+    if (timeVal) todoRec.time = timeVal;
+    data.push(todoRec);
+    data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
     save(data);
     document.getElementById('inp-note').value = '';
+    // advance time by 1h
+    if (timeVal) {
+      const [hh, mm] = timeVal.split(':').map(Number);
+      setTimePicker(hh + 1 >= 24 ? 23 : hh + 1, mm);
+    }
   } else if (type === 'Money') {
     const hours = parseInt(document.getElementById('inp-hours').value, 10);
     if (isNaN(hours)) { flashAddBtnError(); return; }
@@ -1643,12 +1678,17 @@ function logEntry() {
     // remove any existing pm/am records for this date, then add fresh ones
     const filtered = data.filter(r => !(r.project === '__sleep__' && r.date === date));
     const ts = new Date().toISOString();
-    filtered.push({ date, project: '__sleep__', subcat: 'pm', hours: bedH, createdAt: ts });
-    filtered.push({ date, project: '__sleep__', subcat: 'am', hours: wakeH, createdAt: ts });
+    const sleepNote = document.getElementById('inp-note').value.trim();
+    const pmRec = { date, project: '__sleep__', subcat: 'pm', hours: bedH, createdAt: ts };
+    const amRec = { date, project: '__sleep__', subcat: 'am', hours: wakeH, createdAt: ts };
+    if (sleepNote) { pmRec.note = sleepNote; amRec.note = sleepNote; }
+    filtered.push(pmRec);
+    filtered.push(amRec);
     filtered.sort((a,b) => a.date.localeCompare(b.date));
     save(filtered);
     document.getElementById('inp-sleep-bed').value  = '22:00';
     document.getElementById('inp-sleep-wake').value = '08:00';
+    document.getElementById('inp-note').value = '';
   } else {
     const hours = parseFloat(document.getElementById('inp-hours').value);
     if (isNaN(hours)||hours<=0) { flashAddBtnError(); return; }
