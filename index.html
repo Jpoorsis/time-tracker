@@ -1644,7 +1644,7 @@ function logEntry() {
     if (!project) { flashAddBtnError(); return; }
     const ex = data.find(r => r.date === date && r.project === project && (r.time||'') === timeVal);
     if (ex) { ex.hours = val; if (note) ex.note = note; }
-    else data.push({ date, hours: val, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    else data.push({ date, hours: val, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}), createdAt: new Date().toISOString() });
     data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
     save(data);
     document.getElementById('inp-measure').value = '';
@@ -1655,7 +1655,7 @@ function logEntry() {
     }
   } else if (type === 'Note') {
     if (!note) { flashAddBtnError(); return; }
-    data.push({ date, hours: 0, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}) });
+    data.push({ date, hours: 0, project, subcat: subcat||undefined, time: timeVal||undefined, ...(note ? { note } : {}), createdAt: new Date().toISOString() });
     data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
     save(data);
     document.getElementById('inp-note').value = '';
@@ -1666,7 +1666,7 @@ function logEntry() {
     }
   } else if (type === 'ToDo') {
     if (!note) { flashAddBtnError(); return; }
-    const todoRec = { date: date || today(), note, done: false };
+    const todoRec = { date: date || today(), note, done: false, createdAt: new Date().toISOString() };
     if (subcat) todoRec.subcat = subcat;
     if (timeVal) todoRec.time = timeVal;
     data.push(todoRec);
@@ -1683,7 +1683,7 @@ function logEntry() {
     if (isNaN(hours)) { flashAddBtnError(); return; }
     if (!subcat) { flashAddBtnError(); return; }
     const share = document.getElementById('inp-share-wrap').classList.contains('active');
-    data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(share ? { share: true } : {}), ...(note ? { note } : {}) });
+    data.push({ date, hours, project, subcat: subcat||undefined, time: timeVal||undefined, ...(share ? { share: true } : {}), ...(note ? { note } : {}), createdAt: new Date().toISOString() });
     data.sort((a,b) => a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
     save(data);
     document.getElementById('inp-hours').value = '';
@@ -2251,7 +2251,10 @@ function exportCSV() {
   const data=load(); if(!data.length){showToast('No data.');return;}
   const esc=v=>'"'+(String(v||'').replace(/"/g,'""'))+'"';
   const rows=['Date,Hour,Subject,Sub-category,Value,Note,Share,Created',
-    ...data.map(r=>`${r.date},${r.time||''},${esc(projectName(r.project)||'')},${esc(r.subcat||'')},${r.hours},${esc(r.note||'')},${r.share?'true':''},${r.createdAt||''}`)];
+    ...data.map(r=>{
+      const subj = r.done !== undefined ? 'To-Do' : (projectName(r.project) || '');
+      return `${r.date},${r.time||''},${esc(subj)},${esc(r.subcat||'')},${r.hours??''},${esc(r.note||'')},${r.share?'true':''},${r.createdAt||''}`;
+    })];
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
   a.download=exportTimestamp()+'.csv'; a.click();
@@ -4356,7 +4359,7 @@ function todoMarkDone(idx) {
       }
       // push new Hours record
       const hrs = (!isNaN(hoursVal) && hoursVal > 0) ? hoursVal : 0;
-      data2.push({ date, hours: hrs, project, subcat: subcat||undefined, ...(note ? { note } : {}) });
+      data2.push({ date, hours: hrs, project, subcat: subcat||undefined, ...(note ? { note } : {}), createdAt: new Date().toISOString() });
       data2.sort((a,b) => a.date.localeCompare(b.date));
       save(data2);
       renderTodoTable();
