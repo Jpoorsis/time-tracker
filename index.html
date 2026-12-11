@@ -88,6 +88,27 @@
   #inp-value-row { display: contents; }
   #inp-time-row  { display: contents; }
 
+  /* chart container bodies: prevent overflow in flex columns */
+  #hours-container-body, #measures-container-body, #sleep-container-body,
+  #money-container-body, #notes-container-body, #todo-container-body {
+    min-width: 0; overflow: hidden; box-sizing: border-box;
+  }
+
+  /* hide all section bodies on mobile before JS runs — prevents flash of expanded content */
+  @media (max-width: 760px) {
+    #hours-container-body,
+    #measures-container-body,
+    #sleep-container-body,
+    #money-container-body,
+    #notes-container-body,
+    #todo-container-body { display: none; }
+  }
+
+  /* chart containers must not overflow their section */
+  #proj-chart, #hours-chart, #measures-chart, #sleep-chart, #money-chart, #notes-chart {
+    width: 100%; max-width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box;
+  }
+
   @media (max-width: 760px) {
     body { padding-left: 5px; padding-right: 5px; min-height: unset; }
     .section { padding-left: 5px !important; padding-right: 5px !important; }
@@ -219,7 +240,7 @@
   #mobile-type-tabs button { flex: none; background: #2e2e2e; color: #888; border: 1px solid #484848; border-radius: 6px; padding: 0 4px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: background .12s; writing-mode: horizontal-tb; display: flex; align-items: center; justify-content: center; height: 40px; line-height: 1.1; text-align: center; }
   #mobile-type-tabs button:last-child { border-bottom: 1px solid #484848; }
   #mobile-type-tabs button.active { background: #1a5a9a; color: #e8f4ff; }
-  .section { background: #383838; border: 1px solid #484848; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .section { background: #383838; border: 1px solid #484848; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; min-width: 0; overflow: hidden; box-sizing: border-box; }
   #hours-container-body .section,
   #measures-container-body .section,
   #sleep-container-body .section,
@@ -1480,7 +1501,7 @@ function setMobileLogType(type) {
       const btn  = document.getElementById(key + '-collapse-btn');
       if (!body) return;
       if (t === type) {
-        body.style.display = '';
+        body.style.display = 'flex';
         if (btn) btn.textContent = '▲';
       } else {
         body.style.display = 'none';
@@ -2731,9 +2752,10 @@ function toggleData() {
 function toggleSection(bodyId, btnId) {
   const body = document.getElementById(bodyId);
   const btn  = document.getElementById(btnId);
-  const collapsed = body.style.display === 'none';
-  body.style.display = collapsed ? '' : 'none';
+  const collapsed = body.style.display === 'none' || getComputedStyle(body).display === 'none';
+  body.style.display = collapsed ? 'flex' : 'none';
   btn.textContent = collapsed ? '▲' : '▼';
+  if (collapsed) setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
 }
 
 function togglePM() {
